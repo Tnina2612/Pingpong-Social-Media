@@ -19,11 +19,7 @@ export const DetailsSidebar: FC = () => (
         Online — 4
       </p>
       <OnlineUser name="Alex" sub="Typing..." status="online" />
-      <OnlineUser
-        name="Mike Ross"
-        sub="Playing League of Legends"
-        status="online"
-      />
+      <OnlineUser name="Mike Ross" sub="Playing League of Legends" status="online" />
       <OnlineUser name="Sparky (AI)" sub="Always listening" status="online" />
       <OnlineUser name="Sarah Jenkins" sub="Idle for 10m" status="idle" />
     </div>

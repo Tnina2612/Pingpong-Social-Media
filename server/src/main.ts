@@ -19,10 +19,7 @@ import { ServerModule } from "./server/server.module";
 import { UploadModule } from "./upload/upload.module";
 
 export function swaggerCustomScript(endpoint: string, tagOrder?: string[]) {
-  return [
-    bootstrap.toString(),
-    `bootstrap("${endpoint}", ${JSON.stringify(tagOrder)})`,
-  ];
+  return [bootstrap.toString(), `bootstrap("${endpoint}", ${JSON.stringify(tagOrder)})`];
 }
 
 async function bootstrap() {

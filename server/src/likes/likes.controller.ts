@@ -1,18 +1,6 @@
 import { GetUser } from "@libs/common/decorators";
-import {
-  Body,
-  Controller,
-  HttpCode,
-  HttpStatus,
-  Post,
-  UseGuards,
-} from "@nestjs/common";
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from "@nestjs/swagger";
+import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common";
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard } from "src/auth/guards";
 import { ToggleLikeDto } from "./dto";
 import { LikesService } from "./likes.service";
@@ -26,8 +14,7 @@ export class LikesController {
 
   @ApiOperation({
     summary: "Toggle like on post or comment",
-    description:
-      "Adds a like if not already liked, removes like if already liked",
+    description: "Adds a like if not already liked, removes like if already liked",
   })
   @ApiResponse({
     status: 200,

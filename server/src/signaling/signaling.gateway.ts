@@ -20,10 +20,7 @@ export class SignalingGateway {
   ) {}
 
   @SubscribeMessage("join-sfu")
-  async joinSfu(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() { channelId, serverId },
-  ) {
+  async joinSfu(@ConnectedSocket() client: Socket, @MessageBody() { channelId, serverId }) {
     await this.leaveSfu(client);
 
     if (!this.media.rooms.has(channelId)) {
@@ -181,9 +178,7 @@ export class SignalingGateway {
     }
 
     this.media.consumers.get(client.id)?.push(consumer);
-    const room = Array.from(this.media.rooms.values()).find((r) =>
-      r.producers.has(producerId),
-    );
+    const room = Array.from(this.media.rooms.values()).find((r) => r.producers.has(producerId));
     const producerData = room?.producers.get(producerId);
     return {
       id: consumer.id,

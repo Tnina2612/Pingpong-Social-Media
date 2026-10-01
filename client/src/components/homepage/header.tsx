@@ -36,9 +36,7 @@ export const HomePageHeader = () => {
               end={path === ""}
               className={({ isActive }) =>
                 `p-2 rounded-md transition ${
-                  isActive
-                    ? "text-blue-500 bg-gray-700"
-                    : "text-gray-400 hover:text-white"
+                  isActive ? "text-blue-500 bg-gray-700" : "text-gray-400 hover:text-white"
                 }`
               }
             >
@@ -49,15 +47,8 @@ export const HomePageHeader = () => {
 
         {/* RIGHT */}
         <div className="ml-auto flex items-center gap-4">
-          <button
-            aria-label="Open quick actions"
-            className="w-9 h-9 rounded-full bg-gray-700"
-          />
-          <img
-            src={Avatar}
-            className="w-8 h-8 rounded-full"
-            alt="User avatar"
-          />
+          <button aria-label="Open quick actions" className="w-9 h-9 rounded-full bg-gray-700" />
+          <img src={Avatar} className="w-8 h-8 rounded-full" alt="User avatar" />
         </div>
       </div>
     </header>

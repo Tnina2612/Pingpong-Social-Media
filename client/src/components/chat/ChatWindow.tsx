@@ -1,20 +1,22 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useSocketStore } from "@/hooks/useSocketStore";
+import { useGetMessages } from "@/services/chat";
 import type { Channel } from "@/types";
+import type { Message } from "@/types/message";
+import { formatDate } from "@/utils";
 import { ChannelHeader } from "./ChannelHeader";
 import { MessageBubble } from "./MessageBubble";
 import { MessageInput } from "./MessageInput";
-import { useGetMessages } from "@/services/chat";
-import { useEffect, useRef, useState } from "react";
-import { useSocketStore } from "@/hooks/useSocketStore";
-import { useQueryClient } from "@tanstack/react-query";
-import type { Message } from "@/types/message";
-import { formatDate } from "@/utils";
+
 interface Props {
   channel?: Channel | null;
 }
 
 export const ChatWindow = ({ channel }: Props) => {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useGetMessages(channel?.id || "");
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useGetMessages(
+    channel?.id || "",
+  );
   const messages =
     data?.pages
       ?.slice()
@@ -44,10 +46,7 @@ export const ChatWindow = ({ channel }: Props) => {
     const container = containerRef.current;
     if (!container) return false;
     const threshold = 100;
-    return (
-      container.scrollHeight - container.scrollTop - container.clientHeight <
-      threshold
-    );
+    return container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
   };
 
   useEffect(() => {
@@ -133,9 +132,7 @@ export const ChatWindow = ({ channel }: Props) => {
         return {
           ...oldData,
           pages: oldData.pages.map((page: any) =>
-            page.map((msg: any) =>
-              msg.id === updatedMsg.id ? updatedMsg : msg,
-            ),
+            page.map((msg: any) => (msg.id === updatedMsg.id ? updatedMsg : msg)),
           ),
         };
       });
@@ -158,9 +155,7 @@ export const ChatWindow = ({ channel }: Props) => {
         return {
           ...oldData,
           pages: oldData.pages.map((page: any) =>
-            page.map((msg: any) =>
-              msg.id === id ? { ...msg, deleted: true } : msg,
-            ),
+            page.map((msg: any) => (msg.id === id ? { ...msg, deleted: true } : msg)),
           ),
         };
       });

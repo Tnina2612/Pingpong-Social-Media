@@ -1,6 +1,6 @@
-import { useVoiceStore } from "@/hooks/useVoiceStore";
 import * as mediasoupClient from "mediasoup-client";
 import type { Socket } from "socket.io-client";
+import { useVoiceStore } from "@/hooks/useVoiceStore";
 
 // ===== GLOBAL STATE =====
 let device: mediasoupClient.Device;
@@ -10,11 +10,7 @@ let recvTransport: mediasoupClient.types.Transport;
 let producers: mediasoupClient.types.Producer[] = [];
 let consumers: mediasoupClient.types.Consumer[] = [];
 
-export const joinVoice = async (
-  socket: Socket,
-  channelId: string,
-  serverId: string,
-) => {
+export const joinVoice = async (socket: Socket, channelId: string, serverId: string) => {
   const store = useVoiceStore.getState();
   if (store.currentChannelId === channelId) return;
   store.setChannel(channelId);
@@ -207,7 +203,7 @@ export const initVoiceSocket = (socket: Socket | null) => {
 
     if (store.currentChannelId !== channelId) return;
 
-    store.setActiveSpeaker(channelId,speakers);
+    store.setActiveSpeaker(channelId, speakers);
 
     clearTimeout(timeout);
     timeout = setTimeout(() => {

@@ -133,18 +133,12 @@ export class ServerService {
     });
 
     if (!server)
-      throw new ForbiddenException(
-        "Server does not exist or you are not a member of this server",
-      );
+      throw new ForbiddenException("Server does not exist or you are not a member of this server");
 
     return this.mapToDto(server);
   }
 
-  async update(
-    serverId: string,
-    userId: string,
-    dto: UpdateServerDto,
-  ): Promise<ServerResponseDto> {
+  async update(serverId: string, userId: string, dto: UpdateServerDto): Promise<ServerResponseDto> {
     return this.prisma.$transaction(async (tx) => {
       const server = await tx.server.findUnique({
         where: { id: serverId },
@@ -197,8 +191,7 @@ export class ServerService {
     });
 
     if (!server) throw new NotFoundException("Server not found");
-    if (server.ownerId !== userId)
-      throw new ForbiddenException("You are not the owner");
+    if (server.ownerId !== userId) throw new ForbiddenException("You are not the owner");
 
     if (server.iconUrl) {
       const iconPublicId = extractPublicIdFromUrl(server.iconUrl);
@@ -258,9 +251,7 @@ export class ServerService {
         data: {
           userId,
           serverId,
-          roles: everyoneRole
-            ? { connect: [{ id: everyoneRole.id }] }
-            : undefined,
+          roles: everyoneRole ? { connect: [{ id: everyoneRole.id }] } : undefined,
         },
       });
 

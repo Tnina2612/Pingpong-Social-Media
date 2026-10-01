@@ -1,12 +1,6 @@
 import { GetUser } from "@libs/common/decorators";
 import { Body, Controller, Post, UseGuards } from "@nestjs/common";
-import {
-  ApiBearerAuth,
-  ApiBody,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard } from "src/auth/guards";
 import { SetInitialInterestsDto } from "./dto";
 import { UsersService } from "./users.service";
@@ -41,10 +35,7 @@ export class UsersController {
   @ApiResponse({ status: 400, description: "Invalid topics payload" })
   @ApiResponse({ status: 401, description: "Unauthorized" })
   @Post("onboarding/interests")
-  async setInitialInterests(
-    @GetUser("id") userID: string,
-    @Body() dto: SetInitialInterestsDto,
-  ) {
+  async setInitialInterests(@GetUser("id") userID: string, @Body() dto: SetInitialInterestsDto) {
     // Fire off the background job to the Python worker
     await this.userService.triggerVectorInitialization(userID, dto.topics);
     return { status: "success", message: "Feed is being personalized" };

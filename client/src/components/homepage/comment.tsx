@@ -23,10 +23,7 @@ export const Comment = ({
   const [isLike, setIsLike] = useState(comment.isLiked);
   const [likeCount, setLikeCount] = useState(comment.stats.likeCount);
   const { mutate: like } = useLike();
-  const { data: replies = [], isLoading } = useGetReplies(
-    comment.id,
-    isExpanded,
-  );
+  const { data: replies = [], isLoading } = useGetReplies(comment.id, isExpanded);
   const handleLikeClick = () => {
     const nextLike = !isLike;
 
@@ -49,9 +46,7 @@ export const Comment = ({
     <div style={{ marginLeft: Math.min(depth, 2) * 20 }}>
       <div className="bg-blue-950/30 px-3 py-2 rounded-lg">
         <p className="text-sm text-blue-100">
-          <span className="font-semibold text-blue-300">
-            {comment.author.username}
-          </span>{" "}
+          <span className="font-semibold text-blue-300">{comment.author.username}</span>{" "}
           {comment.content}
         </p>
 
@@ -62,17 +57,12 @@ export const Comment = ({
           >
             <ThumbsUp
               size={14}
-              className={`transition-colors ${
-                isLike ? "text-blue-400" : "text-blue-300/50"
-              }`}
+              className={`transition-colors ${isLike ? "text-blue-400" : "text-blue-300/50"}`}
             />
             {likeCount}
           </button>
           {onReply && (
-            <button
-              onClick={() => onReply(comment.id)}
-              className="text-xs text-blue-400"
-            >
+            <button onClick={() => onReply(comment.id)} className="text-xs text-blue-400">
               Reply
             </button>
           )}
@@ -84,9 +74,7 @@ export const Comment = ({
             >
               <ChevronDown
                 size={14}
-                className={`transition-transform duration-200 ${
-                  isExpanded ? "rotate-180" : ""
-                }`}
+                className={`transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
               />
               {isExpanded
                 ? "Hide replies"

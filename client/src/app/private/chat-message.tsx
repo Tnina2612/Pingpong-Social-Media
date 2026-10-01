@@ -51,9 +51,7 @@ export const ChatMessage: FC = () => {
                     className="w-full h-full object-cover rounded-inherit"
                   />
                 ) : (
-                  <span className="font-bold text-sm">
-                    {server.name.charAt(0).toUpperCase()}
-                  </span>
+                  <span className="font-bold text-sm">{server.name.charAt(0).toUpperCase()}</span>
                 )}
               </div>
             </div>
@@ -66,9 +64,7 @@ export const ChatMessage: FC = () => {
           +
         </div>
       </div>
-      {isOpenCreateServer && (
-        <CreateServerModal onClose={() => setIsOpenCreateServer(false)} />
-      )}
+      {isOpenCreateServer && <CreateServerModal onClose={() => setIsOpenCreateServer(false)} />}
       <Sidebar serverId={activeServer || ""} />
 
       {/* Main content */}

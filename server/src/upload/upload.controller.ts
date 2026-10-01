@@ -85,15 +85,12 @@ export class UploadController {
   @Post("attachments")
   @UseInterceptors(FilesInterceptor("files", 10))
   async uploadFiles(@UploadedFiles() files: Express.Multer.File[]) {
-    return Promise.all(
-      files.map((file) => this.uploadService.uploadAttachment(file)),
-    );
+    return Promise.all(files.map((file) => this.uploadService.uploadAttachment(file)));
   }
   // DELETE /api/upload
   @ApiOperation({
     summary: "Delete media file",
-    description:
-      "Deletes a previously uploaded file from Cloudinary using its public ID",
+    description: "Deletes a previously uploaded file from Cloudinary using its public ID",
   })
   @ApiBody({
     description: "Public ID of the file to delete",

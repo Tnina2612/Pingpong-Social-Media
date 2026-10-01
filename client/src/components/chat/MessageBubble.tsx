@@ -1,7 +1,7 @@
+import { Reply } from "lucide-react";
 import type { FC } from "react";
 import type { MessageBubbleProps } from "../../types/chat";
 import { Avatar } from "./Avatar";
-import { Reply } from "lucide-react";
 
 export const MessageBubble: FC<MessageBubbleProps> = ({
   messageId,
@@ -29,9 +29,7 @@ export const MessageBubble: FC<MessageBubbleProps> = ({
     />
     <div className="flex-1 min-w-0">
       <div className="flex items-baseline gap-2 mb-0.5">
-        <span
-          className={`font-bold text-[15px] ${isAI ? "text-indigo-400" : "text-white"}`}
-        >
+        <span className={`font-bold text-[15px] ${isAI ? "text-indigo-400" : "text-white"}`}>
           {author.username}
         </span>
         {isAI && (
@@ -46,14 +44,9 @@ export const MessageBubble: FC<MessageBubbleProps> = ({
       {replyTo?.content && (
         <div className="mb-2 bg-gray-700/30 border-l-2 border-gray-500 pl-2 py-1 rounded">
           <p className="text-xs text-gray-400 mb-0.5">
-            Replying to{" "}
-            <span className="text-blue-300 font-semibold">
-              {replyTo.username}
-            </span>
+            Replying to <span className="text-blue-300 font-semibold">{replyTo.username}</span>
           </p>
-          <p className="text-xs text-gray-300 line-clamp-2">
-            {replyTo.content}
-          </p>
+          <p className="text-xs text-gray-300 line-clamp-2">{replyTo.content}</p>
         </div>
       )}
 
@@ -63,11 +56,7 @@ export const MessageBubble: FC<MessageBubbleProps> = ({
           {attachments.map((attachment) => (
             <div key={attachment.id}>
               {attachment.type === "VIDEO" ? (
-                <video
-                  src={attachment.url}
-                  controls
-                  className="w-xl aspect-video object-cover"
-                >
+                <video src={attachment.url} controls className="w-xl aspect-video object-cover">
                   <track kind="captions" />
                 </video>
               ) : (

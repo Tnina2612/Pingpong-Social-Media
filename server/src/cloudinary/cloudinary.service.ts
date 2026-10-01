@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { v2 as cloudinary } from "cloudinary";
 import * as streamifier from "streamifier";
 import { CloudinaryResponse } from "./response";
@@ -15,10 +11,7 @@ export class CloudinaryService {
       let resourceType: "image" | "video" | "raw" | "auto" = "auto";
       if (file.mimetype.startsWith("image/")) {
         resourceType = "image";
-      } else if (
-        file.mimetype.startsWith("video/") ||
-        file.mimetype.startsWith("audio/")
-      ) {
+      } else if (file.mimetype.startsWith("video/") || file.mimetype.startsWith("audio/")) {
         resourceType = "video";
       } else {
         resourceType = "raw"; // PDFs, ZIPs, DOCX, etc.
@@ -33,9 +26,7 @@ export class CloudinaryService {
         },
         (error, result) => {
           if (error) {
-            return reject(
-              new BadRequestException(`Cloudinary Error: ${error.message}`),
-            );
+            return reject(new BadRequestException(`Cloudinary Error: ${error.message}`));
           }
           if (!result) return reject(new Error("Upload failed: no result"));
           resolve(result);
@@ -61,22 +52,15 @@ export class CloudinaryService {
       // Cloudinary returns { result: 'ok' } or { result: 'not found' }
       if (!result || result.result !== "ok") {
         if (result?.result === "not found") {
-          throw new NotFoundException(
-            `File with publicId "${publicId}" does not exist`,
-          );
+          throw new NotFoundException(`File with publicId "${publicId}" does not exist`);
         }
-        throw new BadRequestException(
-          `Failed to delete file with publicId "${publicId}"`,
-        );
+        throw new BadRequestException(`Failed to delete file with publicId "${publicId}"`);
       }
 
       return result;
     } catch (error: any) {
       // Re-throw NestJS exceptions as-is
-      if (
-        error instanceof BadRequestException ||
-        error instanceof NotFoundException
-      ) {
+      if (error instanceof BadRequestException || error instanceof NotFoundException) {
         throw error;
       }
       // Wrap other errors in BadRequestException

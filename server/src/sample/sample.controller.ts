@@ -23,9 +23,7 @@ export class SampleController {
   })
   @Get()
   @HttpCode(HttpStatus.OK)
-  async getSampleText(
-    @Query() query: GetSampleTextDto,
-  ): Promise<GetSampleTextResponse> {
+  async getSampleText(@Query() query: GetSampleTextDto): Promise<GetSampleTextResponse> {
     const text = this.sampleService.getText(query.name);
     return { text };
   }

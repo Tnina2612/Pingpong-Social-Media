@@ -41,24 +41,16 @@ export const useLogin = () => {
       useAuthUser.getState().setAuthUser(userWithOnboardingState, accessToken);
       toast.success("Login successfully");
       connect(accessToken);
-      navigate(
-        userWithOnboardingState.hasCompletedOnboarding
-          ? "/homepage"
-          : "/onboarding",
-      );
+      navigate(userWithOnboardingState.hasCompletedOnboarding ? "/homepage" : "/onboarding");
     },
     onError: async (err, variables) => {
       const data = err.response?.data as ResponseMessage;
-      if (
-        err.response?.status === 403 &&
-        data?.message === "Email is not activated"
-      ) {
+      if (err.response?.status === 403 && data?.message === "Email is not activated") {
         useAuthUser.getState().setTemporaryEmail(variables.email);
         navigate("/verify-otp");
         return;
       }
-      const errorMessage =
-        data?.message || err.message || "Login failed. Please try again.";
+      const errorMessage = data?.message || err.message || "Login failed. Please try again.";
       toast.error(errorMessage);
     },
   });

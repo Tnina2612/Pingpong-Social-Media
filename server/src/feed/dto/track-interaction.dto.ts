@@ -19,8 +19,7 @@ export class TrackInteractionDto {
   postId: string;
 
   @ApiProperty({
-    description:
-      "Type of interaction (LIKE: 1.0 weight, COMMENT: 1.5 weight, DWELL: 0.3 weight)",
+    description: "Type of interaction (LIKE: 1.0 weight, COMMENT: 1.5 weight, DWELL: 0.3 weight)",
     enum: InteractionType,
     example: InteractionType.LIKE,
   })

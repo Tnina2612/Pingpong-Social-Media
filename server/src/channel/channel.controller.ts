@@ -1,14 +1,5 @@
 import { GetUser } from "@libs/common/decorators";
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiBody,
@@ -53,10 +44,7 @@ export class ChannelController {
   @ApiResponse({ status: 403, description: "Forbidden - access denied" })
   @ApiResponse({ status: 404, description: "Channel not found" })
   @Get(":channelId")
-  findById(
-    @Param("channelId") channelId: string,
-    @GetUser("id") userId: string,
-  ) {
+  findById(@Param("channelId") channelId: string, @GetUser("id") userId: string) {
     return this.channelService.findById(channelId, userId);
   }
 
@@ -70,10 +58,7 @@ export class ChannelController {
   @ApiResponse({ status: 401, description: "Unauthorized" })
   @ApiResponse({ status: 404, description: "Server not found" })
   @Get("server/:serverId")
-  findByServer(
-    @Param("serverId") serverId: string,
-    @GetUser("id") userId: string,
-  ) {
+  findByServer(@Param("serverId") serverId: string, @GetUser("id") userId: string) {
     return this.channelService.findByServer(serverId, userId);
   }
 

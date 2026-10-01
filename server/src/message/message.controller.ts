@@ -34,8 +34,7 @@ export class MessageController {
   // POST /api/messages
   @ApiOperation({
     summary: "Create a new message",
-    description:
-      "Create a new message with optional file attachments in a channel",
+    description: "Create a new message with optional file attachments in a channel",
   })
   @ApiBody({ type: CreateMessageDto })
   @ApiResponse({
@@ -54,8 +53,7 @@ export class MessageController {
   // GET /api/messages/:channelId
   @ApiOperation({
     summary: "Get messages in a channel",
-    description:
-      "Retrieves paginated messages for a channel using cursor-based pagination",
+    description: "Retrieves paginated messages for a channel using cursor-based pagination",
   })
   @ApiParam({ name: "channelId", description: "ID of the channel" })
   @ApiQuery({
@@ -82,8 +80,7 @@ export class MessageController {
   // PATCH /api/messages/:messageId
   @ApiOperation({
     summary: "Update a message",
-    description:
-      "Updates the content of a message. Only the sender can edit their own message.",
+    description: "Updates the content of a message. Only the sender can edit their own message.",
   })
   @ApiParam({ name: "messageId", description: "ID of the message to update" })
   @ApiBody({ type: UpdateMessageDto })

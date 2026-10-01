@@ -42,9 +42,7 @@ export const RightSidebar = () => {
       <div className="space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h3 className="text-gray-400 font-semibold text-lg">
-            Contact Person
-          </h3>
+          <h3 className="text-gray-400 font-semibold text-lg">Contact Person</h3>
           <div className="flex items-center gap-2">
             <button className="w-8 h-8 rounded-full hover:bg-gray-700 flex items-center justify-center transition">
               <Search size={18} className="text-gray-400" />
@@ -72,9 +70,7 @@ export const RightSidebar = () => {
                   <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-black"></div>
                 )}
               </div>
-              <span className="text-white font-medium text-sm">
-                {contact.name}
-              </span>
+              <span className="text-white font-medium text-sm">{contact.name}</span>
             </div>
           ))}
         </div>

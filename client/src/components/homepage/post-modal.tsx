@@ -1,9 +1,6 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  useCreateComment,
-  useGetCommentsByPost,
-} from "@/services/homepage/comment";
+import { useCreateComment, useGetCommentsByPost } from "@/services/homepage/comment";
 import type { PostType } from "@/types";
 import { Comment } from "./comment";
 
@@ -15,18 +12,13 @@ interface Props {
 export const PostModal = ({ post, onClose }: Props) => {
   const [commentContent, setCommentContent] = useState("");
   const [parentId, setParentId] = useState<string | undefined>();
-  const [expandedComments, setExpandedComments] = useState<Set<string>>(
-    new Set(),
-  );
+  const [expandedComments, setExpandedComments] = useState<Set<string>>(new Set());
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
 
   const totalMedias = post.attachments?.length || 0;
 
   // Fetch root comments only
-  const { data: comments = [], isLoading } = useGetCommentsByPost(
-    post.id,
-    true,
-  );
+  const { data: comments = [], isLoading } = useGetCommentsByPost(post.id, true);
   const { mutate: createComment, isPending } = useCreateComment();
 
   const handlePreviousImage = () => {
@@ -42,13 +34,9 @@ export const PostModal = ({ post, onClose }: Props) => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (totalMedias > 1) {
         if (e.key === "ArrowLeft") {
-          setCurrentMediaIndex((prev) =>
-            prev === 0 ? totalMedias - 1 : prev - 1,
-          );
+          setCurrentMediaIndex((prev) => (prev === 0 ? totalMedias - 1 : prev - 1));
         } else if (e.key === "ArrowRight") {
-          setCurrentMediaIndex((prev) =>
-            prev === totalMedias - 1 ? 0 : prev + 1,
-          );
+          setCurrentMediaIndex((prev) => (prev === totalMedias - 1 ? 0 : prev + 1));
         }
       }
       if (e.key === "Escape") {
@@ -154,9 +142,7 @@ export const PostModal = ({ post, onClose }: Props) => {
                 alt={`${post.author.username}'s avatar`}
                 className="w-8 h-8 rounded-full"
               />
-              <span className="font-semibold text-sm text-blue-100">
-                {post.author.username}
-              </span>
+              <span className="font-semibold text-sm text-blue-100">{post.author.username}</span>
             </div>
 
             <button
@@ -171,22 +157,16 @@ export const PostModal = ({ post, onClose }: Props) => {
 
           {/* Caption */}
           <div className="p-4 text-blue-100 text-sm border-b border-blue-900/30">
-            <span className="font-semibold text-blue-300 mr-2">
-              {post.author.username}
-            </span>
+            <span className="font-semibold text-blue-300 mr-2">{post.author.username}</span>
             {post.content}
           </div>
 
           {/* Comment List */}
           <div className="flex-1 overflow-y-auto p-4 space-y-2">
             {isLoading ? (
-              <div className="text-center text-blue-300/50">
-                Loading comments...
-              </div>
+              <div className="text-center text-blue-300/50">Loading comments...</div>
             ) : comments.length === 0 ? (
-              <div className="text-center text-blue-300/50">
-                No comments yet
-              </div>
+              <div className="text-center text-blue-300/50">No comments yet</div>
             ) : (
               comments.map((comment) => (
                 <Comment
@@ -204,10 +184,7 @@ export const PostModal = ({ post, onClose }: Props) => {
           {parentId && (
             <div className="px-4 py-2 bg-blue-950/40 border-t border-blue-900/30 flex justify-between">
               <span className="text-xs text-blue-300">Replying...</span>
-              <button
-                onClick={() => setParentId(undefined)}
-                className="text-xs text-blue-400"
-              >
+              <button onClick={() => setParentId(undefined)} className="text-xs text-blue-400">
                 Cancel
               </button>
             </div>

@@ -1,13 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { AttachmentType } from "@prisma/client";
-import {
-  IsArray,
-  IsEnum,
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from "class-validator";
+import { IsArray, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
 
 export class AttachmentDto {
   @ApiProperty({

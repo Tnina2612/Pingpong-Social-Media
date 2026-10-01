@@ -5,8 +5,7 @@ export const AttachmentType = {
   FILE: "FILE",
 } as const;
 
-export type AttachmentType =
-  (typeof AttachmentType)[keyof typeof AttachmentType];
+export type AttachmentType = (typeof AttachmentType)[keyof typeof AttachmentType];
 
 export interface Attachment {
   url: string;

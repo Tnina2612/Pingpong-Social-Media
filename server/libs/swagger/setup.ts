@@ -1,9 +1,5 @@
 import { INestApplication } from "@nestjs/common";
-import {
-  OpenAPIObject,
-  SwaggerDocumentOptions,
-  SwaggerModule,
-} from "@nestjs/swagger";
+import { OpenAPIObject, SwaggerDocumentOptions, SwaggerModule } from "@nestjs/swagger";
 
 export function setupSwagger(
   app: INestApplication<any>,
@@ -45,9 +41,7 @@ export function setupSwagger(
           operation.tags?.forEach((tag: string) => {
             legacyTags.add(tag);
           });
-          operation.tags = operation.tags.map(
-            (tag: string) => `${tag} (Legacy)`,
-          );
+          operation.tags = operation.tags.map((tag: string) => `${tag} (Legacy)`);
         }
       }
     }

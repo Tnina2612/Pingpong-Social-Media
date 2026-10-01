@@ -1,13 +1,5 @@
 import { GetUser } from "@libs/common/decorators";
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Post,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiBody,
@@ -32,8 +24,7 @@ export class CommentsController {
   // POST /api/comments
   @ApiOperation({
     summary: "Create a comment or reply",
-    description:
-      "Creates a new comment on a post or reply to an existing comment",
+    description: "Creates a new comment on a post or reply to an existing comment",
   })
   @ApiBody({
     type: CreateCommentDto,
@@ -45,8 +36,7 @@ export class CommentsController {
   })
   @ApiResponse({
     status: 400,
-    description:
-      "Invalid input - content cannot be empty or invalid postId/parentId",
+    description: "Invalid input - content cannot be empty or invalid postId/parentId",
   })
   @ApiResponse({
     status: 401,
@@ -64,8 +54,7 @@ export class CommentsController {
   // GET /api/comments/post/:postId?page=1
   @ApiOperation({
     summary: "Get comments for a post",
-    description:
-      "Retrieves paginated top-level comments for the specified post",
+    description: "Retrieves paginated top-level comments for the specified post",
   })
   @ApiParam({
     name: "postId",
@@ -117,10 +106,7 @@ export class CommentsController {
     description: "Unauthorized - invalid or missing token",
   })
   @Get(":commentId/replies")
-  findReplies(
-    @GetUser("id") userId: string,
-    @Param("commentId") commentId: string,
-  ) {
+  findReplies(@GetUser("id") userId: string, @Param("commentId") commentId: string) {
     return this.commentsService.findReplies(commentId, userId);
   }
 }

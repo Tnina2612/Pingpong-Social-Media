@@ -33,21 +33,15 @@ export const CreatePost = () => {
 
         {/* Bottom Actions */}
         <div className="flex justify-between">
-          <PostButton
-            icon={<Video size={20} className="text-green-500" />}
-            text="Live video"
-          />
-          <PostButton
-            icon={<Images size={20} className="text-blue-500" />}
-            text="Photo/Video"
-          />
+          <PostButton icon={<Video size={20} className="text-green-500" />} text="Live video" />
+          <PostButton icon={<Images size={20} className="text-blue-500" />} text="Photo/Video" />
           <PostButton
             icon={<Smile size={20} className="text-yellow-500" />}
             text="Feeling/Activity"
           />
         </div>
       </div>
-      
+
       {isModalOpen && <CreatePostModal onClose={() => setIsModalOpen(false)} />}
     </>
   );

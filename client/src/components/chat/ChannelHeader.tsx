@@ -2,17 +2,12 @@ import { Bell, Edit3, Hash, Search } from "lucide-react";
 import type { FC } from "react";
 import type { ChannelHeaderProps } from "../../types/chat";
 
-export const ChannelHeader: FC<ChannelHeaderProps> = ({
-  channel,
-  description,
-}) => (
+export const ChannelHeader: FC<ChannelHeaderProps> = ({ channel, description }) => (
   <div className="h-12 border-b border-[#202225] flex items-center px-4 gap-2 shrink-0">
     <Hash size={18} className="text-gray-400" />
     <div className="flex items-baseline gap-2">
       <span className="font-bold text-white text-sm">{channel}</span>
-      <span className="text-gray-400 text-xs hidden sm:block">
-        {description}
-      </span>
+      <span className="text-gray-400 text-xs hidden sm:block">{description}</span>
     </div>
     <div className="flex-1" />
     <div className="flex items-center gap-1 bg-[#202225] rounded px-2 py-1">

@@ -10,6 +10,8 @@ import { CloudinaryModule } from "./cloudinary/cloudinary.module";
 import { CommentsModule } from "./comments/comments.module";
 import { FeedModule } from "./feed/feed.module";
 import { LikesModule } from "./likes/likes.module";
+import { MediasoupModule } from "./mediasoup/mediasoup.module";
+import { MediasoupService } from "./mediasoup/mediasoup.service";
 import { MemberModule } from "./member/member.module";
 import { MessageModule } from "./message/message.module";
 import { PostsModule } from "./posts/posts.module";
@@ -17,11 +19,9 @@ import { PrismaModule } from "./prisma/prisma.module";
 import { RedisModule } from "./redis/redis.module";
 import { SampleModule } from "./sample/sample.module";
 import { ServerModule } from "./server/server.module";
+import { SignalingGateway } from "./signaling/signaling.gateway";
 import { UploadModule } from "./upload/upload.module";
 import { UsersModule } from "./users/users.module";
-import { MediasoupModule } from "./mediasoup/mediasoup.module";
-import { SignalingGateway } from "./signaling/signaling.gateway";
-import { MediasoupService } from "./mediasoup/mediasoup.service";
 
 @Module({
   imports: [

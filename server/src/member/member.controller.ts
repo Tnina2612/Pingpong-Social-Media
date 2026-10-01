@@ -1,13 +1,7 @@
 import { GetMember, RequirePermission } from "@libs/common/decorators";
 import { ServerPermission } from "@libs/common/enums";
 import { Controller, Delete, Param, UseGuards } from "@nestjs/common";
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiParam,
-  ApiResponse,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard, ServerPermissionGuard } from "src/auth/guards";
 import { MemberService } from "./member.service";
 
@@ -20,8 +14,7 @@ export class MemberController {
 
   @ApiOperation({
     summary: "Kick a member from server",
-    description:
-      "Removes a member from the server. Requires KICK_MEMBER permission.",
+    description: "Removes a member from the server. Requires KICK_MEMBER permission.",
   })
   @ApiParam({
     name: "serverId",

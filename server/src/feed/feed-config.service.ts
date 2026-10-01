@@ -16,15 +16,9 @@ export class FeedConfigService {
   private readonly logger = new Logger(FeedConfigService.name);
   private readonly strategyWeights: Record<FeedStrategy, number> = {
     [FeedStrategy.MIXED]: parseFloat(process.env.FEED_WEIGHT_MIXED || "0.7"),
-    [FeedStrategy.FRIENDS_ONLY]: parseFloat(
-      process.env.FEED_WEIGHT_FRIENDS_ONLY || "0.2",
-    ),
-    [FeedStrategy.AI_FIRST]: parseFloat(
-      process.env.FEED_WEIGHT_AI_FIRST || "0.05",
-    ),
-    [FeedStrategy.COMMUNITY_FIRST]: parseFloat(
-      process.env.FEED_WEIGHT_COMMUNITY_FIRST || "0.05",
-    ),
+    [FeedStrategy.FRIENDS_ONLY]: parseFloat(process.env.FEED_WEIGHT_FRIENDS_ONLY || "0.2"),
+    [FeedStrategy.AI_FIRST]: parseFloat(process.env.FEED_WEIGHT_AI_FIRST || "0.05"),
+    [FeedStrategy.COMMUNITY_FIRST]: parseFloat(process.env.FEED_WEIGHT_COMMUNITY_FIRST || "0.05"),
   };
 
   constructor(private readonly feedService: FeedService) {
@@ -37,18 +31,13 @@ export class FeedConfigService {
     (Object.keys(this.strategyWeights) as FeedStrategy[]).forEach((key) => {
       const weight = this.strategyWeights[key];
       if (!Number.isFinite(weight) || weight < 0) {
-        this.logger.warn(
-          `Invalid feed strategy weight for ${key}: ${weight}. Resetting to 0.`,
-        );
+        this.logger.warn(`Invalid feed strategy weight for ${key}: ${weight}. Resetting to 0.`);
         this.strategyWeights[key] = 0;
         hasInvalid = true;
       }
-    })
+    });
 
-    const total = Object.values(this.strategyWeights).reduce(
-      (a, b) => a + b,
-      0,
-    );
+    const total = Object.values(this.strategyWeights).reduce((a, b) => a + b, 0);
 
     // If after sanitization the total is not usable, fall back to safe defaults
     if (!Number.isFinite(total) || total <= 0) {
@@ -63,9 +52,7 @@ export class FeedConfigService {
     }
 
     if (Math.abs(total - 1.0) > 0.01 || hasInvalid) {
-      this.logger.warn(
-        `Feed strategy weights don't sum to 1.0 (got ${total}). Normalizing...`,
-      );
+      this.logger.warn(`Feed strategy weights don't sum to 1.0 (got ${total}). Normalizing...`);
       const normalizer = total > 0 ? total : 1;
       Object.keys(this.strategyWeights).forEach((key) => {
         this.strategyWeights[key as FeedStrategy] /= normalizer;
@@ -106,18 +93,14 @@ export class FeedConfigService {
     userId: string,
     page: number,
   ): Promise<any[]> {
-    this.logger.log(
-      `[A/B Test] Generating ${strategy} feed for user ${userId}`,
-    );
+    this.logger.log(`[A/B Test] Generating ${strategy} feed for user ${userId}`);
 
     return this.feedService.generateFeedByStrategy(strategy, userId, page);
   }
 
   private logConfiguration(): void {
     this.logger.log("[A/B Test Configuration]");
-    this.logger.log(
-      `  MIXED: ${(this.strategyWeights[FeedStrategy.MIXED] * 100).toFixed(1)}%`,
-    );
+    this.logger.log(`  MIXED: ${(this.strategyWeights[FeedStrategy.MIXED] * 100).toFixed(1)}%`);
     this.logger.log(
       `  FRIENDS_ONLY: ${(this.strategyWeights[FeedStrategy.FRIENDS_ONLY] * 100).toFixed(1)}%`,
     );

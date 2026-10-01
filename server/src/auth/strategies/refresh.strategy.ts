@@ -6,9 +6,7 @@ import { ExtractJwt, Strategy } from "passport-jwt";
 export class RefreshStrategy extends PassportStrategy(Strategy, "jwt-refresh") {
   constructor(config: ConfigService) {
     super({
-      jwtFromRequest: ExtractJwt.fromExtractors([
-        (req) => req?.cookies?.refreshToken,
-      ]),
+      jwtFromRequest: ExtractJwt.fromExtractors([(req) => req?.cookies?.refreshToken]),
       secretOrKey: config.get<string>("JWT_REFRESH_SECRET") || "",
     });
   }

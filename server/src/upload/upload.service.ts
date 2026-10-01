@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  InternalServerErrorException,
-} from "@nestjs/common";
+import { BadRequestException, Injectable, InternalServerErrorException } from "@nestjs/common";
 import { AttachmentStatus, AttachmentType } from "@prisma/client";
 import { CloudinaryService } from "src/cloudinary/cloudinary.service";
 import { PrismaService } from "src/prisma/prisma.service";
@@ -16,20 +12,15 @@ export class UploadService {
     private readonly prisma: PrismaService,
   ) {}
 
-  async uploadAttachment(
-    file: Express.Multer.File,
-  ): Promise<UploadResponseDto> {
+  async uploadAttachment(file: Express.Multer.File): Promise<UploadResponseDto> {
     try {
       if (!file) throw new BadRequestException("No file provided");
       const result = await this.cloudinaryService.uploadFile(file);
 
       let attachmentType: AttachmentType = AttachmentType.FILE;
-      if (file.mimetype.startsWith("image/"))
-        attachmentType = AttachmentType.IMAGE;
-      else if (file.mimetype.startsWith("video/"))
-        attachmentType = AttachmentType.VIDEO;
-      else if (file.mimetype.startsWith("audio/"))
-        attachmentType = AttachmentType.AUDIO;
+      if (file.mimetype.startsWith("image/")) attachmentType = AttachmentType.IMAGE;
+      else if (file.mimetype.startsWith("video/")) attachmentType = AttachmentType.VIDEO;
+      else if (file.mimetype.startsWith("audio/")) attachmentType = AttachmentType.AUDIO;
 
       const attachment = await this.prisma.attachment.create({
         data: {
@@ -72,10 +63,7 @@ export class UploadService {
     }
 
     try {
-      const result = await this.cloudinaryService.deleteFile(
-        dto.publicId,
-        resourceType,
-      );
+      const result = await this.cloudinaryService.deleteFile(dto.publicId, resourceType);
 
       return {
         message: "Media deleted successfully",

@@ -11,18 +11,13 @@ type OnboardInterestsResponse = {
 };
 
 export const useOnboardInterests = () => {
-  return useMutation<
-    OnboardInterestsResponse,
-    AxiosError,
-    OnboardInterestProps
-  >({
+  return useMutation<OnboardInterestsResponse, AxiosError, OnboardInterestProps>({
     mutationFn: async (data: OnboardInterestProps) => {
       const res = await apiClient.post("users/onboarding/interests", data);
       return res.data;
     },
     onError: async (err: AxiosError) => {
-      const errorMessage =
-        (err.response?.data as ResponseMessage)?.message || err.message;
+      const errorMessage = (err.response?.data as ResponseMessage)?.message || err.message;
       toast.error(errorMessage);
     },
   });

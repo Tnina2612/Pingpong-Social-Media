@@ -43,10 +43,7 @@ export function ResetPasswordForm() {
           <h3 className="text-gray-500">
             Your new password must be different from previous used passwords.
           </h3>
-          <form
-            className="mt-4 space-y-4 lg:mt-5 md:space-y-5"
-            onSubmit={handleSubmit}
-          >
+          <form className="mt-4 space-y-4 lg:mt-5 md:space-y-5" onSubmit={handleSubmit}>
             <div>
               <label
                 htmlFor="email"

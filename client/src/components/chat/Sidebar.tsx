@@ -15,9 +15,7 @@ export const Sidebar = ({ serverId }: Props) => {
     <div className="w-56 bg-[#2f3136] flex flex-col border-r border-[#202225] shrink-0">
       {/* Server Header */}
       <div className="px-4 py-3.5 border-b border-[#202225] flex items-center justify-between cursor-pointer hover:bg-white/5 transition-colors">
-        <span className="font-bold text-white text-sm">
-          {server?.name || "Choi flo ngu"}
-        </span>
+        <span className="font-bold text-white text-sm">{server?.name || "Choi flo ngu"}</span>
         <span className="text-gray-400">⌄</span>
       </div>
 
@@ -36,9 +34,7 @@ export const Sidebar = ({ serverId }: Props) => {
           status="online"
         />
         <div className="flex-1 min-w-0">
-          <p className="text-white text-xs font-semibold truncate">
-            {user?.username}
-          </p>
+          <p className="text-white text-xs font-semibold truncate">{user?.username}</p>
           <p className="text-gray-400 text-[10px]">#8392</p>
         </div>
         <button className="text-gray-400 hover:text-white transition-colors">

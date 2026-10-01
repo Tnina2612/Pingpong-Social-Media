@@ -60,10 +60,8 @@ export default function CreatePostModal({ onClose }: Props) {
   const [attachments, setAttachments] = useState<UploadType[]>([]);
 
   const { user } = useAuthUser();
-  const { mutate: createPost, isPending: isCreatePostPending } =
-    useCreatePost();
-  const { mutate: uploadMedia, isPending: isUploadMediaPending } =
-    useUploadMedia();
+  const { mutate: createPost, isPending: isCreatePostPending } = useCreatePost();
+  const { mutate: uploadMedia, isPending: isUploadMediaPending } = useUploadMedia();
   const { mutate: deleteMedia } = useDeleteMedia();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,9 +85,7 @@ export default function CreatePostModal({ onClose }: Props) {
     if (mediaToDelete) {
       deleteMedia({ publicId: mediaToDelete.publicId });
     }
-    setAttachments((prev) =>
-      prev.filter((_, index) => index !== indexToRemove),
-    );
+    setAttachments((prev) => prev.filter((_, index) => index !== indexToRemove));
   };
 
   const handleCloseEditingPost = () => {
@@ -173,14 +169,8 @@ export default function CreatePostModal({ onClose }: Props) {
 
             {/* Theme & Emoji */}
             <div className="flex justify-between items-center mt-4">
-              <Image
-                size={22}
-                className="text-gray-500 cursor-pointer hover:text-gray-700"
-              />
-              <Smile
-                size={22}
-                className="text-yellow-500 cursor-pointer hover:text-yellow-600"
-              />
+              <Image size={22} className="text-gray-500 cursor-pointer hover:text-gray-700" />
+              <Smile size={22} className="text-yellow-500 cursor-pointer hover:text-yellow-600" />
             </div>
 
             {/* Uploaded Images Grid */}
@@ -255,9 +245,7 @@ export default function CreatePostModal({ onClose }: Props) {
             {/* Post Button */}
             <button
               onClick={handleCreatePost}
-              disabled={
-                !content.trim() || isCreatePostPending || isUploadMediaPending
-              }
+              disabled={!content.trim() || isCreatePostPending || isUploadMediaPending}
               className={`w-full mt-4 h-10 rounded-lg font-medium transition ${
                 content.trim()
                   ? "bg-blue-500 hover:bg-blue-600 text-white cursor-pointer"
@@ -312,17 +300,13 @@ export default function CreatePostModal({ onClose }: Props) {
                     </div>
                     <div className="ml-4">
                       <p className="font-medium">{item.name}</p>
-                      <span className="text-sm text-gray-500">
-                        {item.description}
-                      </span>
+                      <span className="text-sm text-gray-500">{item.description}</span>
                     </div>
                   </div>
 
                   <div
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      audience === item.name
-                        ? "border-blue-500"
-                        : "border-gray-400"
+                      audience === item.name ? "border-blue-500" : "border-gray-400"
                     }`}
                   >
                     {audience === item.name && (

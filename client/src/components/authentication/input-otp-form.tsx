@@ -11,11 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useAuthUser } from "@/hooks";
 import { useResendOtp, useVerifyOtp } from "@/services/auth";
 import { Spinner } from "../ui/spinner";
@@ -43,18 +39,13 @@ export function InputOTPForm() {
           <CardTitle>Verify your login</CardTitle>
           <CardDescription>
             Enter the verification code we sent to your email address:{" "}
-            <span className="font-medium">
-              {temporaryEmail || "you@example.com"}
-            </span>
-            .
+            <span className="font-medium">{temporaryEmail || "you@example.com"}</span>.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Field>
             <div className="flex items-center justify-between">
-              <FieldLabel htmlFor="otp-verification">
-                Verification code
-              </FieldLabel>
+              <FieldLabel htmlFor="otp-verification">Verification code</FieldLabel>
               <Button
                 variant="outline"
                 size="xs"
@@ -66,13 +57,7 @@ export function InputOTPForm() {
                 {isResending ? "Sending..." : "Resend Code"}
               </Button>
             </div>
-            <InputOTP
-              maxLength={6}
-              id="otp-verification"
-              value={otp}
-              onChange={setOtp}
-              required
-            >
+            <InputOTP maxLength={6} id="otp-verification" value={otp} onChange={setOtp} required>
               <InputOTPGroup className="*:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-11 *:data-[slot=input-otp-slot]:text-xl">
                 <InputOTPSlot index={0} />
                 <InputOTPSlot index={1} />

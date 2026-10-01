@@ -8,10 +8,8 @@ interface Props {
 }
 export const CreateServerModal = ({ onClose }: Props) => {
   const modalRef = useRef<HTMLDivElement>(null);
-  const { mutate: createServer, isPending: isCreateServerPending } =
-    useCreateServer();
-  const { mutate: uploadMedia, isPending: isUploadMediaPending } =
-    useUploadMedia();
+  const { mutate: createServer, isPending: isCreateServerPending } = useCreateServer();
+  const { mutate: uploadMedia, isPending: isUploadMediaPending } = useUploadMedia();
 
   const [name, setName] = useState("");
   const [attachment, setAttachment] = useState<UploadType>();
@@ -19,10 +17,7 @@ export const CreateServerModal = ({ onClose }: Props) => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        modalRef.current &&
-        !modalRef.current.contains(event.target as Node)
-      ) {
+      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
         onClose();
       }
     };
@@ -78,21 +73,12 @@ export const CreateServerModal = ({ onClose }: Props) => {
         <div className="flex flex-col items-center mb-4">
           <label className="w-20 h-20 rounded-full bg-[#36393f] flex items-center justify-center cursor-pointer overflow-hidden">
             {preview ? (
-              <img
-                src={preview}
-                alt="Server icon preview"
-                className="w-full h-full object-cover"
-              />
+              <img src={preview} alt="Server icon preview" className="w-full h-full object-cover" />
             ) : (
               <span className="text-gray-400 text-sm">Upload</span>
             )}
 
-            <input
-              type="file"
-              hidden
-              accept="image/*"
-              onChange={handleFileChange}
-            />
+            <input type="file" hidden accept="image/*" onChange={handleFileChange} />
           </label>
         </div>
 

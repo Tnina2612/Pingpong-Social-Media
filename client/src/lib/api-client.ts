@@ -15,10 +15,7 @@ type RefreshSubscriber = {
 
 let refreshSubscribers: RefreshSubscriber[] = [];
 
-function subscribeTokenRefresh(
-  resolve: (token: string) => void,
-  reject: (error: any) => void,
-) {
+function subscribeTokenRefresh(resolve: (token: string) => void, reject: (error: any) => void) {
   refreshSubscribers.push({ resolve, reject });
 }
 

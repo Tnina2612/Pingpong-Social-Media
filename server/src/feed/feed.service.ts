@@ -140,9 +140,7 @@ export class FeedService {
     pipeline.expire(feedKey, this.FEED_CACHE_TTL);
     await pipeline.exec();
 
-    console.log(
-      `[Feed Pull] Built feed for user ${userId} with ${recentPosts.length} posts`,
-    );
+    console.log(`[Feed Pull] Built feed for user ${userId} with ${recentPosts.length} posts`);
   }
 
   // SOURCE GENERATORS
@@ -182,9 +180,7 @@ export class FeedService {
 
   private async getVectorRecommendations(userId: string, page = 1) {
     // 1. Get the user's vector as a string format for pgvector processing
-    const userResult = await this.prisma.$queryRaw<
-      [{ interestVector: string }]
-    >`
+    const userResult = await this.prisma.$queryRaw<[{ interestVector: string }]>`
       SELECT "interestVector"::text FROM "User" WHERE id = ${userId}::text
     `;
 
@@ -203,9 +199,7 @@ export class FeedService {
     const pageSize = 50;
     const offset = (page - 1) * pageSize;
     const startTime = Date.now();
-    const recommendations = await this.prisma.$queryRaw<
-      { id: string; distance: number }[]
-    >`
+    const recommendations = await this.prisma.$queryRaw<{ id: string; distance: number }[]>`
       SELECT id, "contentVector" <=> ${vectorStr}::vector AS distance
       FROM "Post"
       WHERE "createdAt" > NOW() - INTERVAL '2 days'
@@ -233,10 +227,7 @@ export class FeedService {
     // pgvector cosine distance ranges from 0 to 2, so we convert to similarity
     // and clamp to [0, 1]: similarity = 1 - distance, clamped to 0-1
     const confidenceMap = new Map(
-      recommendations.map((r) => [
-        r.id,
-        Math.max(0, Math.min(1, 1 - r.distance)),
-      ]),
+      recommendations.map((r) => [r.id, Math.max(0, Math.min(1, 1 - r.distance))]),
     );
 
     const posts = await this.hydratePosts(postIds);
@@ -270,9 +261,7 @@ export class FeedService {
     });
 
     if (!user?.selectedCategories || user.selectedCategories.length === 0) {
-      this.logger.log(
-        `[Category Recommendations] User ${userId} has no selected categories`,
-      );
+      this.logger.log(`[Category Recommendations] User ${userId} has no selected categories`);
       return [];
     }
 
@@ -319,8 +308,7 @@ export class FeedService {
 
       // Confidence = (matching category count) / (max selected categories)
       // Normalized to 0-1 range
-      const confidence =
-        categoryMatches / Math.max(user.selectedCategories.length, 1);
+      const confidence = categoryMatches / Math.max(user.selectedCategories.length, 1);
 
       return {
         ...post,
@@ -403,8 +391,7 @@ export class FeedService {
       if (source === "COMMUNITY") score += 10;
 
       // Time Decay (Base 50 points, lose 2 points per hour of age)
-      const ageInHours =
-        (Date.now() - post.createdAt.getTime()) / (1000 * 60 * 60);
+      const ageInHours = (Date.now() - post.createdAt.getTime()) / (1000 * 60 * 60);
       score += Math.max(0, 50 - ageInHours * 2);
 
       // Engagement Weight
@@ -416,10 +403,7 @@ export class FeedService {
       if (post.attachments?.length > 0) score += 10;
 
       // AI Confidence Boost (for vector and category-based recommendations)
-      if (
-        (source === "AI_VECTOR" || source === "CATEGORY_MATCH") &&
-        confidence > 0
-      ) {
+      if ((source === "AI_VECTOR" || source === "CATEGORY_MATCH") && confidence > 0) {
         score += confidence * 5; // Boost by up to +5 pts based on similarity/overlap
       }
 
@@ -445,9 +429,7 @@ export class FeedService {
    */
   async generateFriendsOnlyFeed(userId: string, page = 1): Promise<any[]> {
     const friendPosts = await this.getRedisFeed(userId, page);
-    this.logger.log(
-      `[A/B Test] Friends-only feed: ${friendPosts.length} posts`,
-    );
+    this.logger.log(`[A/B Test] Friends-only feed: ${friendPosts.length} posts`);
     return friendPosts.slice(0, 20);
   }
 
@@ -483,13 +465,11 @@ export class FeedService {
    * Tests if group/community discovery increases engagement.
    */
   async generateCommunityFirstFeed(userId: string, page = 1): Promise<any[]> {
-    const [friendPosts, aiRecommendedPosts, communityPosts] = await Promise.all(
-      [
-        this.getRedisFeed(userId, page),
-        this.getVectorRecommendations(userId, page),
-        this.getCommunityTrending(userId, page),
-      ],
-    );
+    const [friendPosts, aiRecommendedPosts, communityPosts] = await Promise.all([
+      this.getRedisFeed(userId, page),
+      this.getVectorRecommendations(userId, page),
+      this.getCommunityTrending(userId, page),
+    ]);
 
     // Prioritize community: 50% community, 30% friends, 20% AI
     const topCommunity = communityPosts.slice(0, 10);
@@ -512,20 +492,14 @@ export class FeedService {
   // MIXER FEED
   async generateMixedFeed(userId: string, page = 1) {
     // 1. Fetch Candidates (Simultaneous execution for performance)
-    const [friendPosts, aiRecommendedPosts, communityPosts] = await Promise.all(
-      [
-        this.getRedisFeed(userId, page),
-        this.getVectorRecommendations(userId, page),
-        this.getCommunityTrending(userId, page),
-      ],
-    );
+    const [friendPosts, aiRecommendedPosts, communityPosts] = await Promise.all([
+      this.getRedisFeed(userId, page),
+      this.getVectorRecommendations(userId, page),
+      this.getCommunityTrending(userId, page),
+    ]);
 
     // 2. The Mixer
-    const allCandidates = [
-      ...friendPosts,
-      ...aiRecommendedPosts,
-      ...communityPosts,
-    ];
+    const allCandidates = [...friendPosts, ...aiRecommendedPosts, ...communityPosts];
 
     // 3. The Scorer
     const rankedFeed = this.scoreAndSort(allCandidates);

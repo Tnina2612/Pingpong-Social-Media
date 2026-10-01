@@ -1,8 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "src/prisma/prisma.service";
 import { CreateChannelDto, UpdateChannelDto } from "./dto";
 import { ChannelResponseDto } from "./response";
@@ -46,10 +42,7 @@ export class ChannelService {
     return this.mapToDto(channel);
   }
 
-  async findById(
-    channelId: string,
-    userId: string,
-  ): Promise<ChannelResponseDto> {
+  async findById(channelId: string, userId: string): Promise<ChannelResponseDto> {
     const channel = await this.prisma.channel.findUnique({
       where: { id: channelId },
       include: {
@@ -76,10 +69,7 @@ export class ChannelService {
     return this.mapToDto(channel);
   }
 
-  async findByServer(
-    serverId: string,
-    userId: string,
-  ): Promise<ChannelResponseDto[]> {
+  async findByServer(serverId: string, userId: string): Promise<ChannelResponseDto[]> {
     const server = await this.prisma.server.findFirst({
       where: {
         id: serverId,
@@ -116,9 +106,7 @@ export class ChannelService {
     }
 
     if (channel.server.ownerId !== userId) {
-      throw new ForbiddenException(
-        "You can not delete this channel because you are not the owner",
-      );
+      throw new ForbiddenException("You can not delete this channel because you are not the owner");
     }
 
     await this.prisma.channel.delete({

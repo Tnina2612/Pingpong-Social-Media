@@ -20,11 +20,7 @@ export class AuthService {
     @Inject("REDIS") private redis: Redis,
   ) {}
 
-  private async signToken(
-    userId: string,
-    userEmail: string,
-    userRole: GlobalRole,
-  ) {
+  private async signToken(userId: string, userEmail: string, userRole: GlobalRole) {
     const payload = {
       sub: userId,
       email: userEmail,
@@ -64,9 +60,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new ForbiddenException(
-        "Registration failed. Please check your details.",
-      );
+      throw new ForbiddenException("Registration failed. Please check your details.");
     }
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
@@ -242,8 +236,7 @@ export class AuthService {
     }
 
     return {
-      message:
-        "If your email is registered, a password reset OTP has been sent",
+      message: "If your email is registered, a password reset OTP has been sent",
     };
   }
 

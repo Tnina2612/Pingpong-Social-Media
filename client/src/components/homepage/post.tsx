@@ -1,10 +1,4 @@
-import {
-  MessageSquare,
-  MoreHorizontal,
-  Send,
-  Share2,
-  ThumbsUp,
-} from "lucide-react";
+import { MessageSquare, MoreHorizontal, Send, Share2, ThumbsUp } from "lucide-react";
 import { useState } from "react";
 import { useLike } from "@/services/homepage/like";
 import { useGetPostById } from "@/services/homepage/post";
@@ -26,8 +20,7 @@ export const Post = ({ post }: PostProps) => {
 
   const authorName = post.author?.username || "Unknown User";
   const authorAvatar =
-    post.author?.avatar ||
-    `https://api.dicebear.com/7.x/avataaars/svg?seed=${authorName}`;
+    post.author?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${authorName}`;
 
   const handleCommentClick = () => {
     setIsModalOpen(true);
@@ -55,23 +48,15 @@ export const Post = ({ post }: PostProps) => {
         {/* Header */}
         <div className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
-            <img
-              src={authorAvatar}
-              alt={authorName}
-              className="w-10 h-10 rounded-full"
-            />
+            <img src={authorAvatar} alt={authorName} className="w-10 h-10 rounded-full" />
             <div>
               <h3 className="text-white font-semibold text-sm">{authorName}</h3>
-              <p className="text-gray-400 text-xs">
-                {formatDate(post.createdAt)}
-              </p>
+              <p className="text-gray-400 text-xs">{formatDate(post.createdAt)}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <div className="relative">
-              <button
-                className={`cursor-pointer text-gray-400 hover:text-white mt-1`}
-              >
+              <button className={`cursor-pointer text-gray-400 hover:text-white mt-1`}>
                 <Send className={`w-5 h-5`} />
               </button>
             </div>
@@ -115,10 +100,8 @@ export const Post = ({ post }: PostProps) => {
           <div className="flex items-center justify-between text-xs text-gray-400 mb-3">
             <span>👍 {likeCount}</span>
             <span>
-              {commentCount} {commentCount === 1 ? "comments" : "comment"}{" "}
-              {" · "}
-              {Math.floor(likeCount / 3)}{" "}
-              {Math.floor(likeCount / 3) > 1 ? "shares" : "share"}{" "}
+              {commentCount} {commentCount === 1 ? "comments" : "comment"} {" · "}
+              {Math.floor(likeCount / 3)} {Math.floor(likeCount / 3) > 1 ? "shares" : "share"}{" "}
             </span>
           </div>
 
@@ -130,9 +113,7 @@ export const Post = ({ post }: PostProps) => {
               aria-disabled={isPending}
               className="cursor-pointer flex items-center gap-2 text-gray-400 hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ThumbsUp
-                className={`w-4 h-4 ${isLike ? "text-blue-400" : ""}`}
-              />
+              <ThumbsUp className={`w-4 h-4 ${isLike ? "text-blue-400" : ""}`} />
               <span className="text-sm">{isLike ? "Liked" : "Like"}</span>
             </button>
             <button

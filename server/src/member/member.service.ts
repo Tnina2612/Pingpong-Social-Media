@@ -1,8 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "src/prisma/prisma.service";
 import { getHighestRolePosition } from "utils";
 
@@ -35,9 +31,7 @@ export class MemberService {
       const targetHighest = getHighestRolePosition(targetMember);
 
       if (currentHighest <= targetHighest) {
-        throw new ForbiddenException(
-          "You cannot kick a member with equal or higher role",
-        );
+        throw new ForbiddenException("You cannot kick a member with equal or higher role");
       }
 
       await tx.member.delete({

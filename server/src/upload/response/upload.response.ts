@@ -3,7 +3,6 @@ import { AttachmentStatus, AttachmentType } from "@prisma/client";
 import { Expose } from "class-transformer";
 
 export class UploadResponseDto {
-  
   @Expose()
   id: string;
   @ApiProperty({

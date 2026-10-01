@@ -55,9 +55,7 @@ export const useVoiceStore = create<VoiceState>((set) => ({
 
   setAllParticipants: (data) =>
     set((state) => {
-      if (
-        JSON.stringify(state.participantsByChannel) === JSON.stringify(data)
-      ) {
+      if (JSON.stringify(state.participantsByChannel) === JSON.stringify(data)) {
         return state;
       }
 
@@ -78,9 +76,7 @@ export const useVoiceStore = create<VoiceState>((set) => ({
     set((state) => ({
       participantsByChannel: {
         ...state.participantsByChannel,
-        [channelId]: (state.participantsByChannel[channelId] || []).filter(
-          (u) => u.id !== userId,
-        ),
+        [channelId]: (state.participantsByChannel[channelId] || []).filter((u) => u.id !== userId),
       },
     })),
 }));

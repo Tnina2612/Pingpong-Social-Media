@@ -1,11 +1,6 @@
 import { REQUIRE_PERMISSION_KEY } from "@libs/common/decorators";
 import { ServerPermission } from "@libs/common/enums";
-import {
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
-  Injectable,
-} from "@nestjs/common";
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { PrismaService } from "src/prisma/prisma.service";
 
@@ -52,9 +47,10 @@ export class ServerPermissionGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     // 1. Get the required permissions for this route
-    const requiredPermissions = this.reflector.getAllAndOverride<
-      ServerPermission[]
-    >(REQUIRE_PERMISSION_KEY, [context.getHandler(), context.getClass()]);
+    const requiredPermissions = this.reflector.getAllAndOverride<ServerPermission[]>(
+      REQUIRE_PERMISSION_KEY,
+      [context.getHandler(), context.getClass()],
+    );
 
     if (!requiredPermissions || requiredPermissions.length === 0) {
       return true; // No specific permissions required
@@ -91,8 +87,7 @@ export class ServerPermissionGuard implements CanActivate {
 
     // 4. Check if they are an Administrator (Admins bypass all other checks)
     const isAdmin =
-      (totalPermissions & ServerPermission.ADMINISTRATOR) ===
-      ServerPermission.ADMINISTRATOR;
+      (totalPermissions & ServerPermission.ADMINISTRATOR) === ServerPermission.ADMINISTRATOR;
     if (isAdmin) return true;
 
     // 5. Check if they have ALL the required permissions

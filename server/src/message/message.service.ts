@@ -68,9 +68,7 @@ export class MessageService {
       }
 
       if (replyToMessage.channelId !== dto.channelId) {
-        throw new ForbiddenException(
-          "Cannot reply to a message in a different channel",
-        );
+        throw new ForbiddenException("Cannot reply to a message in a different channel");
       }
     }
 
@@ -135,9 +133,7 @@ export class MessageService {
 
       const formatMessage = this.mapToDto(fullMessage);
 
-      this.messageGateway.server
-        .to(dto.channelId)
-        .emit("send-message", formatMessage);
+      this.messageGateway.server.to(dto.channelId).emit("send-message", formatMessage);
 
       return formatMessage;
     });
@@ -281,9 +277,7 @@ export class MessageService {
     });
 
     const formatMessage = this.mapToDto(updatedMessage);
-    this.messageGateway.server
-      .to(message.channelId)
-      .emit("update-message", formatMessage);
+    this.messageGateway.server.to(message.channelId).emit("update-message", formatMessage);
 
     return formatMessage;
   }
@@ -320,8 +314,6 @@ export class MessageService {
       data: { deleted: true },
     });
 
-    this.messageGateway.server
-      .to(message.channelId)
-      .emit("delete-message", { id: messageId });
+    this.messageGateway.server.to(message.channelId).emit("delete-message", { id: messageId });
   }
 }

@@ -1,15 +1,6 @@
 import { GetUser, RequirePermission } from "@libs/common/decorators";
 import { ServerPermission } from "@libs/common/enums";
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiBody,
@@ -42,10 +33,7 @@ export class ServerController {
   @ApiResponse({ status: 400, description: "Invalid input" })
   @ApiResponse({ status: 401, description: "Unauthorized" })
   @Post()
-  create(
-    @GetUser("id") userId: string,
-    @Body() createServerDto: CreateServerDto,
-  ) {
+  create(@GetUser("id") userId: string, @Body() createServerDto: CreateServerDto) {
     return this.serverService.create(userId, createServerDto);
   }
 

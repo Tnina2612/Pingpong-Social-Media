@@ -55,8 +55,8 @@ export default function OnboardingModal() {
         <div className="p-8 pb-4">
           <h1 className="text-3xl font-bold mb-2">What do you want to see?</h1>
           <p className="text-gray-400 text-sm">
-            Select at least 3 interests to personalize your experience. They
-            will be visible on your profile.
+            Select at least 3 interests to personalize your experience. They will be visible on your
+            profile.
           </p>
         </div>
 
@@ -76,9 +76,7 @@ export default function OnboardingModal() {
                         : "border-gray-700 hover:bg-gray-900"
                     }`}
                 >
-                  <span className="font-semibold text-sm leading-tight">
-                    {category}
-                  </span>
+                  <span className="font-semibold text-sm leading-tight">{category}</span>
                   {isSelected && (
                     <div className="absolute top-3 right-3 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
                       <svg
@@ -104,9 +102,7 @@ export default function OnboardingModal() {
 
         {/* Footer */}
         <div className="p-4 border-t border-gray-800 flex items-center justify-between mt-auto">
-          <span className="text-sm text-gray-500">
-            {selectedTopics.length} of 3 selected
-          </span>
+          <span className="text-sm text-gray-500">{selectedTopics.length} of 3 selected</span>
           <button
             onClick={handleSubmit}
             disabled={selectedTopics.length < 3 || isSubmitting}

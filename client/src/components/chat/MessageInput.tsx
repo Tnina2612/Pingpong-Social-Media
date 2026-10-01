@@ -11,20 +11,12 @@ interface Props {
   onReplyClear?: () => void;
 }
 
-export const MessageInput = ({
-  channelId,
-  replyMsg: externalReplyMsg,
-  onReplyClear,
-}: Props) => {
-  const { mutate: uploadMedia, isPending: uploadMediaPending } =
-    useUploadMedia();
-  const { mutate: createMessage, isPending: createMessagePending } =
-    useCreateMessage();
+export const MessageInput = ({ channelId, replyMsg: externalReplyMsg, onReplyClear }: Props) => {
+  const { mutate: uploadMedia, isPending: uploadMediaPending } = useUploadMedia();
+  const { mutate: createMessage, isPending: createMessagePending } = useCreateMessage();
   const [attachments, setAttachments] = useState<UploadType[]>([]);
   const [content, setContent] = useState("");
-  const [replyMsg, setReplyMsg] = useState<Message | null>(
-    externalReplyMsg ?? null,
-  );
+  const [replyMsg, setReplyMsg] = useState<Message | null>(externalReplyMsg ?? null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
@@ -93,13 +85,9 @@ export const MessageInput = ({
           <div className="flex-1">
             <p className="text-xs text-gray-400">
               Replying to{" "}
-              <span className="text-blue-400 font-semibold">
-                {replyMsg.sender.username}
-              </span>
+              <span className="text-blue-400 font-semibold">{replyMsg.sender.username}</span>
             </p>
-            <p className="text-sm text-gray-300 line-clamp-1">
-              {replyMsg.content}
-            </p>
+            <p className="text-sm text-gray-300 line-clamp-1">{replyMsg.content}</p>
           </div>
           <button
             onClick={handleCancelReply}
@@ -114,20 +102,11 @@ export const MessageInput = ({
       {attachments.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-2">
           {attachments.map((attachment) => (
-            <div
-              key={attachment.id}
-              className="relative bg-gray-700 rounded p-2 max-w-xs group"
-            >
+            <div key={attachment.id} className="relative bg-gray-700 rounded p-2 max-w-xs group">
               {attachment.type?.startsWith("IMAGE") ? (
-                <img
-                  src={attachment.url}
-                  alt="preview"
-                  className="max-w-40 max-h-40 rounded"
-                />
+                <img src={attachment.url} alt="preview" className="max-w-40 max-h-40 rounded" />
               ) : (
-                <div className="text-xs text-gray-300 p-2">
-                  📎 {attachment.type || "File"}
-                </div>
+                <div className="text-xs text-gray-300 p-2">📎 {attachment.type || "File"}</div>
               )}
               <button
                 onClick={() => removeAttachment(attachment.id)}
@@ -199,8 +178,7 @@ export const MessageInput = ({
       </div>
 
       <p className="text-center mt-1.5 text-gray-600 text-xs">
-        Type <strong className="text-gray-500">@Sparky</strong> to ask the AI
-        assistant for help.
+        Type <strong className="text-gray-500">@Sparky</strong> to ask the AI assistant for help.
       </p>
     </div>
   );

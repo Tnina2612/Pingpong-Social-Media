@@ -1,12 +1,6 @@
 import { GetUser } from "@libs/common/decorators";
 import { Body, Controller, Post, UseGuards } from "@nestjs/common";
-import {
-  ApiBearerAuth,
-  ApiBody,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { TrackInteractionDto } from "./dto";
 import { TasksService } from "./tasks.service";
@@ -37,10 +31,7 @@ export class InteractionsController {
   @ApiResponse({ status: 400, description: "Invalid interaction data" })
   @ApiResponse({ status: 401, description: "Unauthorized" })
   @Post()
-  async trackInteraction(
-    @GetUser("id") userId: string,
-    @Body() dto: TrackInteractionDto,
-  ) {
+  async trackInteraction(@GetUser("id") userId: string, @Body() dto: TrackInteractionDto) {
     const weights = { LIKE: 1.0, COMMENT: 1.5, DWELL: 0.3 };
     const weight = weights[dto.type];
 

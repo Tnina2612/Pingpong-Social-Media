@@ -9,9 +9,7 @@ export class TasksService {
   // Runs every Sunday at midnight
   @Cron(CronExpression.EVERY_WEEKEND)
   async triggerCommunityClustering() {
-    console.log(
-      "Dispatching weekly community detection job to Python worker...",
-    );
+    console.log("Dispatching weekly community detection job to Python worker...");
 
     const event = {
       type: "TRIGGER_COMMUNITY_CLUSTERING",

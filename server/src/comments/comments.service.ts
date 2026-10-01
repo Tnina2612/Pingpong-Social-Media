@@ -27,11 +27,7 @@ export class CommentsService {
     }));
   }
 
-  async findByPost(
-    postId: string,
-    userId: string,
-    page = 1,
-  ): Promise<CommentResponseDto[]> {
+  async findByPost(postId: string, userId: string, page = 1): Promise<CommentResponseDto[]> {
     const take = 10;
     const skip = (page - 1) * take;
 
@@ -55,10 +51,7 @@ export class CommentsService {
     return this.mapToDto(comments);
   }
 
-  async findReplies(
-    commentId: string,
-    userId: string,
-  ): Promise<CommentResponseDto[]> {
+  async findReplies(commentId: string, userId: string): Promise<CommentResponseDto[]> {
     const replies = await this.prisma.comment.findMany({
       where: { parentId: commentId },
       orderBy: { createdAt: "asc" }, // Oldest first (chronological conversation)

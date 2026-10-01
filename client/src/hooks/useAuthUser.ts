@@ -23,8 +23,7 @@ export const useAuthUser = create<AuthUser>()(
       accessToken: null,
       setTemporaryEmail: (email) => set({ temporaryEmail: email }),
       setTemporaryPassword: (password) => set({ temporaryPassword: password }),
-      clearTemporaryCredentials: () =>
-        set({ temporaryEmail: null, temporaryPassword: null }),
+      clearTemporaryCredentials: () => set({ temporaryEmail: null, temporaryPassword: null }),
       setAuthUser: (user, accessToken) =>
         set({
           user,

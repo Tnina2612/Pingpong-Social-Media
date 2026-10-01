@@ -19,9 +19,7 @@ export const ErrorPage = () => {
 
       <h1 className="text-4xl font-bold text-red-400 mb-2">Oops!</h1>
 
-      <p className="text-lg text-gray-300 mb-6">
-        Something went wrong while loading the page.
-      </p>
+      <p className="text-lg text-gray-300 mb-6">Something went wrong while loading the page.</p>
       <Link
         to="/"
         className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-400 rounded-lg hover:bg-red-500/30 transition "

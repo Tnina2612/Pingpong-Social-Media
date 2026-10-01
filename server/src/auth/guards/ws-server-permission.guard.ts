@@ -39,9 +39,10 @@ export class WsServerPermissionGuard implements CanActivate {
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const requiredPermissions = this.reflector.getAllAndOverride<
-      ServerPermission[]
-    >(REQUIRE_PERMISSION_KEY, [context.getHandler(), context.getClass()]);
+    const requiredPermissions = this.reflector.getAllAndOverride<ServerPermission[]>(
+      REQUIRE_PERMISSION_KEY,
+      [context.getHandler(), context.getClass()],
+    );
 
     if (!requiredPermissions || requiredPermissions.length === 0) {
       return true;
@@ -74,8 +75,7 @@ export class WsServerPermissionGuard implements CanActivate {
     }
 
     const isAdmin =
-      (totalPermissions & ServerPermission.ADMINISTRATOR) ===
-      ServerPermission.ADMINISTRATOR;
+      (totalPermissions & ServerPermission.ADMINISTRATOR) === ServerPermission.ADMINISTRATOR;
     if (isAdmin) return true;
 
     const hasAllRequired = requiredPermissions.every(

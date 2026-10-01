@@ -8,10 +8,7 @@ const requireAuthLoader = () => {
   return accessToken ? null : redirect("/login");
 };
 
-const requireOnboardingState = (
-  shouldBeCompleted: boolean,
-  redirectTo: string,
-) => {
+const requireOnboardingState = (shouldBeCompleted: boolean, redirectTo: string) => {
   const authRedirect = requireAuthLoader();
   if (authRedirect) return authRedirect;
 
@@ -118,9 +115,7 @@ export const appRouter = createBrowserRouter([
     loader: () => emailLoader("/reset-password"),
     path: "reset-password-otp",
     lazy: async () => {
-      const { ResetPasswordOTP } = await import(
-        "../app/private/reset-password-otp"
-      );
+      const { ResetPasswordOTP } = await import("../app/private/reset-password-otp");
       return { Component: ResetPasswordOTP };
     },
     ErrorBoundary: ErrorPage,

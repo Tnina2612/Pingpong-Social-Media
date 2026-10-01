@@ -1,13 +1,5 @@
 import { GetUser } from "@libs/common/decorators";
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, UseGuards } from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiBody,
@@ -31,8 +23,7 @@ export class PostsController {
   // GET /api/posts
   @ApiOperation({
     summary: "Get user feed",
-    description:
-      "Retrieves posts from users that the authenticated user follows",
+    description: "Retrieves posts from users that the authenticated user follows",
   })
   @ApiResponse({
     status: 200,
@@ -98,18 +89,14 @@ export class PostsController {
     description: "Unauthorized - invalid or missing token",
   })
   @Get("/:postId")
-  async findById(
-    @GetUser("id") userId: string,
-    @Param("postId") postId: string,
-  ) {
+  async findById(@GetUser("id") userId: string, @Param("postId") postId: string) {
     return this.postService.findById(postId, userId);
   }
 
   // DELETE /api/posts/:postId
   @ApiOperation({
     summary: "Delete a post",
-    description:
-      "Deletes a post by its ID. Only the post author can delete their own post.",
+    description: "Deletes a post by its ID. Only the post author can delete their own post.",
   })
   @ApiParam({
     name: "postId",
@@ -133,10 +120,7 @@ export class PostsController {
     description: "Unauthorized - invalid or missing token",
   })
   @Delete("/:postId")
-  async deletePost(
-    @GetUser("id") userId: string,
-    @Param("postId") postId: string,
-  ) {
+  async deletePost(@GetUser("id") userId: string, @Param("postId") postId: string) {
     return this.postService.deletePost(postId, userId);
   }
 }

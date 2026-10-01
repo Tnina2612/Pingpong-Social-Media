@@ -1,25 +1,10 @@
 import { GetUser } from "@libs/common/decorators";
-import {
-  Body,
-  Controller,
-  HttpCode,
-  HttpStatus,
-  Post,
-  Req,
-  Res,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import type { Request, Response } from "express";
 import { AuthService } from "./auth.service";
-import {
-  EmailDto,
-  LoginDto,
-  RegisterDto,
-  ResetPasswordDto,
-  VerifyOtpDto,
-} from "./dto";
+import { EmailDto, LoginDto, RegisterDto, ResetPasswordDto, VerifyOtpDto } from "./dto";
 import { JwtAuthGuard, RefreshGuard } from "./guards";
 
 @ApiTags("Authentication")
@@ -66,12 +51,8 @@ export class AuthController {
   })
   @HttpCode(HttpStatus.OK)
   @Post("login")
-  async login(
-    @Body() dto: LoginDto,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    const { user, accessToken, refreshToken } =
-      await this.authService.login(dto);
+  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
+    const { user, accessToken, refreshToken } = await this.authService.login(dto);
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: this.config.get<string>("NODE_ENV") === "production",
@@ -100,10 +81,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Post("refresh")
   @UseGuards(RefreshGuard)
-  async refresh(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const refreshToken = req.cookies.refreshToken;
     return this.authService.refreshToken(refreshToken, res);
   }
@@ -124,10 +102,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Post("logout")
   @UseGuards(JwtAuthGuard)
-  async logout(
-    @GetUser("id") userId: string,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async logout(@GetUser("id") userId: string, @Res({ passthrough: true }) res: Response) {
     return this.authService.logout(userId, res);
   }
 
@@ -158,8 +133,7 @@ export class AuthController {
   })
   @ApiResponse({
     status: 200,
-    description:
-      "Generic success response - OTP sent if email is registered and not activated",
+    description: "Generic success response - OTP sent if email is registered and not activated",
   })
   @ApiResponse({
     status: 403,
@@ -203,8 +177,7 @@ export class AuthController {
   })
   @ApiResponse({
     status: 403,
-    description:
-      "Invalid or expired OTP, or too many attempts (max 5 per 5 minutes)",
+    description: "Invalid or expired OTP, or too many attempts (max 5 per 5 minutes)",
   })
   @HttpCode(HttpStatus.OK)
   @Post("reset-password")
