@@ -40,6 +40,7 @@ model User {
 
   ownedServers      Server[]
   memberships       Member[]
+  oauthAccounts     OAuthAccount[]
 
   // The User Interest Vector (e.g., 1536 dimensions if using standard embeddings, currently 384 dimensions to match the embedding model)
   // This updates dynamically as they like/comment on posts
@@ -52,6 +53,18 @@ model User {
   // Community Detection mapping
   communityId       String?
   community         Community?  @relation(fields: [communityId], references: [id])
+}
+
+model OAuthAccount {
+  id                String @id @default(uuid())
+
+  provider          String
+  providerAccountId String
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
 }
 
 // Graph-based community clusters (e.g., "Tech Bros", "K-Pop Fans")

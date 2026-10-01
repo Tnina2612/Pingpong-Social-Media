@@ -1,10 +1,28 @@
 import { GetUser } from "@libs/common/decorators";
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { AuthGuard } from "@nestjs/passport";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import type { Request, Response } from "express";
-import { AuthService } from "./auth.service";
-import { EmailDto, LoginDto, RegisterDto, ResetPasswordDto, VerifyOtpDto } from "./dto";
+import { AuthService, GoogleOAuthUser } from "./auth.service";
+import {
+  EmailDto,
+  LoginDto,
+  OAuthExchangeDto,
+  RegisterDto,
+  ResetPasswordDto,
+  VerifyOtpDto,
+} from "./dto";
 import { JwtAuthGuard, RefreshGuard } from "./guards";
 
 @ApiTags("Authentication")
@@ -183,5 +201,42 @@ export class AuthController {
   @Post("reset-password")
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.authService.resetPassword(dto);
+  }
+
+  @Get("google")
+  @UseGuards(AuthGuard("google"))
+  googleLogin() {}
+
+  @Get("google/callback")
+  @UseGuards(AuthGuard("google"))
+  async googleCallback(@Req() req: Request, @Res() res: Response) {
+    const code = await this.authService.createGoogleOAuthCode(req.user as GoogleOAuthUser);
+
+    const frontendUrl = this.config.getOrThrow<string>("CLIENT_URL");
+
+    return res.redirect(`${frontendUrl}/oauth/callback?code=${encodeURIComponent(code)}`);
+  }
+
+  @Post("oauth/exchange")
+  @HttpCode(HttpStatus.OK)
+  async exchangeOAuthCode(
+    @Body() dto: OAuthExchangeDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { user, accessToken, refreshToken } = await this.authService.exchangeGoogleOAuthCode(
+      dto.code,
+    );
+
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: this.config.get<string>("NODE_ENV") === "production",
+      sameSite: "strict",
+      path: "/api/auth/refresh",
+    });
+
+    return {
+      user,
+      accessToken,
+    };
   }
 }

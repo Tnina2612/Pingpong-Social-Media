@@ -69,7 +69,7 @@ In addition, the platform includes a **Python ML Worker** integrated via Redis S
 | :--- | :---: | :---: | :--- |
 | **Authentication & Registration** | 🟢 Complete | Yes | Email + password registration, OTP generation & email dispatch via Nodemailer, OTP verification with Redis cooldown & attempts limiter, login returning access JWT & httpOnly refresh cookie with `hasCompletedOnboarding` flag, refresh rotation with bcrypt hashing. |
 | **Password Reset** | 🟢 Complete | Yes | Request reset OTP, Redis cooldown & attempt limits, OTP validation, bcrypt password re-hashing, token invalidation. |
-| **OAuth (Google / FB / GitHub)** | 🔴 Missing | No | Listed in README and dummy SVG buttons exist on frontend (`login-form.tsx`), but **0% implemented** on backend (no Passport OAuth strategies or endpoints). |
+| **OAuth (Google / FB / GitHub)** | 🟡 Partial | Yes | Google OAuth is fully implemented (Backend Passport strategy, Frontend callback redirect). Apple/Meta/GitHub are missing. |
 | **Posts (Backend CRUD)** | 🟢 Complete | Yes | Post creation, Cloudinary media attachment, post deletion with parallelized $O(N)$ Cloudinary cleanup, `findById`, `findAll`. ML moderation dispatch correctly passes real Cloudinary URLs. |
 | **News Feed Ranking Engine** | 🟢 Complete | Yes | Multi-source feed generator (Redis sorted-set push/pull model for friends, `pgvector` cosine similarity for AI recommendations, category matching fallback, Louvain community trending) with scoring & time decay. API contract aligned with frontend (`stats: { likeCount, commentCount }` and user-hydrated `isLiked`). |
 | **Comments & Threading** | 🟢 Complete | Yes | Root comments and nested reply trees (`parentId` self-relation), author information, like counts, and reply counts. |

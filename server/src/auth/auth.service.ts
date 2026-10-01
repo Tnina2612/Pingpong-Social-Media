@@ -1,5 +1,5 @@
-import { randomInt } from "node:crypto";
-import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
+import { randomBytes, randomInt } from "node:crypto";
+import { ForbiddenException, Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { GlobalRole } from "@prisma/client";
@@ -9,6 +9,14 @@ import Redis from "ioredis";
 import { MailService } from "src/mail/mail.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { LoginDto, RegisterDto, ResetPasswordDto, VerifyOtpDto } from "./dto";
+
+export interface GoogleOAuthUser {
+  provider: "google";
+  providerId: string;
+  email?: string;
+  username?: string;
+  avatar?: string;
+}
 
 @Injectable()
 export class AuthService {
@@ -270,5 +278,84 @@ export class AuthService {
     await this.redis.del(otpKey);
     await this.redis.del(attemptKey);
     return { message: "Password reset successfully" };
+  }
+
+  async googleLogin(googleUser: GoogleOAuthUser) {
+    let user = await this.prisma.user.findFirst({
+      where: {
+        oauthAccounts: {
+          some: {
+            provider: "google",
+            providerAccountId: googleUser.providerId,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      user = await this.prisma.user.findUnique({
+        where: {
+          email: googleUser.email,
+        },
+      });
+
+      if (user) {
+        await this.prisma.oAuthAccount.create({
+          data: {
+            provider: "google",
+            providerAccountId: googleUser.providerId,
+            userId: user.id,
+          },
+        });
+      } else {
+        const randomPassword = randomBytes(16).toString("hex");
+        const hashedPassword = await bcrypt.hash(randomPassword, 10);
+        user = await this.prisma.user.create({
+          data: {
+            email: googleUser.email!,
+            username: googleUser.username!,
+            password: hashedPassword,
+            avatar: googleUser.avatar,
+
+            oauthAccounts: {
+              create: {
+                provider: "google",
+                providerAccountId: googleUser.providerId,
+              },
+            },
+          },
+        });
+      }
+    }
+
+    const { accessToken, refreshToken } = await this.signToken(user.id, user.email, user.role);
+
+    return {
+      user,
+      accessToken,
+      refreshToken,
+    };
+  }
+
+  async createGoogleOAuthCode(user: GoogleOAuthUser) {
+    const code = randomBytes(32).toString("hex");
+
+    await this.redis.set(`oauth:google:${code}`, JSON.stringify(user), "EX", 60);
+
+    return code;
+  }
+
+  async exchangeGoogleOAuthCode(code: string) {
+    const key = `oauth:google:${code}`;
+
+    const value = await this.redis.getdel(key);
+
+    if (!value) {
+      throw new UnauthorizedException("Invalid or expired OAuth code");
+    }
+
+    const googleUser = JSON.parse(value) as GoogleOAuthUser;
+
+    return this.googleLogin(googleUser);
   }
 }

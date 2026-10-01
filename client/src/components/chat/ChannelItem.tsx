@@ -5,8 +5,6 @@ import type { ChannelItemProps } from "../../types/chat";
 export const ChannelItem: FC<ChannelItemProps> = ({
   name,
   icon,
-  locked = false,
-  active = false,
   onClick,
   channelId,
 }) => {

@@ -120,4 +120,12 @@ export const appRouter = createBrowserRouter([
     },
     ErrorBoundary: ErrorPage,
   },
+  {
+    path: "oauth/callback",
+    lazy: async () => {
+      const { OAuthCallback } = await import("../components/authentication/oauth-callback");
+      return { Component: OAuthCallback };
+    },
+    ErrorBoundary: ErrorPage,
+  },
 ]);
