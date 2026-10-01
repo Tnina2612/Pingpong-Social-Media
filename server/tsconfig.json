@@ -23,7 +23,9 @@
     "noFallthroughCasesInSwitch": false,
     "paths": {
       "src/*": ["./src/*"],
-      "@libs/*": ["./libs/*"]
+      "@libs/*": ["./libs/*"],
+      "utils": ["./utils/index"],
+      "utils/*": ["./utils/*"]
     }
   }
 }

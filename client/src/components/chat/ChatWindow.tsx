@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import { useGetMessages } from "@/services/chat";
 import type { Channel } from "@/types";
@@ -17,11 +17,7 @@ export const ChatWindow = ({ channel }: Props) => {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useGetMessages(
     channel?.id || "",
   );
-  const messages =
-    data?.pages
-      ?.slice()
-      .reverse()
-      .flatMap((page) => page) ?? [];
+  const messages = data?.pages?.slice().reverse().flat() ?? [];
 
   const containerRef = useRef<HTMLDivElement>(null);
   const firstLoad = useRef(true);
@@ -30,7 +26,8 @@ export const ChatWindow = ({ channel }: Props) => {
   const { socket } = useSocketStore();
   const queryClient = useQueryClient();
   const [replyMsg, setReplyMsg] = useState<Message | null>(null);
-  const loadMore = async () => {
+
+  const loadMore = useCallback(async () => {
     const container = containerRef.current;
     if (!container) return;
     const prevHeight = container.scrollHeight;
@@ -40,14 +37,14 @@ export const ChatWindow = ({ channel }: Props) => {
       const newHeight = container.scrollHeight;
       container.scrollTop = newHeight - prevHeight;
     });
-  };
+  }, [fetchNextPage]);
 
-  const isNearBottom = () => {
+  const isNearBottom = useCallback(() => {
     const container = containerRef.current;
     if (!container) return false;
     const threshold = 100;
     return container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
-  };
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -62,7 +59,7 @@ export const ChatWindow = ({ channel }: Props) => {
     return () => {
       container.removeEventListener("scroll", handleScroll);
     };
-  }, [hasNextPage, isFetchingNextPage]);
+  }, [hasNextPage, isFetchingNextPage, loadMore]);
 
   useEffect(() => {
     if (firstLoad.current && messages.length > 0) {
@@ -72,7 +69,9 @@ export const ChatWindow = ({ channel }: Props) => {
   }, [messages.length]);
 
   useEffect(() => {
-    firstLoad.current = true;
+    if (channel?.id) {
+      firstLoad.current = true;
+    }
   }, [channel?.id]);
 
   useEffect(() => {
@@ -120,7 +119,7 @@ export const ChatWindow = ({ channel }: Props) => {
     return () => {
       socket.off("send-message", handleNewMessage);
     };
-  }, [socket, channel?.id]);
+  }, [socket, channel?.id, isNearBottom, queryClient.setQueryData]);
 
   useEffect(() => {
     if (!socket || !channel?.id) return;
@@ -143,7 +142,7 @@ export const ChatWindow = ({ channel }: Props) => {
     return () => {
       socket.off("update-message", handleUpdate);
     };
-  }, [socket, channel?.id]);
+  }, [socket, channel?.id, queryClient.setQueryData]);
 
   useEffect(() => {
     if (!socket || !channel?.id) return;
@@ -166,7 +165,7 @@ export const ChatWindow = ({ channel }: Props) => {
     return () => {
       socket.off("delete-message", handleDelete);
     };
-  }, [socket, channel?.id]);
+  }, [socket, channel?.id, queryClient.setQueryData]);
 
   return (
     <div className="flex-1 flex flex-col min-w-0">

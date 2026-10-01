@@ -526,6 +526,7 @@ export class FeedService {
       case FeedStrategy.COMMUNITY_FIRST:
         return this.generateCommunityFirstFeed(userId, page);
       case FeedStrategy.MIXED:
+        return this.generateMixedFeed(userId, page);
       default:
         return this.generateMixedFeed(userId, page);
     }

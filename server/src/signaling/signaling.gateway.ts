@@ -192,10 +192,14 @@ export class SignalingGateway {
 
   handleDisconnect(client: Socket) {
     const transports = this.media.transports.get(client.id) || [];
-    transports.forEach((t) => t.close());
+    transports.forEach((t) => {
+      t.close();
+    });
 
     const consumers = this.media.consumers.get(client.id) || [];
-    consumers.forEach((c) => c.close());
+    consumers.forEach((c) => {
+      c.close();
+    });
     this.media.rooms.forEach((room, roomId) => {
       room.producers.forEach((value, producerId) => {
         if (value.socketId === client.id) {
