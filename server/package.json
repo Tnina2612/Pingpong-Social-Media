@@ -39,7 +39,6 @@
     "cloudinary": "^2.9.0",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.2.3",
-    "install": "^0.13.0",
     "ioredis": "^5.9.2",
     "mediasoup": "^3.19.18",
     "nodemailer": "^7.0.13",
@@ -92,5 +91,8 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+  },
+  "allowScripts": {
+    "mediasoup@3.19.18": true
   }
 }

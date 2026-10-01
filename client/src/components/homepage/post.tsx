@@ -20,9 +20,7 @@ export const Post = ({ post }: PostProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLike, setIsLike] = useState(post.isLiked);
   const [likeCount, setLikeCount] = useState(post?.stats?.likeCount || 0);
-  const [commentCount, setCommentCount] = useState(
-    post?.stats?.commentCount || 0,
-  );
+  const commentCount = post?.stats?.commentCount || 0;
   const { data: fullPost } = useGetPostById(post.id, isModalOpen);
   const { mutate: like, isPending } = useLike();
 

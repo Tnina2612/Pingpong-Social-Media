@@ -1,12 +1,12 @@
 import { Plus, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useSocketStore } from "@/hooks/useSocketStore";
+import { useVoiceStore } from "@/hooks/useVoiceStore";
 import { useCreateChannel, useGetAllChannel } from "@/services/chat";
-import type { CreateChannelProps, User } from "@/types";
+import type { CreateChannelProps } from "@/types";
+import { joinVoice, leaveVoice } from "@/utils/signaling";
 import { ChannelGroup } from "./ChannelGroup";
 import { ChannelItem } from "./ChannelItem";
-import { useSocketStore } from "@/hooks/useSocketStore";
-import { joinVoice, leaveVoice } from "@/utils/signaling";
-import { useVoiceStore } from "@/hooks/useVoiceStore";
 
 export const AudioChannel = ({ serverId }: { serverId: string }) => {
   const { data: channels = [] } = useGetAllChannel(serverId);

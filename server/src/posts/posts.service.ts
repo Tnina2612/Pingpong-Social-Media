@@ -25,17 +25,18 @@ export class PostsService {
     return {
       id: post.id,
       content: post.content,
-      attachments: post.attachments,
+      attachments: post.attachments || [],
       createdAt: post.createdAt,
       author: {
-        id: post.author.id,
-        username: post.author.username,
-        avatar: post.author.avatar,
+        id: post.author?.id,
+        username: post.author?.username,
+        avatar: post.author?.avatar,
       },
-      isLiked: post.likes.length > 0,
+      isLiked:
+        post.isLiked !== undefined ? post.isLiked : Boolean(post.likes && post.likes.length > 0),
       stats: {
-        likeCount: post._count.likes,
-        commentCount: post._count.comments,
+        likeCount: post.stats?.likeCount ?? post._count?.likes ?? 0,
+        commentCount: post.stats?.commentCount ?? post._count?.comments ?? 0,
       },
     };
   }
@@ -61,9 +62,7 @@ export class PostsService {
       event.data,
     );
 
-    console.log(
-      `[Redis Stream] PROCESS_NEW_POST event queued for post ${postId}`,
-    );
+    console.log(`[Redis Stream] PROCESS_NEW_POST event queued for post ${postId}`);
   }
 
   async findAll(currentUserId: string, page = 1): Promise<PostResponseDto[]> {
@@ -90,7 +89,7 @@ export class PostsService {
 
   async create(userId: string, dto: CreatePostDto) {
     // Format attachments for Prisma
-    const post = await this.prisma.$transaction(async (tx) => {
+    const { post, imageUrls } = await this.prisma.$transaction(async (tx) => {
       const post = await tx.post.create({
         data: {
           content: dto.content,
@@ -98,6 +97,7 @@ export class PostsService {
         },
       });
 
+      let imageUrls: string[] = [];
       if (dto.attachmentIds?.length) {
         const attachments = await tx.attachment.findMany({
           where: {
@@ -119,14 +119,16 @@ export class PostsService {
             status: "USED",
           },
         });
+
+        imageUrls = attachments.filter((att) => att.type === "IMAGE").map((att) => att.url);
       }
 
-      return post;
+      return { post, imageUrls };
     });
 
     // Push job to the Python ML Service
-    if (post.content) {
-      await this.enqueueMlJob(post.id, post.content, dto.attachmentIds);
+    if (post.content || imageUrls.length > 0) {
+      await this.enqueueMlJob(post.id, post.content, imageUrls);
     }
 
     // Do NOT await this so the HTTP response to the user is instant
@@ -138,13 +140,11 @@ export class PostsService {
   }
 
   async getFeed(currentUserId: string, page = 1): Promise<PostResponseDto[]> {
-    return this.feedService.generateMixedFeed(currentUserId, page);
+    const posts = await this.feedService.generateMixedFeed(currentUserId, page);
+    return posts.map((post) => this.mapToDto(post));
   }
 
-  async findById(
-    postId: string,
-    currentUserId: string,
-  ): Promise<PostResponseDto> {
+  async findById(postId: string, currentUserId: string): Promise<PostResponseDto> {
     const post = await this.prisma.post.findUnique({
       where: { id: postId },
       include: {
@@ -172,16 +172,14 @@ export class PostsService {
     });
 
     if (!post) throw new NotFoundException("Post not found");
-    if (post.authorId !== userId)
-      throw new ForbiddenException("Not authorized");
+    if (post.authorId !== userId) throw new ForbiddenException("Not authorized");
 
     if (post.attachments && post.attachments.length > 0) {
       for (const attachment of post.attachments) {
         // Map database Enum to Cloudinary resource_type
         let resourceType: "image" | "video" | "raw" = "image";
         if (attachment.type === "FILE") resourceType = "raw";
-        if (attachment.type === "VIDEO" || attachment.type === "AUDIO")
-          resourceType = "video";
+        if (attachment.type === "VIDEO" || attachment.type === "AUDIO") resourceType = "video";
 
         // Delete using the exact publicId
         await Promise.all(

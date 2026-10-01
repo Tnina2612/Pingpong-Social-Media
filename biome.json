@@ -3,13 +3,16 @@
   "root": true,
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**"]
+    "includes": [
+      "**",
+      "!!**/dist"
+    ]
   },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineWidth": 80
+    "lineWidth": 100
   },
   "linter": {
     "enabled": true,
@@ -68,10 +71,5 @@
       "indentStyle": "space",
       "indentWidth": 2
     }
-  },
-  "overrides": [
-    {
-      "includes": ["client/**/*", "server/**/*"]
-    }
-  ]
+  }
 }

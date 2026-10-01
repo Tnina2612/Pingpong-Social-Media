@@ -38,14 +38,13 @@ export const useCreateChannel = () => {
       const res = await apiClient.post("channels", data);
       return res.data as Channel;
     },
-    onSuccess: async (data, variable) => {
+    onSuccess: async (_, variable) => {
       await queryClient.invalidateQueries({
         queryKey: ["getallchannels", variable.serverId],
       });
     },
     onError: async (err: AxiosError) => {
-      const errorMessage =
-        (err.response?.data as ResponseMessage)?.message || err.message;
+      const errorMessage = (err.response?.data as ResponseMessage)?.message || err.message;
       toast.error(errorMessage);
     },
   });
