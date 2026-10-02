@@ -203,10 +203,28 @@ export class AuthController {
     return this.authService.resetPassword(dto);
   }
 
+  // GET /api/auth/google
+  @ApiOperation({
+    summary: "Initiate Google OAuth login",
+    description: "Redirects the user to Google's OAuth consent screen.",
+  })
+  @ApiResponse({
+    status: 302,
+    description: "Redirect to Google consent screen",
+  })
   @Get("google")
   @UseGuards(AuthGuard("google"))
   googleLogin() {}
 
+  // GET /api/auth/google/callback
+  @ApiOperation({
+    summary: "Google OAuth Callback",
+    description: "Handles the redirect from Google, issues a temporary auth code, and redirects to the frontend.",
+  })
+  @ApiResponse({
+    status: 302,
+    description: "Redirect to frontend with OAuth code in query parameter",
+  })
   @Get("google/callback")
   @UseGuards(AuthGuard("google"))
   async googleCallback(@Req() req: Request, @Res() res: Response) {
@@ -217,6 +235,19 @@ export class AuthController {
     return res.redirect(`${frontendUrl}/oauth/callback?code=${encodeURIComponent(code)}`);
   }
 
+  // POST /api/auth/oauth/exchange
+  @ApiOperation({
+    summary: "Exchange OAuth code for tokens",
+    description: "Exchanges the temporary OAuth code for access and refresh tokens.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Login successful, tokens generated and user payload returned",
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Invalid or expired OAuth code",
+  })
   @Post("oauth/exchange")
   @HttpCode(HttpStatus.OK)
   async exchangeOAuthCode(

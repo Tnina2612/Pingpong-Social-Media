@@ -1,8 +1,8 @@
 import { GetUser } from "@libs/common/decorators";
-import { Body, Controller, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard } from "src/auth/guards";
-import { SetInitialInterestsDto } from "./dto";
+import { SetInitialInterestsDto, UpdateUserDto } from "./dto";
 import { UsersService } from "./users.service";
 
 @ApiTags("users")
@@ -39,5 +39,30 @@ export class UsersController {
     // Fire off the background job to the Python worker
     await this.userService.triggerVectorInitialization(userID, dto.topics);
     return { status: "success", message: "Feed is being personalized" };
+  }
+
+  @ApiOperation({ summary: "Get current user profile" })
+  @ApiResponse({ status: 200, description: "User profile returned" })
+  @Get("me")
+  async getMe(@GetUser("id") userID: string) {
+    return this.userService.getMe(userID);
+  }
+
+  @ApiOperation({ summary: "Update current user profile" })
+  @ApiBody({ type: UpdateUserDto })
+  @ApiResponse({ status: 200, description: "User profile updated" })
+  @Patch("me")
+  async updateMe(
+    @GetUser("id") userID: string,
+    @Body() dto: UpdateUserDto,
+  ) {
+    return this.userService.updateMe(userID, dto);
+  }
+
+  @ApiOperation({ summary: "Get user profile by ID" })
+  @ApiResponse({ status: 200, description: "User profile returned" })
+  @Get(":id")
+  async getUserById(@Param("id") id: string) {
+    return this.userService.getUserById(id);
   }
 }

@@ -1,6 +1,6 @@
+import { GetUser } from "@libs/common/decorators";
 import { Controller, Delete, Get, Param, Post, UseGuards } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
-import { GetUser } from "@libs/common/decorators";
 import { JwtAuthGuard } from "src/auth/guards";
 import { FriendshipsService } from "./friendships.service";
 
