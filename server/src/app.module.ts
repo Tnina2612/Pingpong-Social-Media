@@ -23,6 +23,7 @@ import { SignalingGateway } from "./signaling/signaling.gateway";
 import { UploadModule } from "./upload/upload.module";
 import { UsersModule } from "./users/users.module";
 import { FriendshipsModule } from './friendships/friendships.module';
+import { DirectMessagesModule } from './direct-messages/direct-messages.module';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { FriendshipsModule } from './friendships/friendships.module';
     MemberModule,
     MediasoupModule,
     FriendshipsModule,
+    DirectMessagesModule,
   ],
   controllers: [AppController],
   providers: [AppService, SignalingGateway],

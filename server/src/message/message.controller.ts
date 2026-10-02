@@ -21,7 +21,7 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { JwtAuthGuard, ServerPermissionGuard } from "src/auth/guards";
-import { CreateMessageDto, UpdateMessageDto } from "./dto";
+import { CreateMessageDto, UpdateMessageDto, ReactionDto } from "./dto";
 import { MessageService } from "./message.service";
 
 @ApiTags("Messages")
@@ -114,5 +114,22 @@ export class MessageController {
     return this.messageService.delete(messageId, userId);
   }
 
-  // TODO: Direct message to another user
+  // POST /api/messages/:messageId/reactions
+  @ApiOperation({
+    summary: "Toggle a reaction on a message",
+    description: "Adds or removes a reaction emoji to a specific message.",
+  })
+  @ApiParam({ name: "messageId", description: "ID of the message to react to" })
+  @ApiBody({ type: ReactionDto })
+  @ApiResponse({ status: 200, description: "Reaction toggled successfully" })
+  @ApiResponse({ status: 401, description: "Unauthorized" })
+  @ApiResponse({ status: 404, description: "Message not found" })
+  @Post(":messageId/reactions")
+  toggleReaction(
+    @Param("messageId") messageId: string,
+    @GetUser("id") userId: string,
+    @Body() dto: ReactionDto,
+  ) {
+    return this.messageService.toggleReaction(messageId, userId, dto.icon);
+  }
 }

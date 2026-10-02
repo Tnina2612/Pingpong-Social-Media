@@ -81,8 +81,8 @@ In addition, the platform includes a **Python ML Worker** integrated via Redis S
 | **Channels (Text & Voice)** | 🟡 Partial | Yes | Channel CRUD scoped to servers. Permission checks only verify server owner rather than role permission bitmask. Typo in update error message. |
 | **Guild Members & Roles** | 🟡 Partial | Yes | `kickMember` exists with hierarchy role check. Custom role CRUD, role assignment, muting, and banning within servers are missing. |
 | **Real-time Guild Messaging** | 🟡 Partial | Yes | Socket.IO gateway (`MessageGateway`) broadcasts `send-message`, `update-message`, `delete-message`. Text messaging works via REST -> WebSocket emit. |
-| **Message Reactions** | 🔴 Missing | No | Database models `ReactionGroup` and `ReactionUser` exist, but no API or WebSocket event handlers exist to add or remove reactions. |
-| **Direct Messaging (1-on-1 / DM)** | 🔴 Missing | No | Listed in README, but **0% implemented**. No DM models or endpoints exist (only server channels). |
+| **Message Reactions** | 🟢 Complete | Yes | API `POST /api/messages/:id/reactions` implemented with Prisma `ReactionGroup` and `ReactionUser` models. Emits WebSocket broadcast `update-message-reactions`. |
+| **Direct Messaging (1-on-1 / DM)** | 🟢 Complete | Yes | Implemented using separate `Conversation` and `DirectMessage` Prisma models. Dedicated `DirectMessagesController` handles CRUD. Uses `MessageGateway` with `join-conversation` for real-time WebSocket events. |
 | **Voice Channels (SFU Audio)** | 🟡 Partial | Yes | Mediasoup audio router, WebRTC send/recv transport creation, audio level observer, active speaker detection. **Critical Bug:** `SignalingGateway` has no auth guard (`client.data.userId` is undefined), binding is hardcoded to `127.0.0.1`. |
 | **Video Calling** | 🔴 Missing | No | Listed in README, but Mediasoup router config only initializes `audio/opus`. No video codecs or video stream handling exist. |
 | **Admin Management** | 🔴 Stubbed | Yes | `AdminController` exists with RBAC guards, but `AdminService` methods throw `NotImplementedException()` on every call. |
@@ -220,7 +220,8 @@ With PR #34 merged, the repository now includes complete, curated seed datasets 
 - [ ] Execute database seeding runner (`server/ml-worker/seed_data.py`) to hydrate local/test database with the 10,000+ curated posts.
 - [x] Build the Friendship module: controller, service, and DTOs (`sendRequest`, `acceptRequest`, `rejectRequest`, `listFriends`, `blockUser`).
 - [x] Build User Profile endpoints (`GET /api/users/me`, `PATCH /api/users/me`, `GET /api/users/:id`).
-- [ ] Implement message reactions API (`POST /api/messages/:id/reactions`).
+- [x] Implement message reactions API (`POST /api/messages/:id/reactions`).
+- [x] Implement Direct Messaging (1-on-1 / DM) with Conversation models, REST API, and WebSocket support.
 
 ### Phase C: Media & Communication Hardening
 - [ ] Add JWT authentication to `SignalingGateway` connection handshake.

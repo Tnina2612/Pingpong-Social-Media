@@ -94,4 +94,32 @@ export class MessageGateway {
 
     client.leave(data.channelId);
   }
+
+  @SubscribeMessage("join-conversation")
+  async handleJoinConversation(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { conversationId: string },
+  ) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: data.conversationId },
+    });
+
+    if (!conversation) {
+      throw new WsException("Conversation not found");
+    }
+    
+    if (conversation.userOneId !== client.data.userId && conversation.userTwoId !== client.data.userId) {
+      throw new WsException("Not a member of this conversation");
+    }
+
+    client.join(data.conversationId);
+  }
+
+  @SubscribeMessage("leave-conversation")
+  async handleLeaveConversation(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { conversationId: string },
+  ) {
+    client.leave(data.conversationId);
+  }
 }

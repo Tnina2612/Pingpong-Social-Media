@@ -316,4 +316,85 @@ export class MessageService {
 
     this.messageGateway.server.to(message.channelId).emit("delete-message", { id: messageId });
   }
+
+  async toggleReaction(messageId: string, userId: string, icon: string) {
+    const message = await this.prisma.message.findUnique({
+      where: { id: messageId },
+    });
+
+    if (!message) {
+      throw new NotFoundException("Message not found");
+    }
+
+    let reactionGroup = await this.prisma.reactionGroup.findUnique({
+      where: {
+        messageId_icon: {
+          messageId,
+          icon,
+        },
+      },
+    });
+
+    if (!reactionGroup) {
+      reactionGroup = await this.prisma.reactionGroup.create({
+        data: {
+          messageId,
+          icon,
+          count: 0,
+        },
+      });
+    }
+
+    const existingReaction = await this.prisma.reactionUser.findUnique({
+      where: {
+        userId_reactionId: {
+          userId,
+          reactionId: reactionGroup.id,
+        },
+      },
+    });
+
+    if (existingReaction) {
+      // Remove reaction
+      await this.prisma.reactionUser.delete({
+        where: { id: existingReaction.id },
+      });
+
+      if (reactionGroup.count <= 1) {
+        await this.prisma.reactionGroup.delete({
+          where: { id: reactionGroup.id },
+        });
+      } else {
+        await this.prisma.reactionGroup.update({
+          where: { id: reactionGroup.id },
+          data: { count: { decrement: 1 } },
+        });
+      }
+    } else {
+      // Add reaction
+      await this.prisma.reactionUser.create({
+        data: {
+          userId,
+          reactionId: reactionGroup.id,
+        },
+      });
+
+      await this.prisma.reactionGroup.update({
+        where: { id: reactionGroup.id },
+        data: { count: { increment: 1 } },
+      });
+    }
+
+    // Fetch updated reactions to broadcast
+    const updatedReactions = await this.prisma.reactionGroup.findMany({
+      where: { messageId },
+      include: { users: { select: { userId: true } } },
+    });
+
+    this.messageGateway.server
+      .to(message.channelId)
+      .emit("update-message-reactions", { messageId, reactions: updatedReactions });
+
+    return { messageId, reactions: updatedReactions };
+  }
 }

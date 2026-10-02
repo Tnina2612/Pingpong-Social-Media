@@ -1,0 +1,118 @@
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { CreateDmDto, UpdateDmDto } from './dto';
+import { MessageGateway } from 'src/message/message.gateway';
+
+@Injectable()
+export class DirectMessagesService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly messageGateway: MessageGateway,
+  ) {}
+
+  async getConversations(userId: string) {
+    return this.prisma.conversation.findMany({
+      where: {
+        OR: [{ userOneId: userId }, { userTwoId: userId }],
+      },
+      include: {
+        userOne: { select: { id: true, username: true, avatar: true } },
+        userTwo: { select: { id: true, username: true, avatar: true } },
+        directMessages: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
+      },
+    });
+  }
+
+  async getMessages(userId: string, conversationId: string) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+    });
+
+    if (!conversation || (conversation.userOneId !== userId && conversation.userTwoId !== userId)) {
+      throw new ForbiddenException("Cannot access this conversation");
+    }
+
+    return this.prisma.directMessage.findMany({
+      where: { conversationId },
+      orderBy: { createdAt: 'asc' },
+      include: {
+        sender: { select: { id: true, username: true, avatar: true } },
+      },
+    });
+  }
+
+  async create(userId: string, dto: CreateDmDto) {
+    let conversation = await this.prisma.conversation.findFirst({
+      where: {
+        OR: [
+          { userOneId: userId, userTwoId: dto.receiverId },
+          { userOneId: dto.receiverId, userTwoId: userId },
+        ],
+      },
+    });
+
+    if (!conversation) {
+      conversation = await this.prisma.conversation.create({
+        data: {
+          userOneId: userId,
+          userTwoId: dto.receiverId,
+        },
+      });
+    }
+
+    const dm = await this.prisma.directMessage.create({
+      data: {
+        content: dto.content,
+        conversationId: conversation.id,
+        senderId: userId,
+      },
+      include: {
+        sender: { select: { id: true, username: true, avatar: true } },
+      },
+    });
+
+    this.messageGateway.server.to(conversation.id).emit("new-direct-message", dm);
+
+    return dm;
+  }
+
+  async update(userId: string, messageId: string, dto: UpdateDmDto) {
+    const dm = await this.prisma.directMessage.findUnique({
+      where: { id: messageId },
+    });
+
+    if (!dm) throw new NotFoundException("Message not found");
+    if (dm.senderId !== userId) throw new ForbiddenException("Not your message");
+
+    const updated = await this.prisma.directMessage.update({
+      where: { id: messageId },
+      data: { content: dto.content },
+      include: {
+        sender: { select: { id: true, username: true, avatar: true } },
+      },
+    });
+
+    this.messageGateway.server.to(dm.conversationId).emit("update-direct-message", updated);
+
+    return updated;
+  }
+
+  async delete(userId: string, messageId: string) {
+    const dm = await this.prisma.directMessage.findUnique({
+      where: { id: messageId },
+    });
+
+    if (!dm) throw new NotFoundException("Message not found");
+    if (dm.senderId !== userId) throw new ForbiddenException("Not your message");
+
+    await this.prisma.directMessage.update({
+      where: { id: messageId },
+      data: { deleted: true, content: null },
+    });
+
+    this.messageGateway.server.to(dm.conversationId).emit("delete-direct-message", { id: messageId });
+  }
+}
