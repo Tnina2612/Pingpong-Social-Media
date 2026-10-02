@@ -22,6 +22,7 @@ import { ServerModule } from "./server/server.module";
 import { SignalingGateway } from "./signaling/signaling.gateway";
 import { UploadModule } from "./upload/upload.module";
 import { UsersModule } from "./users/users.module";
+import { FriendshipsModule } from './friendships/friendships.module';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { UsersModule } from "./users/users.module";
     MessageModule,
     MemberModule,
     MediasoupModule,
+    FriendshipsModule,
   ],
   controllers: [AppController],
   providers: [AppService, SignalingGateway],

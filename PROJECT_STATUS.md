@@ -76,7 +76,7 @@ In addition, the platform includes a **Python ML Worker** integrated via Redis S
 | **Post & Comment Likes** | 🟢 Complete | Yes | Polymorphic toggle endpoint (`POST /api/likes`) with database compound unique constraints (`postId_userId`, `commentId_userId`). |
 | **User Onboarding / Interests** | 🟢 Complete | Yes | Merged from PR #34. Dedicated onboarding page (`onboarding-page.tsx`), interest selection modal (`onboarding-modal.tsx`), route guards in `route.ts`, backend endpoint `POST /api/users/onboarding/interests`, and Redis event `INIT_USER_VECTOR` for vector generation. |
 | **User Profile Management** | 🔴 Missing | No | No endpoints exist to view profile (`/users/me`), update bio, change avatar, or search users. |
-| **Friendship System** | 🔴 Missing | No | `Friendship` model exists in Prisma schema, but **no controllers, services, or endpoints exist** to send, accept, list, or decline friend requests. Blocks friend-based feed. |
+| **Friendship System** | 🟢 Complete | Yes | Endpoints implemented to send, accept, reject, block, unblock, and list friends/requests. This activates the friends-only feed in the news feed engine. |
 | **Discord Guilds / Servers** | 🟢 Complete | Yes | Create server, auto-create default `administrator` and `everyone` roles, join server, delete server with icon cleanup, list joined servers. |
 | **Channels (Text & Voice)** | 🟡 Partial | Yes | Channel CRUD scoped to servers. Permission checks only verify server owner rather than role permission bitmask. Typo in update error message. |
 | **Guild Members & Roles** | 🟡 Partial | Yes | `kickMember` exists with hierarchy role check. Custom role CRUD, role assignment, muting, and banning within servers are missing. |
@@ -218,7 +218,7 @@ With PR #34 merged, the repository now includes complete, curated seed datasets 
 ### Phase B: Essential Social Features & Seeding [CURRENT]
 - [x] Merge `origin/frontend/add-onboarding-topic-selection` into `main` (Merged in PR #34: onboarding page, modal, seed data, worker lazy loading).
 - [ ] Execute database seeding runner (`server/ml-worker/seed_data.py`) to hydrate local/test database with the 10,000+ curated posts.
-- [ ] Build the Friendship module: controller, service, and DTOs (`sendRequest`, `acceptRequest`, `rejectRequest`, `listFriends`, `blockUser`).
+- [x] Build the Friendship module: controller, service, and DTOs (`sendRequest`, `acceptRequest`, `rejectRequest`, `listFriends`, `blockUser`).
 - [ ] Build User Profile endpoints (`GET /api/users/me`, `PATCH /api/users/me`, `GET /api/users/:id`).
 - [ ] Implement message reactions API (`POST /api/messages/:id/reactions`).
 

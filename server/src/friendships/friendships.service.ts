@@ -1,0 +1,218 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
+
+@Injectable()
+export class FriendshipsService {
+  constructor(private prisma: PrismaService) {}
+
+  async sendRequest(requesterId: string, receiverId: string) {
+    if (requesterId === receiverId) {
+      throw new BadRequestException("You cannot send a friend request to yourself.");
+    }
+
+    const receiver = await this.prisma.user.findUnique({ where: { id: receiverId } });
+    if (!receiver) {
+      throw new NotFoundException("User not found.");
+    }
+
+    // Check existing friendship in either direction
+    const existing = await this.prisma.friendship.findFirst({
+      where: {
+        OR: [
+          { requesterId, receiverId },
+          { requesterId: receiverId, receiverId: requesterId },
+        ],
+      },
+    });
+
+    if (existing) {
+      if (existing.status === "ACCEPTED") {
+        throw new BadRequestException("You are already friends.");
+      }
+      if (existing.status === "BLOCKED") {
+        throw new BadRequestException("Cannot send friend request.");
+      }
+      if (existing.status === "PENDING") {
+        if (existing.requesterId === requesterId) {
+          throw new BadRequestException("Friend request already sent.");
+        } else {
+          // They already sent you a request, you can just accept it
+          throw new BadRequestException("This user has already sent you a friend request. Please accept it.");
+        }
+      }
+    }
+
+    const friendship = await this.prisma.friendship.create({
+      data: {
+        requesterId,
+        receiverId,
+        status: "PENDING",
+      },
+    });
+
+    return friendship;
+  }
+
+  async acceptRequest(userId: string, requesterId: string) {
+    const existing = await this.prisma.friendship.findUnique({
+      where: {
+        requesterId_receiverId: {
+          requesterId,
+          receiverId: userId,
+        },
+      },
+    });
+
+    if (!existing || existing.status !== "PENDING") {
+      throw new NotFoundException("Friend request not found.");
+    }
+
+    return this.prisma.friendship.update({
+      where: { id: existing.id },
+      data: { status: "ACCEPTED" },
+    });
+  }
+
+  async rejectRequest(userId: string, requesterId: string) {
+    const existing = await this.prisma.friendship.findUnique({
+      where: {
+        requesterId_receiverId: {
+          requesterId,
+          receiverId: userId,
+        },
+      },
+    });
+
+    if (!existing || existing.status !== "PENDING") {
+      throw new NotFoundException("Friend request not found.");
+    }
+
+    return this.prisma.friendship.delete({
+      where: { id: existing.id },
+    });
+  }
+
+  async removeFriend(userId: string, targetUserId: string) {
+    const existing = await this.prisma.friendship.findFirst({
+      where: {
+        OR: [
+          { requesterId: userId, receiverId: targetUserId },
+          { requesterId: targetUserId, receiverId: userId },
+        ],
+        status: "ACCEPTED",
+      },
+    });
+
+    if (!existing) {
+      throw new NotFoundException("Friendship not found.");
+    }
+
+    return this.prisma.friendship.delete({
+      where: { id: existing.id },
+    });
+  }
+
+  async blockUser(userId: string, targetUserId: string) {
+    if (userId === targetUserId) {
+      throw new BadRequestException("You cannot block yourself.");
+    }
+
+    const existing = await this.prisma.friendship.findFirst({
+      where: {
+        OR: [
+          { requesterId: userId, receiverId: targetUserId },
+          { requesterId: targetUserId, receiverId: userId },
+        ],
+      },
+    });
+
+    if (existing) {
+      // If it exists, update it so requester is userId, receiver is targetUserId, and status is BLOCKED
+      // Because requesterId_receiverId is a unique composite key, we must be careful with updates
+      if (existing.requesterId === userId) {
+        return this.prisma.friendship.update({
+          where: { id: existing.id },
+          data: { status: "BLOCKED" },
+        });
+      } else {
+        // We have to swap the requester/receiver if we didn't initiate it,
+        // but Prisma can't easily swap keys in one update if it violates constraints,
+        // though it's safe if we delete and recreate.
+        await this.prisma.friendship.delete({ where: { id: existing.id } });
+      }
+    }
+
+    return this.prisma.friendship.create({
+      data: {
+        requesterId: userId,
+        receiverId: targetUserId,
+        status: "BLOCKED",
+      },
+    });
+  }
+
+  async unblockUser(userId: string, targetUserId: string) {
+    const existing = await this.prisma.friendship.findUnique({
+      where: {
+        requesterId_receiverId: {
+          requesterId: userId,
+          receiverId: targetUserId,
+        },
+      },
+    });
+
+    if (!existing || existing.status !== "BLOCKED") {
+      throw new NotFoundException("Blocked user not found.");
+    }
+
+    return this.prisma.friendship.delete({
+      where: { id: existing.id },
+    });
+  }
+
+  async listFriends(userId: string) {
+    const friendships = await this.prisma.friendship.findMany({
+      where: {
+        OR: [
+          { requesterId: userId },
+          { receiverId: userId },
+        ],
+        status: "ACCEPTED",
+      },
+      include: {
+        requester: { select: { id: true, username: true, avatar: true } },
+        receiver: { select: { id: true, username: true, avatar: true } },
+      },
+    });
+
+    return friendships.map((f) => (f.requesterId === userId ? f.receiver : f.requester));
+  }
+
+  async listIncomingRequests(userId: string) {
+    const requests = await this.prisma.friendship.findMany({
+      where: {
+        receiverId: userId,
+        status: "PENDING",
+      },
+      include: {
+        requester: { select: { id: true, username: true, avatar: true } },
+      },
+    });
+
+    return requests.map((req) => req.requester);
+  }
+
+  async listOutgoingRequests(userId: string) {
+    const requests = await this.prisma.friendship.findMany({
+      where: {
+        requesterId: userId,
+        status: "PENDING",
+      },
+      include: {
+        receiver: { select: { id: true, username: true, avatar: true } },
+      },
+    });
+
+    return requests.map((req) => req.receiver);
+  }
+}
