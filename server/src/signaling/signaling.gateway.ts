@@ -1,26 +1,88 @@
+import { Logger } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
 import {
   ConnectedSocket,
   MessageBody,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
+  WsException,
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
 import { MediasoupService } from "src/mediasoup/mediasoup.service";
 import { PrismaService } from "src/prisma/prisma.service";
 
-@WebSocketGateway({ cors: true })
+@WebSocketGateway({
+  namespace: "/signaling",
+  cors: {
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+  },
+})
 export class SignalingGateway {
+  private readonly logger = new Logger(SignalingGateway.name);
+
   @WebSocketServer()
   server!: Server;
 
   constructor(
     private readonly media: MediasoupService,
     private readonly prisma: PrismaService,
+    private readonly jwt: JwtService,
   ) {}
+
+  // ─── Auth on connection ───────────────────────────────────────────
+
+  async handleConnection(client: Socket) {
+    const token = client.handshake.auth.token;
+
+    if (!token) {
+      this.logger.warn(`Signaling: client ${client.id} connected without token`);
+      client.disconnect();
+      return;
+    }
+
+    try {
+      const payload = this.jwt.verify(token);
+      client.data.userId = payload.sub;
+      client.data.username = payload.username;
+      this.logger.log(`Signaling: user ${payload.username} connected (${client.id})`);
+    } catch (error) {
+      this.logger.warn(`Signaling: invalid token from ${client.id}`);
+      client.disconnect();
+      throw new WsException(`Connection failed: ${error.message}`);
+    }
+  }
+
+  // ─── Join a voice channel (SFU room) ──────────────────────────────
 
   @SubscribeMessage("join-sfu")
   async joinSfu(@ConnectedSocket() client: Socket, @MessageBody() { channelId, serverId }) {
+    const userId = client.data.userId;
+
+    if (!userId) {
+      throw new WsException("Not authenticated");
+    }
+
+    // Verify membership in the server
+    const member = await this.prisma.member.findUnique({
+      where: { userId_serverId: { userId, serverId } },
+    });
+    if (!member) {
+      throw new WsException("You are not a member of this server");
+    }
+
+    // Verify the channel exists and is a VOICE channel
+    const channel = await this.prisma.channel.findUnique({
+      where: { id: channelId },
+    });
+    if (!channel || channel.serverId !== serverId) {
+      throw new WsException("Voice channel not found");
+    }
+    if (channel.type !== "VOICE") {
+      throw new WsException("Channel is not a voice channel");
+    }
+
+    // Leave any previous SFU room first
     await this.leaveSfu(client);
 
     if (!this.media.rooms.has(channelId)) {
@@ -46,14 +108,13 @@ export class SignalingGateway {
 
         this.server.to(channelId).emit("active-speaker", {
           channelId,
-          speakers, // 🔥 array
+          speakers,
         });
       });
 
       this.media.rooms.set(channelId, room);
     }
 
-    const userId = client.data.userId;
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -81,8 +142,14 @@ export class SignalingGateway {
     };
   }
 
+  // ─── WebRTC Transport ─────────────────────────────────────────────
+
   @SubscribeMessage("create-transport")
   async createTransport(@ConnectedSocket() client: Socket) {
+    if (!client.data.userId) {
+      throw new WsException("Not authenticated");
+    }
+
     const transport = await this.media.createTransport();
 
     if (!this.media.transports.has(client.id)) {
@@ -106,11 +173,13 @@ export class SignalingGateway {
     const transports = this.media.transports.get(client.id);
 
     const transport = transports?.find((t) => t.id === transportId);
-    if (!transport) throw new Error("Transport not found");
+    if (!transport) throw new WsException("Transport not found");
     await transport.connect({ dtlsParameters });
 
     return { connected: true };
   }
+
+  // ─── Produce / Consume ────────────────────────────────────────────
 
   @SubscribeMessage("produce")
   async produce(
@@ -119,6 +188,8 @@ export class SignalingGateway {
   ) {
     const transports = this.media.transports.get(client.id);
     const transport = transports?.find((t) => t.id === transportId);
+
+    if (!transport) throw new WsException("Transport not found");
 
     const producer = await transport.produce({
       kind,
@@ -159,13 +230,15 @@ export class SignalingGateway {
     const transports = this.media.transports.get(client.id);
     const transport = transports?.find((t) => t.id === transportId);
 
+    if (!transport) throw new WsException("Transport not found");
+
     if (
       !this.media.router.canConsume({
         producerId,
         rtpCapabilities,
       })
     ) {
-      throw new Error("Cannot consume");
+      throw new WsException("Cannot consume");
     }
 
     const consumer = await transport.consume({
@@ -189,6 +262,37 @@ export class SignalingGateway {
       user: producerData?.user,
     };
   }
+
+  // ─── Toggle mute (server-side mute/unmute of own producer) ────────
+
+  @SubscribeMessage("toggle-mute")
+  async toggleMute(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() { producerId, paused }: { producerId: string; paused: boolean },
+  ) {
+    let targetProducer: any = null;
+
+    this.media.rooms.forEach((room) => {
+      const data = room.producers.get(producerId);
+      if (data && data.socketId === client.id) {
+        targetProducer = data.producer;
+      }
+    });
+
+    if (!targetProducer) {
+      throw new WsException("Producer not found");
+    }
+
+    if (paused) {
+      await targetProducer.pause();
+    } else {
+      await targetProducer.resume();
+    }
+
+    return { producerId, paused };
+  }
+
+  // ─── Disconnect / Leave ───────────────────────────────────────────
 
   handleDisconnect(client: Socket) {
     const transports = this.media.transports.get(client.id) || [];
@@ -215,10 +319,12 @@ export class SignalingGateway {
       const user = room.users.get(client.id);
 
       room.users.delete(client.id);
-      this.server.to(roomId).emit("user-left", {
-        channelId: roomId,
-        user,
-      });
+      if (user) {
+        this.server.to(roomId).emit("user-left", {
+          channelId: roomId,
+          user,
+        });
+      }
     });
 
     this.media.transports.delete(client.id);
@@ -256,6 +362,7 @@ export class SignalingGateway {
       }
     });
   }
+
   @SubscribeMessage("get-voice-participants")
   async getVoiceParticipants(@MessageBody() { serverId }) {
     const result: Record<string, any[]> = {};

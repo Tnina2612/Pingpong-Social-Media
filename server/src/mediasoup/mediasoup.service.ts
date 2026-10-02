@@ -1,8 +1,10 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import * as mediasoup from "mediasoup";
 
 @Injectable()
 export class MediasoupService {
+  private readonly logger = new Logger(MediasoupService.name);
+
   worker!: mediasoup.types.Worker;
   router!: mediasoup.types.Router;
 
@@ -30,11 +32,16 @@ export class MediasoupService {
         },
       ],
     });
+
+    this.logger.log("Mediasoup worker and router initialized");
   }
 
   async createTransport() {
+    const listenIp = process.env.MEDIASOUP_LISTEN_IP || "0.0.0.0";
+    const announcedIp = process.env.MEDIASOUP_ANNOUNCED_IP || undefined;
+
     const transport = await this.router.createWebRtcTransport({
-      listenIps: [{ ip: "127.0.0.1" }],
+      listenIps: [{ ip: listenIp, announcedIp }],
       enableUdp: true,
       enableTcp: true,
       preferUdp: true,

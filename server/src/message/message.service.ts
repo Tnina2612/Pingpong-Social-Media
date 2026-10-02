@@ -58,6 +58,10 @@ export class MessageService {
       throw new ForbiddenException("Not a member");
     }
 
+    if (member.isMuted) {
+      throw new ForbiddenException("You are muted in this server");
+    }
+
     if (dto.replyToId) {
       const replyToMessage = await this.prisma.message.findUnique({
         where: { id: dto.replyToId },

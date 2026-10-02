@@ -40,6 +40,7 @@ export class MessageGateway {
     try {
       const payload = this.jwt.verify(token);
       client.data.userId = payload.sub;
+      client.data.username = payload.username;
       console.log(`User connected: ${payload.username} (${client.id})`);
 
       // Broadcast that user came online
@@ -94,6 +95,57 @@ export class MessageGateway {
 
     client.leave(data.channelId);
   }
+
+  // ─── Typing Indicators ──────────────────────────────────────────────
+
+  @SubscribeMessage("typing-start")
+  handleTypingStart(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { channelId: string },
+  ) {
+    client.to(data.channelId).emit("typing-start", {
+      channelId: data.channelId,
+      userId: client.data.userId,
+      username: client.data.username,
+    });
+  }
+
+  @SubscribeMessage("typing-stop")
+  handleTypingStop(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { channelId: string },
+  ) {
+    client.to(data.channelId).emit("typing-stop", {
+      channelId: data.channelId,
+      userId: client.data.userId,
+    });
+  }
+
+  // ─── Pin / Unpin Message ────────────────────────────────────────────
+
+  @UseGuards(WsServerPermissionGuard)
+  @RequirePermission(ServerPermission.MANAGE_MESSAGES)
+  @SubscribeMessage("pin-message")
+  async handlePinMessage(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: { channelId: string; messageId: string; serverId: string },
+  ) {
+    const message = await this.prisma.message.findUnique({
+      where: { id: data.messageId },
+    });
+
+    if (!message || message.channelId !== data.channelId) {
+      throw new WsException("Message not found in this channel");
+    }
+
+    this.server.to(data.channelId).emit("message-pinned", {
+      channelId: data.channelId,
+      messageId: data.messageId,
+      pinnedBy: client.data.userId,
+    });
+  }
+
+  // ─── Direct Message Conversations ──────────────────────────────────
 
   @SubscribeMessage("join-conversation")
   async handleJoinConversation(

@@ -22,7 +22,7 @@ import { RedisModule } from "./redis/redis.module";
 import { RoleModule } from "./role/role.module";
 import { SampleModule } from "./sample/sample.module";
 import { ServerModule } from "./server/server.module";
-import { SignalingGateway } from "./signaling/signaling.gateway";
+import { SignalingModule } from "./signaling/signaling.module";
 import { UploadModule } from "./upload/upload.module";
 import { UsersModule } from "./users/users.module";
 
@@ -53,9 +53,10 @@ import { UsersModule } from "./users/users.module";
     FriendshipsModule,
     DirectMessagesModule,
     RoleModule,
+    SignalingModule,
   ],
   controllers: [AppController],
-  providers: [AppService, SignalingGateway],
+  providers: [AppService],
 })
 export class AppModule implements OnModuleInit {
   constructor(private media: MediasoupService) {}
