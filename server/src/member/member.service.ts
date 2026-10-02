@@ -5,6 +5,7 @@ import { getHighestRolePosition } from "utils";
 @Injectable()
 export class MemberService {
   constructor(private prisma: PrismaService) {}
+  
   async kickMember(serverId: string, targetUserId: string, currentMember: any) {
     return this.prisma.$transaction(async (tx) => {
       const targetMember = await tx.member.findUnique({

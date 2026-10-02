@@ -19,12 +19,12 @@ import { MessageModule } from "./message/message.module";
 import { PostsModule } from "./posts/posts.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { RedisModule } from "./redis/redis.module";
+import { RoleModule } from "./role/role.module";
 import { SampleModule } from "./sample/sample.module";
 import { ServerModule } from "./server/server.module";
 import { SignalingGateway } from "./signaling/signaling.gateway";
 import { UploadModule } from "./upload/upload.module";
 import { UsersModule } from "./users/users.module";
-import { RoleModule } from './role/role.module';
 
 @Module({
   imports: [

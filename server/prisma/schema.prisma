@@ -340,6 +340,20 @@ enum GlobalRole {
   SUPER_ADMIN   // Can do everything, including changing platform settings
 }
 
+model ServerBan {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  reason    String?
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  server    Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  serverId  String
+
+  @@unique([userId, serverId])
+}
+
 enum PostStatus {
   PENDING
   PUBLISHED
@@ -372,18 +386,4 @@ enum AttachmentType {
 enum AttachmentStatus {
   TEMP 
   USED
-}
-
-model ServerBan {
-  id        String   @id @default(uuid())
-  createdAt DateTime @default(now())
-  reason    String?
-
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
-
-  server    Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
-  serverId  String
-
-  @@unique([userId, serverId])
 }

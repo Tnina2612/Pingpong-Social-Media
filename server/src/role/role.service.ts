@@ -1,6 +1,11 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { CreateRoleDto, UpdateRoleDto } from './dto';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { PrismaService } from "src/prisma/prisma.service";
+import { CreateRoleDto, UpdateRoleDto } from "./dto";
 
 @Injectable()
 export class RoleService {
@@ -26,14 +31,14 @@ export class RoleService {
   async findAll(serverId: string) {
     return this.prisma.role.findMany({
       where: { serverId },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
     });
   }
 
   async update(serverId: string, roleId: string, dto: UpdateRoleDto) {
     const role = await this.prisma.role.findUnique({ where: { id: roleId } });
     if (!role || role.serverId !== serverId) throw new NotFoundException("Role not found");
-    if (role.name === 'administrator' || role.name === 'everyone') {
+    if (role.name === "administrator" || role.name === "everyone") {
       throw new ForbiddenException("Cannot modify default roles");
     }
 
@@ -53,7 +58,7 @@ export class RoleService {
   async remove(serverId: string, roleId: string) {
     const role = await this.prisma.role.findUnique({ where: { id: roleId } });
     if (!role || role.serverId !== serverId) throw new NotFoundException("Role not found");
-    if (role.name === 'administrator' || role.name === 'everyone') {
+    if (role.name === "administrator" || role.name === "everyone") {
       throw new ForbiddenException("Cannot delete default roles");
     }
 
