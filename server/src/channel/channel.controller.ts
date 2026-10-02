@@ -1,4 +1,5 @@
-import { GetUser } from "@libs/common/decorators";
+import { GetUser, RequirePermission } from "@libs/common/decorators";
+import { ServerPermission } from "@libs/common/enums";
 import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -8,13 +9,13 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { JwtAuthGuard } from "src/auth/guards";
+import { JwtAuthGuard, ServerPermissionGuard } from "src/auth/guards";
 import { ChannelService } from "./channel.service";
 import { CreateChannelDto, UpdateChannelDto } from "./dto";
 
 @ApiTags("Channels")
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, ServerPermissionGuard)
 @Controller("channels")
 export class ChannelController {
   constructor(private readonly channelService: ChannelService) {}
@@ -28,6 +29,7 @@ export class ChannelController {
   })
   @ApiResponse({ status: 400, description: "Invalid input" })
   @ApiResponse({ status: 401, description: "Unauthorized" })
+  @RequirePermission(ServerPermission.MANAGE_CHANNELS)
   @Post()
   create(@GetUser("id") userId: string, @Body() dto: CreateChannelDto) {
     return this.channelService.create(userId, dto);
@@ -71,6 +73,7 @@ export class ChannelController {
   })
   @ApiResponse({ status: 401, description: "Unauthorized" })
   @ApiResponse({ status: 404, description: "Channel not found" })
+  @RequirePermission(ServerPermission.MANAGE_CHANNELS)
   @Delete(":channelId")
   delete(@Param("channelId") channelId: string, @GetUser("id") userId: string) {
     return this.channelService.delete(channelId, userId);
@@ -87,6 +90,7 @@ export class ChannelController {
     description: "Forbidden - insufficient permissions",
   })
   @ApiResponse({ status: 404, description: "Channel not found" })
+  @RequirePermission(ServerPermission.MANAGE_CHANNELS)
   @Patch(":channelId")
   update(
     @Param("channelId") channelId: string,

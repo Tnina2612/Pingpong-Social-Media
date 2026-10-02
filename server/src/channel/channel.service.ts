@@ -20,12 +20,11 @@ export class ChannelService {
     const server = await this.prisma.server.findUnique({
       where: {
         id: dto.serverId,
-        ownerId: userId,
       },
     });
 
     if (!server) {
-      throw new ForbiddenException("Server not found or you do not own it");
+      throw new ForbiddenException("Server not found");
     }
 
     const channel = await this.prisma.channel.create({
@@ -55,25 +54,13 @@ export class ChannelService {
       throw new NotFoundException("Channel not found");
     }
 
-    const isMember = await this.prisma.server.findFirst({
-      where: {
-        id: channel.serverId,
-        OR: [{ ownerId: userId }, { members: { some: { userId } } }],
-      },
-    });
-
-    if (!isMember) {
-      throw new ForbiddenException("Access denied");
-    }
-
     return this.mapToDto(channel);
   }
 
   async findByServer(serverId: string, userId: string): Promise<ChannelResponseDto[]> {
-    const server = await this.prisma.server.findFirst({
+    const server = await this.prisma.server.findUnique({
       where: {
         id: serverId,
-        OR: [{ ownerId: userId }, { members: { some: { userId } } }],
       },
       include: {
         channels: {
@@ -105,10 +92,6 @@ export class ChannelService {
       throw new NotFoundException("Channel not found");
     }
 
-    if (channel.server.ownerId !== userId) {
-      throw new ForbiddenException("You can not delete this channel because you are not the owner");
-    }
-
     await this.prisma.channel.delete({
       where: { id: channelId },
     });
@@ -131,13 +114,7 @@ export class ChannelService {
         throw new NotFoundException("Channel not found");
       }
 
-      if (channel.server.ownerId !== userId) {
-        throw new ForbiddenException(
-          "You can not delete this channel because you are not the owner",
-        );
-      }
-
-      const updatedChannel = await tx.channel.update({
+    const updatedChannel = await tx.channel.update({
         where: { id: channelId },
         data: {
           name: dto?.name ?? channel.name,

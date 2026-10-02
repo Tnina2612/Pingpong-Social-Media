@@ -24,6 +24,7 @@ import { ServerModule } from "./server/server.module";
 import { SignalingGateway } from "./signaling/signaling.gateway";
 import { UploadModule } from "./upload/upload.module";
 import { UsersModule } from "./users/users.module";
+import { RoleModule } from './role/role.module';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { UsersModule } from "./users/users.module";
     MediasoupModule,
     FriendshipsModule,
     DirectMessagesModule,
+    RoleModule,
   ],
   controllers: [AppController],
   providers: [AppService, SignalingGateway],

@@ -1,6 +1,6 @@
 import { GetMember, RequirePermission } from "@libs/common/decorators";
 import { ServerPermission } from "@libs/common/enums";
-import { Controller, Delete, Param, UseGuards } from "@nestjs/common";
+import { Controller, Delete, Param, Post, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard, ServerPermissionGuard } from "src/auth/guards";
 import { MemberService } from "./member.service";
@@ -48,8 +48,58 @@ export class MemberController {
   kickMember(
     @Param("serverId") serverId: string,
     @Param("userId") targetUserId: string,
-    @GetMember() currentMember: string,
+    @GetMember() currentMember: any,
   ) {
     return this.memberService.kickMember(serverId, targetUserId, currentMember);
+  }
+
+  @ApiOperation({ summary: "Assign a role to a member" })
+  @RequirePermission(ServerPermission.MANAGE_SERVER)
+  @UseGuards(ServerPermissionGuard)
+  @Post(":serverId/members/:userId/roles/:roleId")
+  assignRole(
+    @Param("serverId") serverId: string,
+    @Param("userId") targetUserId: string,
+    @Param("roleId") roleId: string,
+    @GetMember() currentMember: any,
+  ) {
+    return this.memberService.assignRole(serverId, targetUserId, roleId, currentMember);
+  }
+
+  @ApiOperation({ summary: "Remove a role from a member" })
+  @RequirePermission(ServerPermission.MANAGE_SERVER)
+  @UseGuards(ServerPermissionGuard)
+  @Delete(":serverId/members/:userId/roles/:roleId")
+  removeRole(
+    @Param("serverId") serverId: string,
+    @Param("userId") targetUserId: string,
+    @Param("roleId") roleId: string,
+    @GetMember() currentMember: any,
+  ) {
+    return this.memberService.removeRole(serverId, targetUserId, roleId, currentMember);
+  }
+
+  @ApiOperation({ summary: "Mute or unmute a member" })
+  @RequirePermission(ServerPermission.MANAGE_SERVER)
+  @UseGuards(ServerPermissionGuard)
+  @Post(":serverId/members/:userId/mute")
+  toggleMute(
+    @Param("serverId") serverId: string,
+    @Param("userId") targetUserId: string,
+    @GetMember() currentMember: any,
+  ) {
+    return this.memberService.toggleMute(serverId, targetUserId, currentMember);
+  }
+
+  @ApiOperation({ summary: "Ban a member" })
+  @RequirePermission(ServerPermission.BAN_MEMBERS)
+  @UseGuards(ServerPermissionGuard)
+  @Post(":serverId/members/:userId/ban")
+  banMember(
+    @Param("serverId") serverId: string,
+    @Param("userId") targetUserId: string,
+    @GetMember() currentMember: any,
+  ) {
+    return this.memberService.banMember(serverId, targetUserId, currentMember);
   }
 }

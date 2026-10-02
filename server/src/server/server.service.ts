@@ -70,6 +70,7 @@ export class ServerService {
           color: "#3498db",
           serverId: server.id,
           permissions: ServerPermission.ADMINISTRATOR,
+          position: 100,
         },
       });
 
@@ -79,6 +80,7 @@ export class ServerService {
           color: "#3498db",
           serverId: server.id,
           permissions: ServerPermission.SEND_MESSAGES,
+          position: 0,
         },
       });
 
@@ -224,6 +226,13 @@ export class ServerService {
 
       if (server.ownerId === userId) {
         throw new ForbiddenException("Owner is already in server");
+      }
+
+      const isBanned = await tx.serverBan.findUnique({
+        where: { userId_serverId: { userId, serverId } }
+      });
+      if (isBanned) {
+        throw new ForbiddenException("You are banned from this server");
       }
 
       const existingMember = await tx.member.findUnique({

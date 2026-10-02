@@ -45,6 +45,7 @@ model User {
   conversationsInitiated Conversation[] @relation("ConversationUserOne")
   conversationsReceived  Conversation[] @relation("ConversationUserTwo")
   directMessages         DirectMessage[]
+  serverBans             ServerBan[]
 
   // The User Interest Vector (e.g., 1536 dimensions if using standard embeddings, currently 384 dimensions to match the embedding model)
   // This updates dynamically as they like/comment on posts
@@ -205,6 +206,7 @@ model Server {
   channels  Channel[]
   members   Member[]
   roles     Role[]
+  serverBans ServerBan[]
 }
 
 model Channel {
@@ -243,6 +245,7 @@ model Role {
   name      String
   color     String
   permissions Int    // Bitmask integer
+  position  Int      @default(0)
 
   server    Server   @relation(fields: [serverId], references: [id],onDelete: Cascade)
   serverId  String
@@ -369,4 +372,18 @@ enum AttachmentType {
 enum AttachmentStatus {
   TEMP 
   USED
+}
+
+model ServerBan {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  reason    String?
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  server    Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  serverId  String
+
+  @@unique([userId, serverId])
 }
