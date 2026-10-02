@@ -21,7 +21,7 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { JwtAuthGuard, ServerPermissionGuard } from "src/auth/guards";
-import { CreateMessageDto, UpdateMessageDto, ReactionDto } from "./dto";
+import { CreateMessageDto, ReactionDto, UpdateMessageDto } from "./dto";
 import { MessageService } from "./message.service";
 
 @ApiTags("Messages")

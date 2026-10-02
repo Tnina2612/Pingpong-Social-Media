@@ -1,7 +1,7 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { CreateDmDto, UpdateDmDto } from './dto';
-import { MessageGateway } from 'src/message/message.gateway';
+import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { MessageGateway } from "src/message/message.gateway";
+import { PrismaService } from "src/prisma/prisma.service";
+import { CreateDmDto, UpdateDmDto } from "./dto";
 
 @Injectable()
 export class DirectMessagesService {
@@ -19,7 +19,7 @@ export class DirectMessagesService {
         userOne: { select: { id: true, username: true, avatar: true } },
         userTwo: { select: { id: true, username: true, avatar: true } },
         directMessages: {
-          orderBy: { createdAt: 'desc' },
+          orderBy: { createdAt: "desc" },
           take: 1,
         },
       },
@@ -37,7 +37,7 @@ export class DirectMessagesService {
 
     return this.prisma.directMessage.findMany({
       where: { conversationId },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
       include: {
         sender: { select: { id: true, username: true, avatar: true } },
       },
@@ -113,6 +113,8 @@ export class DirectMessagesService {
       data: { deleted: true, content: null },
     });
 
-    this.messageGateway.server.to(dm.conversationId).emit("delete-direct-message", { id: messageId });
+    this.messageGateway.server
+      .to(dm.conversationId)
+      .emit("delete-direct-message", { id: messageId });
   }
 }

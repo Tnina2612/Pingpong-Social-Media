@@ -8,7 +8,9 @@ import { AuthModule } from "./auth/auth.module";
 import { ChannelModule } from "./channel/channel.module";
 import { CloudinaryModule } from "./cloudinary/cloudinary.module";
 import { CommentsModule } from "./comments/comments.module";
+import { DirectMessagesModule } from "./direct-messages/direct-messages.module";
 import { FeedModule } from "./feed/feed.module";
+import { FriendshipsModule } from "./friendships/friendships.module";
 import { LikesModule } from "./likes/likes.module";
 import { MediasoupModule } from "./mediasoup/mediasoup.module";
 import { MediasoupService } from "./mediasoup/mediasoup.service";
@@ -22,8 +24,6 @@ import { ServerModule } from "./server/server.module";
 import { SignalingGateway } from "./signaling/signaling.gateway";
 import { UploadModule } from "./upload/upload.module";
 import { UsersModule } from "./users/users.module";
-import { FriendshipsModule } from './friendships/friendships.module';
-import { DirectMessagesModule } from './direct-messages/direct-messages.module';
 
 @Module({
   imports: [
