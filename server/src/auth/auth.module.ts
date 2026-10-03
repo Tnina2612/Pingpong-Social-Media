@@ -5,10 +5,9 @@ import { MailModule } from "src/mail/mail.module";
 import { UsersModule } from "src/users/users.module";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
+import { GoogleStrategy } from "./strategies/google.strategy";
 import { JwtStrategy } from "./strategies/jwt.strategy";
 import { RefreshStrategy } from "./strategies/refresh.strategy";
-
-import { GoogleStrategy } from "./strategies/google.strategy";
 
 @Module({
   imports: [

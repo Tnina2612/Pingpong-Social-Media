@@ -49,7 +49,8 @@ export class SignalingGateway {
     } catch (error) {
       this.logger.warn(`Signaling: invalid token from ${client.id}`);
       client.disconnect();
-      throw new WsException(`Connection failed: ${error.message}`);
+      const message = error instanceof Error ? error.message : String(error);
+      throw new WsException(`Connection failed: ${message}`);
     }
   }
 

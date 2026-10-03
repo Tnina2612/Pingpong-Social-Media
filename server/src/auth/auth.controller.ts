@@ -13,6 +13,7 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { AuthGuard } from "@nestjs/passport";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import { AuthService, GoogleOAuthUser } from "./auth.service";
 import {
@@ -24,7 +25,6 @@ import {
   VerifyOtpDto,
 } from "./dto";
 import { JwtAuthGuard, RefreshGuard } from "./guards";
-import { Throttle } from "@nestjs/throttler";
 
 @ApiTags("Authentication")
 @Controller("auth")
@@ -221,7 +221,8 @@ export class AuthController {
   // GET /api/auth/google/callback
   @ApiOperation({
     summary: "Google OAuth Callback",
-    description: "Handles the redirect from Google, issues a temporary auth code, and redirects to the frontend.",
+    description:
+      "Handles the redirect from Google, issues a temporary auth code, and redirects to the frontend.",
   })
   @ApiResponse({
     status: 302,

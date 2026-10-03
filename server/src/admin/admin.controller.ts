@@ -12,6 +12,7 @@ import { AdminService } from "./admin.service";
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
 
+  // GET /admin/users
   @ApiOperation({ summary: "Get all platform users" })
   @ApiResponse({ status: 200, description: "List of all users" })
   @Get("users")
@@ -20,6 +21,7 @@ export class AdminController {
     return this.adminService.getAllPlatformUsers();
   }
 
+  // DELETE /admin/users/:userId/ban
   @ApiOperation({ summary: "Ban a user globally" })
   @ApiResponse({ status: 200, description: "User banned successfully" })
   @ApiResponse({ status: 404, description: "User not found" })
@@ -29,6 +31,7 @@ export class AdminController {
     return this.adminService.banUserGlobally(userId);
   }
 
+  // DELETE /admin/posts/:postId
   @ApiOperation({ summary: "Delete any post (moderation)" })
   @ApiResponse({ status: 200, description: "Post deleted" })
   @ApiResponse({ status: 404, description: "Post not found" })
@@ -38,6 +41,7 @@ export class AdminController {
     return this.adminService.deleteAnyPost(postId);
   }
 
+  // GET /admin/stats
   @ApiOperation({ summary: "Get platform statistics" })
   @ApiResponse({ status: 200, description: "Platform stats" })
   @Get("stats")
@@ -46,17 +50,16 @@ export class AdminController {
     return this.adminService.getStats();
   }
 
+  // PATCH /admin/users/:userId/promote
   @ApiOperation({ summary: "Promote a user to MODERATOR or SUPER_ADMIN" })
   @ApiResponse({ status: 200, description: "User promoted" })
   @Patch("users/:userId/promote")
   @RequireGlobalRoles(GlobalRole.SUPER_ADMIN)
-  promoteUser(
-    @Param("userId") userId: string,
-    @Body("role") role: "MODERATOR" | "SUPER_ADMIN",
-  ) {
+  promoteUser(@Param("userId") userId: string, @Body("role") role: "MODERATOR" | "SUPER_ADMIN") {
     return this.adminService.promoteUser(userId, role);
   }
 
+  // PATCH /admin/users/:userId/demote
   @ApiOperation({ summary: "Demote a user back to USER" })
   @ApiResponse({ status: 200, description: "User demoted" })
   @Patch("users/:userId/demote")
