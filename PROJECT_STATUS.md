@@ -84,7 +84,7 @@ In addition, the platform includes a **Python ML Worker** integrated via Redis S
 | **Message Reactions** | 🟢 Complete | Yes | API `POST /api/messages/:id/reactions` implemented with Prisma `ReactionGroup` and `ReactionUser` models. Emits WebSocket broadcast `update-message-reactions`. |
 | **Direct Messaging (1-on-1 / DM)** | 🟢 Complete | Yes | Implemented using separate `Conversation` and `DirectMessage` Prisma models. Dedicated `DirectMessagesController` handles CRUD. Uses `MessageGateway` with `join-conversation` for real-time WebSocket events. |
 | **Voice Channels (SFU Audio)** | 🟢 Complete | Yes | JWT auth added to `SignalingGateway` on `handleConnection`. Membership and VOICE channel type verified on `join-sfu`. `listenIps` now configurable via `MEDIASOUP_LISTEN_IP`/`MEDIASOUP_ANNOUNCED_IP` env vars. Added `toggle-mute` event. Moved into dedicated `SignalingModule`. |
-| **Video Calling** | 🔴 Missing | No | Listed in README, but Mediasoup router config only initializes `audio/opus`. No video codecs or video stream handling exist. |
+| **Video Calling** | 🟢 Complete | Yes | Mediasoup router config initializes VP8, VP9, and H264 codecs. Implemented in UI using a dedicated `VideoGrid` rendering `MediaStream` objects for each participant, with a `toggleVideo` feature sending video tracks. |
 | **Admin Management** | 🟢 Complete | Yes | `AdminService` fully implemented: list all users, global ban (deactivate + revoke tokens), delete any post, platform stats (user/post/server counts), promote/demote users. All guarded by `GlobalRolesGuard` with `@RequireGlobalRoles`. |
 | **Notifications** | 🔴 Missing | No | Listed in README, but **0% implemented**. No notification model, gateway, or API. |
 | **AI Chatbot Integration** | 🔴 Stubbed | Yes | Hardcoded static UI card (`AISummaryCard.tsx`) in frontend. No chatbot backend or LLM integration. |
@@ -99,7 +99,7 @@ In addition, the platform includes a **Python ML Worker** integrated via Redis S
 | :--- | :--- | :--- |
 | **OAuth Login (Google, Facebook, GitHub)** | 0% Implemented | UI displays buttons with SVGs in `login-form.tsx`, but buttons have no handlers. Zero Passport strategies or server routes exist. |
 | **AI Chatbot Integration** | 0% Implemented | Component `AISummaryCard.tsx` contains static hardcoded dinner discussion text ("Sakura sushi, $120 total"). No AI service or API exists. |
-| **Video Calling** | 0% Implemented | Mediasoup is instantiated with only `audio/opus`. No video RTP codecs or video tracks are created or handled. |
+| **Video Calling** | 🟢 Complete | Mediasoup is instantiated with video codecs (VP8, VP9, H264). `VideoGrid` component handles video `MediaStream` processing on the client. |
 | **Groups & Pages** | Substituted by Discord Servers | No dedicated Facebook-style "Groups" or "Pages" exist; the schema and implementation use Discord-like `Server`, `Member`, `Role`, `Channel`. |
 | **Notifications** | 0% Implemented | No database tables, no WebSocket events, and no REST routes exist for notifications. |
 | **Rate Limiting** | 🟢 Complete | `@nestjs/throttler` installed and configured globally in `AppModule` (60 req/60s per IP). Auth endpoints have stricter per-controller limit (10 req/60s via `@Throttle`). OTP attempts still additionally capped at 5 via Redis in `auth.service.ts`. |

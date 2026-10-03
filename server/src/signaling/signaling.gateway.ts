@@ -198,9 +198,13 @@ export class SignalingGateway {
     });
 
     const room = this.media.rooms.get(channelId);
-    room?.audioObserver?.addProducer({
-      producerId: producer.id,
-    });
+    
+    if (kind === "audio") {
+      room?.audioObserver?.addProducer({
+        producerId: producer.id,
+      });
+    }
+
     const user = client.data.user;
     room?.producers.set(producer.id, {
       socketId: client.id,
@@ -211,6 +215,7 @@ export class SignalingGateway {
     client.to(channelId).emit("new-producer", {
       channelId,
       producerId: producer.id,
+      kind,
     });
 
     return { id: producer.id };

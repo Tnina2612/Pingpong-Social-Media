@@ -1,5 +1,6 @@
-import { Mic, Settings } from "lucide-react";
+import { Mic, Settings, Video } from "lucide-react";
 import { useAuthUser } from "@/hooks";
+import { useVoiceStore } from "@/hooks/useVoiceStore";
 import { useGetServerById } from "@/services/chat";
 import { AudioChannel } from "./AudioChannel";
 import { Avatar } from "./Avatar";
@@ -37,10 +38,22 @@ export const Sidebar = ({ serverId }: Props) => {
           <p className="text-white text-xs font-semibold truncate">{user?.username}</p>
           <p className="text-gray-400 text-[10px]">#8392</p>
         </div>
-        <button className="text-gray-400 hover:text-white transition-colors">
+        <button className="text-gray-400 hover:text-white transition-colors" title="Toggle Mic">
           <Mic size={15} />
         </button>
-        <button className="text-gray-400 hover:text-white transition-colors">
+        <button 
+          className="text-gray-400 hover:text-white transition-colors" 
+          title="Toggle Video"
+          onClick={() => {
+            const store = useVoiceStore.getState();
+            if (store.currentChannelId) {
+              import("@/utils/signaling").then((m) => m.toggleVideo());
+            }
+          }}
+        >
+          <Video size={15} />
+        </button>
+        <button className="text-gray-400 hover:text-white transition-colors" title="Settings">
           <Settings size={15} />
         </button>
       </div>

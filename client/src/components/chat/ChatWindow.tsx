@@ -8,6 +8,7 @@ import { formatDate } from "@/utils";
 import { ChannelHeader } from "./ChannelHeader";
 import { MessageBubble } from "./MessageBubble";
 import { MessageInput } from "./MessageInput";
+import { VideoGrid } from "./VideoGrid";
 
 interface Props {
   channel?: Channel | null;
@@ -173,6 +174,8 @@ export const ChatWindow = ({ channel }: Props) => {
         channel={channel?.name || "Not found channel"}
         description="Design discussion for the new dashboard"
       />
+
+      <VideoGrid />
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto pt-2" ref={containerRef}>

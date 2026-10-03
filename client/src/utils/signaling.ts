@@ -66,6 +66,7 @@ export const joinVoice = async (socket: Socket, channelId: string, serverId: str
   });
 
   const track = stream.getAudioTracks()[0];
+  store.setLocalStream(stream);
 
   const producer = await sendTransport.produce({ track });
   producers.push(producer);
@@ -111,6 +112,7 @@ const consume = async (socket: Socket, producerId: string) => {
     producerId: string;
     kind: "audio" | "video";
     rtpParameters: mediasoupClient.types.RtpParameters;
+    user?: { id: string };
   };
 
   const consumer = await recvTransport.consume({
@@ -122,20 +124,68 @@ const consume = async (socket: Socket, producerId: string) => {
 
   consumers.push(consumer);
 
-  const stream = new MediaStream();
-  stream.addTrack(consumer.track);
+  if (data.user?.id) {
+    useVoiceStore.getState().addStream(data.user.id, consumer.track);
+  }
 
-  const audio = document.createElement("audio");
-  audio.srcObject = stream;
-  audio.autoplay = true;
+  // Also play audio directly to ensure it works even without a React component
+  if (data.kind === "audio") {
+    const stream = new MediaStream();
+    stream.addTrack(consumer.track);
+    const audio = document.createElement("audio");
+    audio.srcObject = stream;
+    audio.autoplay = true;
+    audio.onended = () => audio.remove();
+    try {
+      await audio.play();
+    } catch (err) {
+      console.warn("Autoplay blocked");
+    }
+  }
+};
 
-  audio.onended = () => {
-    audio.remove();
-  };
-  try {
-    await audio.play();
-  } catch (err) {
-    console.warn("Autoplay blocked");
+let videoProducer: mediasoupClient.types.Producer | null = null;
+
+export const toggleVideo = async () => {
+  if (!sendTransport) return;
+
+  const store = useVoiceStore.getState();
+
+  if (videoProducer) {
+    // Stop video
+    videoProducer.track?.stop();
+    videoProducer.close();
+    producers = producers.filter((p) => p.id !== videoProducer!.id);
+    videoProducer = null;
+    
+    if (store.localStream) {
+      const tracks = store.localStream.getVideoTracks();
+      tracks.forEach((t) => {
+        t.stop();
+        store.localStream!.removeTrack(t);
+      });
+      // trigger react re-render if needed, but Zustand doesn't deeply watch stream changes.
+      // So we can re-set the stream
+      store.setLocalStream(new MediaStream(store.localStream.getTracks()));
+    }
+  } else {
+    // Start video
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      const track = stream.getVideoTracks()[0];
+      
+      videoProducer = await sendTransport.produce({ track });
+      producers.push(videoProducer);
+
+      if (store.localStream) {
+        store.localStream.addTrack(track);
+        store.setLocalStream(new MediaStream(store.localStream.getTracks()));
+      } else {
+        store.setLocalStream(stream);
+      }
+    } catch (err) {
+      console.error("Failed to get video", err);
+    }
   }
 };
 
@@ -154,6 +204,8 @@ export const leaveVoice = async (socket: Socket) => {
     });
     consumers = [];
 
+    useVoiceStore.getState().clearStreams();
+
     if (sendTransport) {
       sendTransport.close();
     }
@@ -168,6 +220,8 @@ export const leaveVoice = async (socket: Socket) => {
     socket.emit("leave-sfu");
 
     useVoiceStore.getState().setChannel(null);
+    useVoiceStore.getState().setLocalStream(null);
+    videoProducer = null;
 
     console.log(" Left voice successfully");
   } catch (err) {
