@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
+import { NotificationType } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 import { NotificationsGateway } from "./notifications.gateway";
-import { NotificationType } from "@prisma/client";
 
 @Injectable()
 export class NotificationsService {

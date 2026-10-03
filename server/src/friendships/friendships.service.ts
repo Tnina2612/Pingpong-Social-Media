@@ -1,12 +1,12 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { NotificationsService } from 'src/notifications/notifications.service';
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { NotificationsService } from "src/notifications/notifications.service";
+import { PrismaService } from "src/prisma/prisma.service";
 
 @Injectable()
 export class FriendshipsService {
   constructor(
     private prisma: PrismaService,
-    private notifications: NotificationsService
+    private notifications: NotificationsService,
   ) {}
 
   async sendRequest(requesterId: string, receiverId: string) {
@@ -41,7 +41,9 @@ export class FriendshipsService {
           throw new BadRequestException("Friend request already sent.");
         } else {
           // They already sent you a request, you can just accept it
-          throw new BadRequestException("This user has already sent you a friend request. Please accept it.");
+          throw new BadRequestException(
+            "This user has already sent you a friend request. Please accept it.",
+          );
         }
       }
     }
@@ -191,10 +193,7 @@ export class FriendshipsService {
   async listFriends(userId: string) {
     const friendships = await this.prisma.friendship.findMany({
       where: {
-        OR: [
-          { requesterId: userId },
-          { receiverId: userId },
-        ],
+        OR: [{ requesterId: userId }, { receiverId: userId }],
         status: "ACCEPTED",
       },
       include: {

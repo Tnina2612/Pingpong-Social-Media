@@ -1,14 +1,14 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { TargetLikeType } from "@prisma/client";
-import { PrismaService } from "src/prisma/prisma.service";
+import { Prisma, TargetLikeType } from "@prisma/client";
 import { NotificationsService } from "src/notifications/notifications.service";
+import { PrismaService } from "src/prisma/prisma.service";
 import { ToggleLikeDto } from "./dto";
 
 @Injectable()
 export class LikesService {
   constructor(
     private prisma: PrismaService,
-    private notifications: NotificationsService
+    private notifications: NotificationsService,
   ) {}
 
   async toggleLike(userId: string, dto: ToggleLikeDto) {
@@ -54,7 +54,7 @@ export class LikesService {
       return { isLiked: true };
     } catch (error) {
       // Unique Constraint Violation
-      if (error.code === "P2002") {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
         try {
           await this.prisma.like.delete({
             // Prisma's compound unique key naming
@@ -66,7 +66,10 @@ export class LikesService {
         } catch (deleteError) {
           // Edge case: If a concurrent request deleted it between our create-fail
           // and this delete, it is effectively "unliked" already
-          if (deleteError.code === "P2025") {
+          if (
+            deleteError instanceof Prisma.PrismaClientKnownRequestError &&
+            deleteError.code === "P2025"
+          ) {
             return { isLiked: false };
           }
           throw deleteError;

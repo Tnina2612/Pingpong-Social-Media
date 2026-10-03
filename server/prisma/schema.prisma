@@ -358,6 +358,27 @@ model ServerBan {
   @@unique([userId, serverId])
 }
 
+model Notification {
+  id          String @id @default(uuid())
+  recipientId String
+  recipient   User   @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  issuerId String?
+  issuer   User?   @relation("NotificationIssuer", fields: [issuerId], references: [id], onDelete: SetNull)
+
+  type    NotificationType
+  content String?
+  isRead  Boolean          @default(false)
+
+  postId String?
+  post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([recipientId, createdAt])
+}
+
 enum PostStatus {
   PENDING
   PUBLISHED
@@ -398,25 +419,4 @@ enum NotificationType {
   POST_LIKE
   POST_COMMENT
   GUILD_INVITE
-}
-
-model Notification {
-  id          String @id @default(uuid())
-  recipientId String
-  recipient   User   @relation(fields: [recipientId], references: [id], onDelete: Cascade)
-
-  issuerId String?
-  issuer   User?   @relation("NotificationIssuer", fields: [issuerId], references: [id], onDelete: SetNull)
-
-  type    NotificationType
-  content String?
-  isRead  Boolean          @default(false)
-
-  postId String?
-  post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([recipientId, createdAt])
 }

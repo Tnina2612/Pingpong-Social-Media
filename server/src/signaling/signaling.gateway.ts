@@ -198,7 +198,7 @@ export class SignalingGateway {
     });
 
     const room = this.media.rooms.get(channelId);
-    
+
     if (kind === "audio") {
       room?.audioObserver?.addProducer({
         producerId: producer.id,

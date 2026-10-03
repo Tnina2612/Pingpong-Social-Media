@@ -229,7 +229,7 @@ export class ServerService {
       }
 
       const isBanned = await tx.serverBan.findUnique({
-        where: { userId_serverId: { userId, serverId } }
+        where: { userId_serverId: { userId, serverId } },
       });
       if (isBanned) {
         throw new ForbiddenException("You are banned from this server");

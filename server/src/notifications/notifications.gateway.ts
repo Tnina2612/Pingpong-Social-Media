@@ -1,7 +1,6 @@
 import { Logger } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import {
-  ConnectedSocket,
   OnGatewayConnection,
   OnGatewayDisconnect,
   WebSocketGateway,
@@ -38,7 +37,8 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
       this.logger.log(`Notifications: user ${payload.sub} connected (${client.id})`);
     } catch (error) {
       client.disconnect();
-      throw new WsException(`Connection failed: ${error.message}`);
+      const message = error instanceof Error ? error.message : String(error);
+      throw new WsException(`Connection failed: ${message}`);
     }
   }
 

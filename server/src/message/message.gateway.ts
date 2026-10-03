@@ -47,7 +47,8 @@ export class MessageGateway {
       this.server.emit("userStatus", { userId: payload.sub, status: "ONLINE" });
     } catch (error) {
       client.disconnect();
-      throw new WsException(`Connection failed: ${error.message}`);
+      const message = error instanceof Error ? error.message : String(error);
+      throw new WsException(`Connection failed: ${message}`);
     }
   }
 
@@ -99,10 +100,7 @@ export class MessageGateway {
   // ─── Typing Indicators ──────────────────────────────────────────────
 
   @SubscribeMessage("typing-start")
-  handleTypingStart(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() data: { channelId: string },
-  ) {
+  handleTypingStart(@ConnectedSocket() client: Socket, @MessageBody() data: { channelId: string }) {
     client.to(data.channelId).emit("typing-start", {
       channelId: data.channelId,
       userId: client.data.userId,
@@ -111,10 +109,7 @@ export class MessageGateway {
   }
 
   @SubscribeMessage("typing-stop")
-  handleTypingStop(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() data: { channelId: string },
-  ) {
+  handleTypingStop(@ConnectedSocket() client: Socket, @MessageBody() data: { channelId: string }) {
     client.to(data.channelId).emit("typing-stop", {
       channelId: data.channelId,
       userId: client.data.userId,
@@ -159,8 +154,11 @@ export class MessageGateway {
     if (!conversation) {
       throw new WsException("Conversation not found");
     }
-    
-    if (conversation.userOneId !== client.data.userId && conversation.userTwoId !== client.data.userId) {
+
+    if (
+      conversation.userOneId !== client.data.userId &&
+      conversation.userTwoId !== client.data.userId
+    ) {
       throw new WsException("Not a member of this conversation");
     }
 

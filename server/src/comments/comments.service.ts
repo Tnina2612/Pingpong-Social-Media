@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { PrismaService } from "src/prisma/prisma.service";
 import { NotificationsService } from "src/notifications/notifications.service";
+import { PrismaService } from "src/prisma/prisma.service";
 import { CreateCommentDto } from "./dto";
 import { CommentResponseDto } from "./response";
 
@@ -8,7 +8,7 @@ import { CommentResponseDto } from "./response";
 export class CommentsService {
   constructor(
     private prisma: PrismaService,
-    private notifications: NotificationsService
+    private notifications: NotificationsService,
   ) {}
 
   private mapToDto(comments: any[]): CommentResponseDto[] {

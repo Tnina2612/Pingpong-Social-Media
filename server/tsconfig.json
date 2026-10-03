@@ -13,7 +13,6 @@
     "target": "ES2023",
     "sourceMap": true,
     "outDir": "./dist",
-    // "ignoreDeprecations": "6.0",
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,
@@ -26,6 +25,11 @@
       "@libs/*": ["./libs/*"],
       "utils": ["./utils/index"],
       "utils/*": ["./utils/*"]
-    }
+    },
+    "types": [
+      "node",
+      "express",
+      "multer"
+    ]
   }
 }

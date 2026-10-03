@@ -1,8 +1,8 @@
-import { Controller, Get, Patch, Param, UseGuards } from "@nestjs/common";
-import { NotificationsService } from "./notifications.service";
-import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
 import { GetUser } from "@libs/common/decorators/get-user.decorator";
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from "@nestjs/swagger";
+import { Controller, Get, Param, Patch, UseGuards } from "@nestjs/common";
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
+import { NotificationsService } from "./notifications.service";
 
 @ApiTags("Notifications")
 @ApiBearerAuth()

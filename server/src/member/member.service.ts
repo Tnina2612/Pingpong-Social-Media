@@ -5,7 +5,7 @@ import { getHighestRolePosition } from "utils";
 @Injectable()
 export class MemberService {
   constructor(private prisma: PrismaService) {}
-  
+
   async kickMember(serverId: string, targetUserId: string, currentMember: any) {
     return this.prisma.$transaction(async (tx) => {
       const targetMember = await tx.member.findUnique({
@@ -59,7 +59,9 @@ export class MemberService {
     if (!role || role.serverId !== serverId) throw new NotFoundException("Role not found");
 
     if (getHighestRolePosition(currentMember) <= role.position) {
-      throw new ForbiddenException("Cannot assign a role equal to or higher than your highest role");
+      throw new ForbiddenException(
+        "Cannot assign a role equal to or higher than your highest role",
+      );
     }
 
     await this.prisma.member.update({
@@ -80,7 +82,9 @@ export class MemberService {
     if (!role || role.serverId !== serverId) throw new NotFoundException("Role not found");
 
     if (getHighestRolePosition(currentMember) <= role.position) {
-      throw new ForbiddenException("Cannot remove a role equal to or higher than your highest role");
+      throw new ForbiddenException(
+        "Cannot remove a role equal to or higher than your highest role",
+      );
     }
 
     await this.prisma.member.update({

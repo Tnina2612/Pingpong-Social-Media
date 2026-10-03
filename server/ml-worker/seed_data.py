@@ -62,7 +62,7 @@ def seed_users(csv_path):
                          "selectedCategories", "updatedAt", username)
                         VALUES 
                         (:id, :avatar, :bio, :community_id, :created_at, :email, 
-                         :is_activated, :last_seen, :password, :refresh_token, :role, 
+                         :is_activated, :last_seen, :password, :refresh_token, CAST(:role AS "GlobalRole"), 
                          :selected_categories, :updated_at, :username)
                         ON CONFLICT (id) DO NOTHING
                     """)
@@ -130,7 +130,7 @@ def seed_posts_from_file(csv_path):
                          "moderationReason", status, "updatedAt")
                         VALUES 
                         (:id, :author_id, :content, :created_at, 
-                         :moderation_reason, :status, :updated_at)
+                         :moderation_reason, CAST(:status AS "PostStatus"), :updated_at)
                         ON CONFLICT (id) DO NOTHING
                     """)
                     
