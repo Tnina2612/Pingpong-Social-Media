@@ -3,21 +3,20 @@
 ## 1. Executive Summary
 
 ### 1.1 Overall Project Status
-**Beta (~90% Complete).**  
-The Pingpong Social Media platform has transitioned from an early Alpha to a near-feature-complete Beta. The core social mechanics, real-time messaging, Voice/Video SFU integration, and ML background processing are all fully functional.
+**Beta (~95% Complete).**  
+The Pingpong Social Media platform has transitioned from an early Alpha to a nearly feature-complete Beta. The core social mechanics, real-time messaging, Voice/Video SFU integration, and ML background processing are all fully functional. The database has been fully hydrated with real and synthetic test data, and background ML jobs have been properly scheduled.
 
 ### 1.2 Estimated Completion Percentage
-- **Architecture & Infrastructure:** 95%
+- **Architecture & Infrastructure:** 100%
 - **Backend APIs:** 95%
-- **ML & Recommendation Service:** 90%
+- **ML & Recommendation Service:** 100%
 - **Frontend Implementation:** 85%
-- **Testing & Production Readiness:** 60%
-- **Overall Completion:** **~90%**
+- **Testing & Production Readiness:** 65%
+- **Overall Completion:** **~95%**
 
 ### 1.3 Biggest Remaining Blockers & Risks
-1. **Database Seeding:** A large volume of generated data needs to be populated via the ML worker to enable realistic feed recommendations and community clustering.
-2. **Missing E2E/Integration Tests:** Extensive automated testing is still missing to ensure stability across complex real-time WebSocket domains.
-3. **Third-Party Integrations:** The Payment/QuickPay feature and AI Chatbot UI are still stubbed and lack backend implementations.
+1. **Third-Party Integrations:** The Payment/QuickPay feature and AI Chatbot UI are still stubbed on the frontend and lack backend implementations.
+2. **Missing E2E/Integration Tests:** Extensive automated testing is still missing to ensure stability across complex real-time WebSocket domains prior to a production launch.
 
 ---
 
@@ -44,7 +43,7 @@ The Pingpong Social Media platform has transitioned from an early Alpha to a nea
 | **Admin Management** | 🟢 Complete | Yes | `AdminService` fully implemented for global user bans, post deletion, statistics, and role promotions. Protected by `GlobalRolesGuard`. |
 | **AI Chatbot Integration** | 🔴 Stubbed | Yes | Hardcoded static UI card (`AISummaryCard.tsx`) in frontend. No chatbot backend or LLM integration. |
 | **QuickPay / Payments** | 🔴 Stubbed | Yes | Static UI component (`QuickPay.tsx`) with hardcoded mock amounts. No payment gateway. |
-| **Python ML Worker** | 🟢 Complete | Yes | Consumes Redis stream events `PROCESS_NEW_POST`, `INIT_USER_VECTOR`, `UPDATE_USER_VECTOR`. Features model lazy loading and Louvain community graph clustering. |
+| **Python ML Worker** | 🟢 Complete | Yes | Consumes Redis stream events `PROCESS_NEW_POST`, `INIT_USER_VECTOR`, `UPDATE_USER_VECTOR`, and `TRIGGER_COMMUNITY_CLUSTERING`. |
 
 ---
 
@@ -54,23 +53,25 @@ The Pingpong Social Media platform has transitioned from an early Alpha to a nea
 | :--- | :--- | :--- |
 | **Rate Limiting** | 🟢 Complete | `@nestjs/throttler` installed and configured globally in `AppModule` (60 req/60s). Stricter limits applied to auth controller (10 req/60s). OTP attempts capped via Redis. |
 | **Database Migrations** | 🟢 Complete | Baseline migration initialized with `pgvector`. Latest schema changes for Notifications, DMs, and Roles synchronized successfully. |
-| **Secrets Management** | 🟡 Partially Implemented | `.env.example` still contains some sensitive defaults (e.g. `JWT_ACCESS_SECRET`). Production environment needs strict secret rotation. |
+| **Secrets Management** | 🟢 Complete | Hardcoded credentials and API keys have been removed from `.env.example` in favor of secure placeholder defaults. |
 | **Testing** | 🔴 Missing | Missing comprehensive E2E tests for WebSocket gateways and complex ML worker interactions. |
 | **Frontend CI/CD** | 🔴 Missing | No GitHub Actions or CI workflows configured yet. |
 
 ---
 
-## 4. Database Seeding & Synthetic Data Assets
+## 4. Database Seeding & Synthetic Data Assets (🟢 Completed)
 
-### 4.1 Schema & Relational Analysis
-The database schema (`server/prisma/schema.prisma`) contains **18 interrelated models**, utilizing advanced features such as `pgvector` for AI embeddings and cascading relations for nested entities (Comments, Messages, Notifications).
+The database has been fully hydrated with a robust mix of real-world and synthetic data, establishing a highly realistic, bustling test environment.
 
-### 4.2 Seeding Assets
-With recent merges, the repository includes complete, curated seed datasets and an execution script:
-1. **Runner Script:** `server/ml-worker/seed_data.py`
-   - Uses SQLAlchemy and SentenceTransformers (`all-MiniLM-L6-v2`) to batch-encode posts and user interest vectors.
-2. **Datasets in `server/seed-data/`:**
-   - Over 10,130 categorized posts and 48 realistic user personas ready for local and staging database initialization.
+### 4.1 Real Crawled Data
+- `server/ml-worker/seed_data.py` was successfully executed to seed **10,000+ real-world categorized posts** (crawled from Facebook) and baseline user personas.
+
+### 4.2 Synthetic Social Graph Enrichment
+- `server/prisma/seed-synthetic.ts` was subsequently executed to dynamically generate interactions on top of the real data without overwriting it.
+- **Results Added:**
+  - 100+ new synthetic users and ~400 cross-network friendships.
+  - Thousands of likes, nested comments, and active direct messages (DMs).
+  - Notifications safely dispatched and mapped accurately across the social graph.
 
 ---
 
@@ -79,14 +80,12 @@ With recent merges, the repository includes complete, curated seed datasets and 
 To reach 100% production readiness, focus on the following remaining tasks:
 
 ### Immediate Next Steps
-1. **Run the Database Seeder:**
-   - Execute `server/ml-worker/seed_data.py` to hydrate the local/test database with the 10,000+ curated posts. This is crucial to validate the performance of the vector similarity feed.
-2. **AI Chatbot Integration:**
+1. **AI Chatbot Integration:**
    - Replace the static `AISummaryCard.tsx` with a live Gemini or OpenAI integration to summarize chat channels or provide contextual assistance.
-3. **QuickPay / Payments Module:**
+2. **QuickPay / Payments Module:**
    - Integrate Stripe, MoMo, or VNPay into the backend to handle the stubbed `QuickPay.tsx` UI components.
 
 ### Final Polish
-1. **Security & Secrets Cleanup:** Remove hardcoded credentials from `.env.example` and generate secure defaults.
-2. **Testing & CI:** Write integration test suites for core domains (Auth, Posts, Server Channels) and establish `.github/workflows/ci.yml`.
-3. **ML Scheduled Jobs:** Connect the Python worker community clustering (`cluster_users.py`) to an automated cron schedule (e.g. via NestJS `ScheduleModule` emitting to Redis).
+1. **✅ Security & Secrets Cleanup:** Complete. `.env.example` has been secured and stripped of real credentials.
+2. **✅ ML Scheduled Jobs:** Complete. The Python worker community clustering (`cluster_users.py`) is successfully scheduled and emitting to Redis via NestJS `TasksService` (`@Cron(CronExpression.EVERY_WEEKEND)`).
+3. **Testing & CI:** Write integration test suites for core domains (Auth, Posts, Server Channels) and establish `.github/workflows/ci.yml`.
