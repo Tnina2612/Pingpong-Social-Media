@@ -85,7 +85,7 @@ In addition, the platform includes a **Python ML Worker** integrated via Redis S
 | **Direct Messaging (1-on-1 / DM)** | 🟢 Complete | Yes | Implemented using separate `Conversation` and `DirectMessage` Prisma models. Dedicated `DirectMessagesController` handles CRUD. Uses `MessageGateway` with `join-conversation` for real-time WebSocket events. |
 | **Voice Channels (SFU Audio)** | 🟢 Complete | Yes | JWT auth added to `SignalingGateway` on `handleConnection`. Membership and VOICE channel type verified on `join-sfu`. `listenIps` now configurable via `MEDIASOUP_LISTEN_IP`/`MEDIASOUP_ANNOUNCED_IP` env vars. Added `toggle-mute` event. Moved into dedicated `SignalingModule`. |
 | **Video Calling** | 🔴 Missing | No | Listed in README, but Mediasoup router config only initializes `audio/opus`. No video codecs or video stream handling exist. |
-| **Admin Management** | 🔴 Stubbed | Yes | `AdminController` exists with RBAC guards, but `AdminService` methods throw `NotImplementedException()` on every call. |
+| **Admin Management** | 🟢 Complete | Yes | `AdminService` fully implemented: list all users, global ban (deactivate + revoke tokens), delete any post, platform stats (user/post/server counts), promote/demote users. All guarded by `GlobalRolesGuard` with `@RequireGlobalRoles`. |
 | **Notifications** | 🔴 Missing | No | Listed in README, but **0% implemented**. No notification model, gateway, or API. |
 | **AI Chatbot Integration** | 🔴 Stubbed | Yes | Hardcoded static UI card (`AISummaryCard.tsx`) in frontend. No chatbot backend or LLM integration. |
 | **QuickPay / Payments** | 🔴 Stubbed | Yes | Static UI component (`QuickPay.tsx`) with hardcoded mock amounts (MoMo/VNPay). No payment gateway. |
@@ -102,7 +102,7 @@ In addition, the platform includes a **Python ML Worker** integrated via Redis S
 | **Video Calling** | 0% Implemented | Mediasoup is instantiated with only `audio/opus`. No video RTP codecs or video tracks are created or handled. |
 | **Groups & Pages** | Substituted by Discord Servers | No dedicated Facebook-style "Groups" or "Pages" exist; the schema and implementation use Discord-like `Server`, `Member`, `Role`, `Channel`. |
 | **Notifications** | 0% Implemented | No database tables, no WebSocket events, and no REST routes exist for notifications. |
-| **Rate Limiting** | Partially Implemented | Configured solely inside `auth.service.ts` for OTP attempts via Redis; general API rate limiting (e.g. `@nestjs/throttler`) is not configured. |
+| **Rate Limiting** | 🟢 Complete | `@nestjs/throttler` installed and configured globally in `AppModule` (60 req/60s per IP). Auth endpoints have stricter per-controller limit (10 req/60s via `@Throttle`). OTP attempts still additionally capped at 5 via Redis in `auth.service.ts`. |
 
 ---
 

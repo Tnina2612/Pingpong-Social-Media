@@ -1,6 +1,8 @@
 import { Module, OnModuleInit } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { APP_GUARD } from "@nestjs/core";
 import { ScheduleModule } from "@nestjs/schedule";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AdminModule } from "./admin/admin.module";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
@@ -32,6 +34,13 @@ import { UsersModule } from "./users/users.module";
       envFilePath: [".env", ".env.local"],
       isGlobal: true,
     }),
+    // Global rate limiting: 60 requests per 60-second window per IP
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 60,
+      },
+    ]),
     ScheduleModule.forRoot(),
     SampleModule,
     AdminModule,
@@ -56,7 +65,14 @@ import { UsersModule } from "./users/users.module";
     SignalingModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    // Bind ThrottlerGuard globally to all HTTP routes
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule implements OnModuleInit {
   constructor(private media: MediasoupService) {}

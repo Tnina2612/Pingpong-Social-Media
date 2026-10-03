@@ -24,9 +24,11 @@ import {
   VerifyOtpDto,
 } from "./dto";
 import { JwtAuthGuard, RefreshGuard } from "./guards";
+import { Throttle } from "@nestjs/throttler";
 
 @ApiTags("Authentication")
 @Controller("auth")
+@Throttle({ default: { ttl: 60000, limit: 10 } })
 export class AuthController {
   constructor(
     private authService: AuthService,
