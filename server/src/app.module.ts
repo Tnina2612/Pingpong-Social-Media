@@ -23,6 +23,7 @@ import { PrismaModule } from "./prisma/prisma.module";
 import { RedisModule } from "./redis/redis.module";
 import { RoleModule } from "./role/role.module";
 import { SampleModule } from "./sample/sample.module";
+import { NotificationsModule } from "./notifications/notifications.module";
 import { ServerModule } from "./server/server.module";
 import { SignalingModule } from "./signaling/signaling.module";
 import { UploadModule } from "./upload/upload.module";
@@ -50,6 +51,7 @@ import { UsersModule } from "./users/users.module";
     RedisModule,
     FeedModule,
     CloudinaryModule,
+    NotificationsModule,
     PostsModule,
     CommentsModule,
     LikesModule,

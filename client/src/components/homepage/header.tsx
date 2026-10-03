@@ -1,6 +1,7 @@
 import { House, MessageCircle, UsersRound } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import Avatar from "@/assets/avatar.png";
+import { NotificationsDropdown } from "./notifications-dropdown";
 
 interface ItemProps {
   id: number;
@@ -47,7 +48,8 @@ export const HomePageHeader = () => {
 
         {/* RIGHT */}
         <div className="ml-auto flex items-center gap-4">
-          <button aria-label="Open quick actions" className="w-9 h-9 rounded-full bg-gray-700" />
+          <NotificationsDropdown />
+          <button aria-label="Open quick actions" className="w-9 h-9 rounded-full bg-gray-700 hidden" />
           <img src={Avatar} className="w-8 h-8 rounded-full" alt="User avatar" />
         </div>
       </div>

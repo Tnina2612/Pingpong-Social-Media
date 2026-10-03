@@ -1,9 +1,13 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { NotificationsService } from 'src/notifications/notifications.service';
 
 @Injectable()
 export class FriendshipsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService
+  ) {}
 
   async sendRequest(requesterId: string, receiverId: string) {
     if (requesterId === receiverId) {
@@ -50,6 +54,12 @@ export class FriendshipsService {
       },
     });
 
+    await this.notifications.createNotification({
+      recipientId: receiverId,
+      issuerId: requesterId,
+      type: "FRIEND_REQUEST",
+    });
+
     return friendship;
   }
 
@@ -67,10 +77,18 @@ export class FriendshipsService {
       throw new NotFoundException("Friend request not found.");
     }
 
-    return this.prisma.friendship.update({
+    const updated = await this.prisma.friendship.update({
       where: { id: existing.id },
       data: { status: "ACCEPTED" },
     });
+
+    await this.notifications.createNotification({
+      recipientId: requesterId,
+      issuerId: userId,
+      type: "FRIEND_ACCEPT",
+    });
+
+    return updated;
   }
 
   async rejectRequest(userId: string, requesterId: string) {

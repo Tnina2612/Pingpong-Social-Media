@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { TargetLikeType } from "@prisma/client";
 import { PrismaService } from "src/prisma/prisma.service";
+import { NotificationsService } from "src/notifications/notifications.service";
 import { ToggleLikeDto } from "./dto";
 
 @Injectable()
 export class LikesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService
+  ) {}
 
   async toggleLike(userId: string, dto: ToggleLikeDto) {
     const { targetId, type } = dto;
@@ -34,6 +38,18 @@ export class LikesService {
           commentId: !isPost ? targetId : null,
         },
       });
+
+      if (isPost) {
+        const post = await this.prisma.post.findUnique({ where: { id: targetId } });
+        if (post && post.authorId !== userId) {
+          await this.notifications.createNotification({
+            recipientId: post.authorId,
+            issuerId: userId,
+            type: "POST_LIKE",
+            postId: targetId,
+          });
+        }
+      }
 
       return { isLiked: true };
     } catch (error) {

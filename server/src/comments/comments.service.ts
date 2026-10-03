@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "src/prisma/prisma.service";
+import { NotificationsService } from "src/notifications/notifications.service";
 import { CreateCommentDto } from "./dto";
 import { CommentResponseDto } from "./response";
 
 @Injectable()
 export class CommentsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService
+  ) {}
 
   private mapToDto(comments: any[]): CommentResponseDto[] {
     return comments.map((c) => ({
@@ -71,12 +75,17 @@ export class CommentsService {
   }
 
   async create(userId: string, dto: CreateCommentDto) {
+    let targetUserId: string | null = null;
+    let targetPostId: string | null = null;
+
     // Ensure original post exists
     if (dto.postId) {
       const post = await this.prisma.post.findUnique({
         where: { id: dto.postId },
       });
       if (!post) throw new NotFoundException("Original post not found");
+      targetUserId = post.authorId;
+      targetPostId = post.id;
     }
 
     // If it's a reply, ensure parent exists
@@ -85,13 +94,26 @@ export class CommentsService {
         where: { id: dto.parentId },
       });
       if (!parent) throw new NotFoundException("Parent comment not found");
+      targetUserId = parent.authorId; // Notify parent comment author
     }
 
-    return this.prisma.comment.create({
+    const comment = await this.prisma.comment.create({
       data: {
         ...dto,
         authorId: userId,
       },
     });
+
+    if (targetUserId && targetUserId !== userId) {
+      await this.notifications.createNotification({
+        recipientId: targetUserId,
+        issuerId: userId,
+        type: "POST_COMMENT",
+        postId: targetPostId || undefined,
+        content: dto.content?.substring(0, 100), // snippet of comment
+      });
+    }
+
+    return comment;
   }
 }
