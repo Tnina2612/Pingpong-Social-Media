@@ -18,7 +18,7 @@ export const ChatWindow = ({ channel }: Props) => {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useGetMessages(
     channel?.id || "",
   );
-  const messages = data?.pages?.slice().reverse().flat() ?? [];
+  const messages = data?.pages ? data.pages.slice().reverse().flat() : [];
 
   const containerRef = useRef<HTMLDivElement>(null);
   const firstLoad = useRef(true);

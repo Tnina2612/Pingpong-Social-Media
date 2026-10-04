@@ -202,7 +202,7 @@ export class FeedService {
     const recommendations = await this.prisma.$queryRaw<{ id: string; distance: number }[]>`
       SELECT id, "contentVector" <=> ${vectorStr}::vector AS distance
       FROM "Post"
-      WHERE "createdAt" > NOW() - INTERVAL '2 days'
+      WHERE "createdAt" > NOW() - INTERVAL '600 days'
       AND "authorId" != ${userId}::text
       AND status = 'PUBLISHED'
       AND "contentVector" IS NOT NULL

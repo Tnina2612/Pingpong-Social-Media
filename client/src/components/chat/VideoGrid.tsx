@@ -5,8 +5,8 @@ export const VideoGrid = () => {
   const currentChannelId = useVoiceStore((s) => s.currentChannelId);
   const userStreams = useVoiceStore((s) => s.userStreams);
   const localStream = useVoiceStore((s) => s.localStream);
-  const participants = useVoiceStore((s) => s.participantsByChannel[currentChannelId || ""] || []);
-  const activeSpeakers = useVoiceStore((s) => s.activeSpeaker[currentChannelId || ""] || []);
+  const participants = useVoiceStore((s) => s.participantsByChannel[currentChannelId || ""]) || [];
+  const activeSpeakers = useVoiceStore((s) => s.activeSpeaker[currentChannelId || ""]) || [];
 
   if (!currentChannelId) return null;
 
@@ -52,7 +52,7 @@ const VideoItem = ({
     }
   }, [stream]);
 
-  const hasVideo = stream?.getVideoTracks().length && stream.getVideoTracks().length > 0;
+  const hasVideo = (stream?.getVideoTracks()?.length ?? 0) > 0;
 
   return (
     <div

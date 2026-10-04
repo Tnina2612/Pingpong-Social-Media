@@ -8,7 +8,7 @@ export const ChannelItem: FC<ChannelItemProps> = ({
   onClick,
   channelId,
 }) => {
-  const users = useVoiceStore((s) => s.participantsByChannel[channelId] || []);
+  const users = useVoiceStore((s) => s.participantsByChannel[channelId]) || [];
   const activeUsers = useVoiceStore((s) => s.activeSpeaker[channelId]) || [];
   console.log(users);
   return (
