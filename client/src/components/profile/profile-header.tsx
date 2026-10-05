@@ -1,4 +1,5 @@
 import {
+  BellRing,
   CalendarDays,
   Camera,
   CheckCircle2,
@@ -7,26 +8,36 @@ import {
   History,
   Link2,
   MapPin,
+  MessageCircle,
   Mic2,
+  MoreHorizontal,
   Settings,
   Share2,
   Sparkles,
   Waves,
 } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
-import type { CurrentUserProfile } from "@/types";
+import type { CurrentUserProfile, PublicUserProfile } from "@/types";
 
 interface Props {
-  profile: CurrentUserProfile;
-  onEdit: () => void;
+  profile: CurrentUserProfile | PublicUserProfile;
+  onEdit?: () => void;
+  variant?: "owner" | "visitor";
 }
 
 const formatJoinedDate = (date: string) =>
   new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(new Date(date));
 
-export const ProfileHeader = ({ profile, onEdit }: Props) => {
+export const ProfileHeader = ({ profile, onEdit, variant = "owner" }: Props) => {
   const handle = `@${profile.username.toLowerCase().replace(/\s+/g, "_")}`;
   const badges = profile.selectedCategories.slice(0, 3);
+  const initialFollowing =
+    variant === "visitor" && "relationship" in profile
+      ? profile.relationship?.status === "ACCEPTED"
+      : false;
+  const [following, setFollowing] = useState(initialFollowing);
 
   return (
     <section className="relative mb-6 overflow-hidden rounded-2xl bg-white shadow-sm">
@@ -34,12 +45,14 @@ export const ProfileHeader = ({ profile, onEdit }: Props) => {
         <div className="absolute -top-20 -right-16 size-80 rounded-full bg-[#fd6a49]/20 blur-3xl" />
         <div className="absolute -bottom-24 -left-12 size-80 rounded-full bg-[#4f46e5]/20 blur-3xl" />
         <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(circle_at_25%_30%,white_0,transparent_32%),radial-gradient(circle_at_72%_65%,white_0,transparent_28%)]" />
-        <button
-          type="button"
-          className="absolute top-4 right-4 flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-[12px] font-semibold shadow-sm backdrop-blur-md hover:bg-white"
-        >
-          <Camera className="size-4 text-[#777587]" /> Edit Banner
-        </button>
+        {variant === "owner" && (
+          <button
+            type="button"
+            className="absolute top-4 right-4 flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-[12px] font-semibold shadow-sm backdrop-blur-md hover:bg-white"
+          >
+            <Camera className="size-4 text-[#777587]" /> Edit Banner
+          </button>
+        )}
         <div className="absolute bottom-3 left-4 flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#777587] shadow-sm sm:left-6">
           <CheckCircle2 className="size-3.5 text-[#3525cd]" /> pingpong.com/{handle}
         </div>
@@ -74,35 +87,79 @@ export const ProfileHeader = ({ profile, onEdit }: Props) => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onEdit}
-              className="flex items-center gap-2 rounded-full bg-[#4f46e5] px-5 py-2.5 text-[16px] font-semibold text-white shadow-md transition-transform hover:scale-[1.01] hover:bg-[#3525cd]"
-            >
-              <Edit3 className="size-[18px]" /> Edit Profile
-            </button>
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-full bg-[#dce9ff] px-4 py-2.5 text-[16px] font-semibold hover:bg-[#d3e4fe]"
-            >
-              <Share2 className="size-[18px]" /> <span className="hidden sm:inline">Share</span>
-            </button>
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-full bg-[#dce9ff] px-4 py-2.5 text-[16px] font-semibold hover:bg-[#d3e4fe]"
-            >
-              <History className="size-[18px]" />{" "}
-              <span className="hidden lg:inline">Activity Log</span>
-            </button>
-            <button
-              type="button"
-              aria-label="Profile settings"
-              className="rounded-full bg-[#dce9ff] p-2.5 hover:bg-[#d3e4fe]"
-            >
-              <Settings className="size-5" />
-            </button>
-          </div>
+          {variant === "owner" ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onEdit}
+                className="flex items-center gap-2 rounded-full bg-[#4f46e5] px-5 py-2.5 text-[16px] font-semibold text-white shadow-md transition-transform hover:scale-[1.01] hover:bg-[#3525cd]"
+              >
+                <Edit3 className="size-[18px]" /> Edit Profile
+              </button>
+              <button
+                type="button"
+                className="flex items-center gap-1.5 rounded-full bg-[#dce9ff] px-4 py-2.5 text-[16px] font-semibold hover:bg-[#d3e4fe]"
+              >
+                <Share2 className="size-[18px]" /> <span className="hidden sm:inline">Share</span>
+              </button>
+              <button
+                type="button"
+                className="flex items-center gap-1.5 rounded-full bg-[#dce9ff] px-4 py-2.5 text-[16px] font-semibold hover:bg-[#d3e4fe]"
+              >
+                <History className="size-[18px]" />{" "}
+                <span className="hidden lg:inline">Activity Log</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Profile settings"
+                className="rounded-full bg-[#dce9ff] p-2.5 hover:bg-[#d3e4fe]"
+              >
+                <Settings className="size-5" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to="/homepage/message"
+                className="flex items-center gap-2 rounded-full bg-[#fd6a49] px-5 py-2.5 text-[16px] font-semibold text-white shadow-md transition-transform hover:scale-[1.01] hover:bg-[#ae3115]"
+              >
+                <Mic2 className="size-[18px]" /> Join Stage
+                <span className="rounded-full bg-black/15 px-1.5 py-0.5 text-[11px]">Live</span>
+              </Link>
+              <button
+                type="button"
+                aria-pressed={following}
+                onClick={() => setFollowing((current) => !current)}
+                className={`flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[16px] font-semibold transition-colors ${
+                  following
+                    ? "bg-[#dce9ff] text-[#0b1c30] hover:bg-[#d3e4fe]"
+                    : "bg-[#4f46e5] text-white hover:bg-[#3525cd]"
+                }`}
+              >
+                <CheckCircle2 className="size-[18px]" /> {following ? "Following" : "Follow"}
+              </button>
+              <Link
+                to={`/homepage/messages?userId=${profile.id}`}
+                className="flex items-center gap-1.5 rounded-full bg-[#4f46e5] px-4 py-2.5 text-[16px] font-semibold text-white shadow-sm hover:bg-[#3525cd]"
+              >
+                <MessageCircle className="size-[18px]" /> Message
+              </Link>
+              <button
+                type="button"
+                aria-label={`Ping ${profile.username}`}
+                className="rounded-full bg-[#eff4ff] p-2.5 text-[#3525cd] hover:bg-[#dce9ff]"
+              >
+                <BellRing className="size-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="More profile actions"
+                className="rounded-full bg-[#eff4ff] p-2.5 text-[#464555] hover:bg-[#dce9ff]"
+              >
+                <MoreHorizontal className="size-5" />
+              </button>
+            </div>
+          )}
         </div>
 
         <button

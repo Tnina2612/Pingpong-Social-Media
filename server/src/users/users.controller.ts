@@ -63,10 +63,17 @@ export class UsersController {
     return this.userService.updateMe(userID, dto);
   }
 
+  @ApiOperation({ summary: "Get posts authored by a user" })
+  @ApiResponse({ status: 200, description: "User posts returned" })
+  @Get(":id/posts")
+  async getUserPosts(@GetUser("id") viewerID: string, @Param("id") id: string) {
+    return this.userService.getUserPosts(id, viewerID);
+  }
+
   @ApiOperation({ summary: "Get user profile by ID" })
   @ApiResponse({ status: 200, description: "User profile returned" })
   @Get(":id")
-  async getUserById(@Param("id") id: string) {
-    return this.userService.getUserById(id);
+  async getUserById(@GetUser("id") viewerID: string, @Param("id") id: string) {
+    return this.userService.getUserById(id, viewerID);
   }
 }

@@ -1,5 +1,7 @@
 import { Bookmark, Heart, MessageCircle, MoreHorizontal, Repeat2, Send } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuthUser } from "@/hooks";
 import { useLike } from "@/services/homepage/like";
 import { useGetPostById } from "@/services/homepage/post";
 import { AttachmentType, type PostType } from "@/types";
@@ -61,6 +63,7 @@ const PostImage = ({ src, alt }: PostImageProps) => {
 };
 
 export const Post = ({ post, featured = false }: PostProps) => {
+  const currentUserId = useAuthUser((state) => state.user?.id);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLike, setIsLike] = useState(post.isLiked);
   const [likeCount, setLikeCount] = useState(post.stats?.likeCount || 0);
@@ -79,6 +82,10 @@ export const Post = ({ post, featured = false }: PostProps) => {
     .trim();
   const displayContent = contentWithoutTags || post.content;
   const attachments = post.attachments?.slice(0, 2) || [];
+  const authorProfilePath =
+    post.author?.id === currentUserId
+      ? "/homepage/profile"
+      : `/homepage/profile/${post.author?.id || ""}`;
 
   const handleLikeClick = () => {
     const previousLike = isLike;
@@ -102,7 +109,7 @@ export const Post = ({ post, featured = false }: PostProps) => {
     <>
       <article className="flex w-full flex-col gap-4 rounded-xl bg-white p-6 shadow-sm">
         <header className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
+          <Link to={authorProfilePath} className="flex min-w-0 items-center gap-3">
             <div className="relative shrink-0">
               <img
                 src={authorAvatar}
@@ -124,7 +131,7 @@ export const Post = ({ post, featured = false }: PostProps) => {
                 <span>{formatDate(post.createdAt)}</span>
               </div>
             </div>
-          </div>
+          </Link>
 
           {featured ? (
             <button

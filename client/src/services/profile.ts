@@ -6,6 +6,7 @@ import { apiClient } from "@/lib";
 import type {
   CurrentUserPost,
   CurrentUserProfile,
+  PublicUserProfile,
   ResponseMessage,
   UpdateCurrentUserInput,
 } from "@/types";
@@ -13,6 +14,8 @@ import type {
 export const profileKeys = {
   current: ["current-user-profile"] as const,
   posts: ["current-user-profile", "posts"] as const,
+  public: (userId: string) => ["public-user-profile", userId] as const,
+  publicPosts: (userId: string) => ["public-user-profile", userId, "posts"] as const,
 };
 
 export const useCurrentUserProfile = () =>
@@ -36,6 +39,34 @@ export const useCurrentUserPosts = () =>
       const response = await apiClient.get<CurrentUserPost[]>("users/me/posts");
       return response.data;
     },
+  });
+
+export const usePublicUserProfile = (userId?: string) =>
+  useQuery({
+    queryKey: profileKeys.public(userId || ""),
+    queryFn: async () => {
+      const response = await apiClient.get<PublicUserProfile>(`users/${userId}`);
+      return {
+        ...response.data,
+        selectedCategories: response.data.selectedCategories || [],
+        stats: response.data.stats || { postCount: 0, friendCount: 0, communityCount: 0 },
+        topCollaborators: response.data.topCollaborators || [],
+        mutualConnections: response.data.mutualConnections || [],
+        mutualConnectionCount: response.data.mutualConnectionCount || 0,
+        communities: response.data.communities || [],
+      };
+    },
+    enabled: Boolean(userId),
+  });
+
+export const usePublicUserPosts = (userId?: string) =>
+  useQuery({
+    queryKey: profileKeys.publicPosts(userId || ""),
+    queryFn: async () => {
+      const response = await apiClient.get<CurrentUserPost[]>(`users/${userId}/posts`);
+      return response.data;
+    },
+    enabled: Boolean(userId),
   });
 
 export const useUpdateCurrentUser = () => {
