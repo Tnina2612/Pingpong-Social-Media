@@ -1,4 +1,4 @@
-import { Bookmark, Heart, MessageCircle, MoreHorizontal, Repeat2, Send } from "lucide-react";
+import { Bookmark, Heart, MessageCircle, MoreHorizontal, Send } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuthUser } from "@/hooks";

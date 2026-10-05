@@ -1,10 +1,9 @@
 import { MessageCircle, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import fallbackAvatar from "@/assets/avatar.png";
-import { useAuthUser } from "@/hooks";
 import CreatePostModal from "./create-post-modal";
 import { NotificationsDropdown } from "./notifications-dropdown";
+import { ProfileDropdown } from "./profile-dropdown";
 
 const navigation = [
   { label: "Feed", to: "/homepage", end: true },
@@ -14,7 +13,6 @@ const navigation = [
 ];
 
 export const HomePageHeader = () => {
-  const { user } = useAuthUser();
   const location = useLocation();
   const [composerOpen, setComposerOpen] = useState(false);
 
@@ -80,7 +78,7 @@ export const HomePageHeader = () => {
             <button
               type="button"
               onClick={() => setComposerOpen(true)}
-              className="hidden items-center gap-1 rounded-full bg-[#fd6a49] px-4 py-1.5 text-[14px] leading-[22px] font-semibold text-white shadow-sm transition-colors hover:bg-[#ae3115] lg:flex"
+              className="hidden items-center gap-1 rounded-full bg-[#fd6a49] px-4 py-1.5 text-[14px] leading-[22px] font-semibold text-white shadow-sm transition-colors hover:bg-[#ae3115] lg:flex cursor-pointer"
             >
               <Plus className="size-[18px]" />
               Create Post
@@ -93,18 +91,7 @@ export const HomePageHeader = () => {
               <MessageCircle className="size-5" />
             </Link>
             <NotificationsDropdown />
-            <Link
-              to="/homepage/profile"
-              aria-label="Open profile menu"
-              className="relative ml-1 flex rounded-full outline-none focus:ring-2 focus:ring-[#3525cd]/40"
-            >
-              <img
-                src={user?.avatar || fallbackAvatar}
-                alt={user?.username ? `${user.username}'s profile` : "Profile"}
-                className="size-8 rounded-full object-cover"
-              />
-              <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-[#005338] ring-2 ring-white" />
-            </Link>
+            <ProfileDropdown />
           </div>
         </div>
       </header>

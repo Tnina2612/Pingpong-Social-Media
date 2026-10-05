@@ -76,7 +76,7 @@ export const NotificationsDropdown = () => {
   };
 
   return (
-    <div className="relative">
+    <div className="relative cursor-pointer">
       <button
         type="button"
         aria-label="Notifications"
