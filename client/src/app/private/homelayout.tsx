@@ -3,12 +3,11 @@ import { HomePageHeader } from "@/components/homepage";
 
 export const HomeLayout = () => {
   return (
-    <div className="min-h-screen bg-black">
+    <div className="h-dvh overflow-hidden bg-[#f8f9ff] font-[DM_Sans] text-[#0b1c30]">
       <HomePageHeader />
-
-      <div className="relative">
+      <main className="h-[calc(100dvh-4rem)] w-full overflow-hidden pt-16 box-content">
         <Outlet />
-      </div>
+      </main>
     </div>
   );
 };

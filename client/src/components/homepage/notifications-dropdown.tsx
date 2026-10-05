@@ -1,8 +1,8 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import { apiClient } from "@/lib";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatDate } from "@/utils";
 
 export const NotificationsDropdown = () => {
@@ -78,25 +78,27 @@ export const NotificationsDropdown = () => {
   return (
     <div className="relative">
       <button
+        type="button"
+        aria-label="Notifications"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative w-9 h-9 rounded-full bg-gray-700 flex items-center justify-center text-gray-300 hover:text-white hover:bg-gray-600 transition"
+        className="relative flex rounded-full p-2 text-[#464555] transition-colors hover:bg-[#dce9ff] hover:text-[#0b1c30]"
       >
-        <Bell size={18} />
+        <Bell className="size-5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
+          <span className="absolute top-1 right-1 flex size-2.5 items-center justify-center rounded-full bg-[#ae3115] text-[0px] text-white ring-2 ring-white">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-gray-800 border border-gray-700 rounded-lg shadow-xl overflow-hidden z-50 flex flex-col max-h-[400px]">
-          <div className="p-3 border-b border-gray-700 flex items-center justify-between">
-            <h3 className="text-white font-bold">Notifications</h3>
+        <div className="absolute right-0 z-50 mt-2 flex max-h-[400px] w-80 flex-col overflow-hidden rounded-xl border border-[#e5eeff] bg-white shadow-xl">
+          <div className="flex items-center justify-between border-b border-[#e5eeff] p-3">
+            <h3 className="font-bold text-[#0b1c30]">Notifications</h3>
             {unreadCount > 0 && (
               <button
                 onClick={() => markAllAsRead.mutate()}
-                className="text-blue-400 text-xs hover:underline"
+                className="text-xs text-[#3525cd] hover:underline"
               >
                 Mark all as read
               </button>
@@ -104,9 +106,7 @@ export const NotificationsDropdown = () => {
           </div>
           <div className="overflow-y-auto flex-1">
             {notifications.length === 0 ? (
-              <div className="p-4 text-center text-gray-400 text-sm">
-                No notifications yet.
-              </div>
+              <div className="p-4 text-center text-sm text-[#777587]">No notifications yet.</div>
             ) : (
               notifications.map((notif: any) => (
                 <div
@@ -115,25 +115,28 @@ export const NotificationsDropdown = () => {
                     if (!notif.isRead) markAsRead.mutate(notif.id);
                   }}
                   className={`p-3 flex items-start gap-3 cursor-pointer transition ${
-                    notif.isRead ? "bg-gray-800 hover:bg-gray-700" : "bg-gray-700/50 hover:bg-gray-700"
+                    notif.isRead
+                      ? "bg-white hover:bg-[#eff4ff]"
+                      : "bg-[#e5eeff]/60 hover:bg-[#e5eeff]"
                   }`}
                 >
                   <img
                     src={notif.issuer?.avatar || "/default.png"}
-                    className="w-10 h-10 rounded-full bg-gray-600"
+                    alt=""
+                    className="size-10 rounded-full bg-[#dce9ff] object-cover"
                   />
                   <div className="flex-1">
-                    <p className="text-sm text-gray-200">
+                    <p className="text-sm text-[#0b1c30]">
                       {getNotificationText(notif.type, notif.issuer?.username)}
                     </p>
                     {notif.content && (
-                      <p className="text-xs text-gray-400 truncate mt-0.5">"{notif.content}"</p>
+                      <p className="mt-0.5 truncate text-xs text-[#777587]">"{notif.content}"</p>
                     )}
-                    <span className="text-[10px] text-blue-400 mt-1 block">
+                    <span className="mt-1 block text-[10px] text-[#3525cd]">
                       {formatDate(notif.createdAt)}
                     </span>
                   </div>
-                  {!notif.isRead && <div className="w-2 h-2 rounded-full bg-blue-500 mt-2" />}
+                  {!notif.isRead && <div className="mt-2 size-2 rounded-full bg-[#4f46e5]" />}
                 </div>
               ))
             )}

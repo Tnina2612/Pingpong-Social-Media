@@ -1,6 +1,6 @@
 export const SubLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="mt-20 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[1fr_320px] lg:grid-cols-[320px_1fr_320px] gap-0">
+    <div className="mx-auto flex h-full w-full max-w-[1600px] items-stretch justify-center gap-5 px-5 py-4 2xl:gap-6 2xl:px-6">
       {children}
     </div>
   );

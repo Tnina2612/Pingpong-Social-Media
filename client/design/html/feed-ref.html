@@ -1,0 +1,487 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"outline":"#777587","surface-variant":"#d3e4fe","surface-container-highest":"#d3e4fe","on-surface":"#0b1c30","on-primary-fixed-variant":"#3323cc","primary":"#3525cd","on-tertiary":"#ffffff","on-secondary":"#ffffff","secondary":"#ae3115","surface-tint":"#4d44e3","outline-variant":"#c7c4d8","on-tertiary-fixed":"#002113","tertiary":"#005338","inverse-surface":"#213145","on-surface-variant":"#464555","inverse-primary":"#c3c0ff","on-secondary-fixed-variant":"#8c1900","error":"#ba1a1a","surface-dim":"#cbdbf5","secondary-fixed-dim":"#ffb4a3","on-primary-container":"#dad7ff","on-primary-fixed":"#0f0069","surface-container-low":"#eff4ff","on-tertiary-fixed-variant":"#005236","primary-container":"#4f46e5","error-container":"#ffdad6","tertiary-container":"#006e4b","surface":"#f8f9ff","on-background":"#0b1c30","surface-container":"#e5eeff","primary-fixed-dim":"#c3c0ff","on-secondary-container":"#640f00","surface-container-lowest":"#ffffff","on-secondary-fixed":"#3d0600","tertiary-fixed-dim":"#4edea3","secondary-fixed":"#ffdad2","inverse-on-surface":"#eaf1ff","on-tertiary-container":"#67f4b7","secondary-container":"#fd6a49","on-error":"#ffffff","on-error-container":"#93000a","on-primary":"#ffffff","surface-container-high":"#dce9ff","primary-fixed":"#e2dfff","surface-bright":"#f8f9ff","tertiary-fixed":"#6ffbbe","background":"#f8f9ff"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"margin":"2rem","space-md":"1rem","space-sm":"0.5rem","space-xl":"2.5rem","space-lg":"1.5rem","margin-mobile":"1rem","gutter-mobile":"0.75rem","gutter":"1.25rem","space-xs":"0.25rem"},fontFamily:{"body-lg":["DM Sans"],"headline-sm":["DM Sans"],"body-md":["DM Sans"],"headline-md":["DM Sans"],"headline-lg":["DM Sans"],"title-md":["DM Sans"],"label-sm":["DM Sans"],"headline-lg-mobile":["DM Sans"],"display-xl-mobile":["DM Sans"],"display-xl":["DM Sans"],"body-sm":["DM Sans"],"label-md":["DM Sans"]},fontSize:{"body-lg":["16px",{lineHeight:"26px",letterSpacing:"0em",fontWeight:"400"}],"headline-sm":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"22px",letterSpacing:"0em",fontWeight:"400"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}],"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"title-md":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"headline-lg-mobile":["26px",{lineHeight:"34px",letterSpacing:"-0.015em",fontWeight:"700"}],"display-xl-mobile":["38px",{lineHeight:"44px",letterSpacing:"-0.025em",fontWeight:"700"}],"display-xl":["56px",{lineHeight:"64px",letterSpacing:"-0.03em",fontWeight:"700"}],"body-sm":["13px",{lineHeight:"18px",letterSpacing:"0.005em",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-shrink-0"><a class="flex items-center gap-space-sm" data-path="feed" href="#"><img alt="Pingpong Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VT202mrGrMKx5COWgRgSqeUbq03XoQpQJ6qbW0MDC8aqOyRa-z_4quAu9SQsLQ3shQ-GjkNPloQ0J0XLmakfyZzVBGKhsFnfzEKg3_Q9IqCi2jIOLjG8WfgOQRJMMqd_ybOdhJHBZzeE_oBPlt_ZpGDKBXCRzuwENNuGO5ijsHZsdL9ayrfJuczb3z8AJ9Brts1ddAcXO9MmK_kYH4CsM-vzkdX-AKhqRG2W1_tQN6olUbImG4GyHk9rY"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold hidden sm:inline-block">Pingpong</span></a></div><div class="flex items-center gap-space-lg flex-1 max-w-2xl justify-center"><div class="relative w-full max-w-sm hidden xl:block"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="material-symbols-outlined text-outline text-[18px]">search</span></div><input class="w-full pl-9 pr-14 py-1.5 bg-surface-container-low rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20" placeholder="Search people, communities, posts..." type="text"><div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><kbd class="bg-surface-container-lowest text-outline font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow-sm">⌘K</kbd></div></div><nav class="flex items-center gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-title-md font-bold rounded-full"><a aria-current="page" class="px-space-md py-1.5 transition-all bg-primary-container text-on-primary-container font-title-md font-bold rounded-full" data-path="feed" href="#">Feed</a><a class="px-space-md py-1.5 rounded-full font-title-md text-title-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="communities" href="#">Communities</a><a class="px-space-md py-1.5 rounded-full font-title-md text-title-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="messages" href="#">Messages</a><a class="px-space-md py-1.5 rounded-full font-title-md text-title-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="explore" href="#">Explore</a></nav></div><div class="flex items-center gap-space-sm flex-shrink-0"><div class="flex items-center gap-space-xs text-on-surface-variant"><button aria-label="Direct Messages" class="p-2 rounded-full hover:bg-surface-container-high hover:text-on-surface relative transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[20px]">chat_bubble</span></button><button aria-label="Notifications" class="p-2 rounded-full hover:bg-surface-container-high hover:text-on-surface relative transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface-container-lowest"></span></button></div><div class="relative pl-space-xs"><button class="relative flex rounded-full focus:outline-none focus:ring-2 focus:ring-primary/40" type="button"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdaw3QbgPh5eYc1sonV10ndPHZALc3ZmZNJl4DBzrVVpS5qi_j-0ws8-sV6UKScEbmr6ltLecciBSeNR0S4OsWHKKpYBKWifbSh9ZYl9MuXBAFB1irB-cgFpyXXIMCvyrYKUg_5sW7inhRZECO6OXwqkEEvVDYPmAcyGU5FDucuk_Sy-UbNzAremilQrSItjAJG6mOa2k1Xv7drS1hKqDRzf40kboyiH8HeJJTB6dVt7G8oiBp-JCF"><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span></button></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<div class="max-w-[1440px] mx-auto w-full px-gutter py-space-md">
+<div class="flex items-start justify-center gap-gutter w-full">
+<!-- LEFT COLUMN: Navigation & Discovery (Fixed 280px) -->
+<aside class="hidden lg:flex flex-col w-72 shrink-0 sticky top-20 gap-space-md">
+<!-- User Profile Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center gap-space-sm">
+<div class="relative shrink-0">
+<img class="w-12 h-12 rounded-full object-cover" data-alt="Close-up portrait of a thoughtful creative designer with warm indoor cinematic lighting, soft purple and blue ambient backlights, high resolution" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBu509R27xgmHmYBrRJmqK5kn7EJA9CO5hxyjjbNSc3cm9UTTfy3S5BBK-BCEYvkDTeU0wmiYpGIDL5LwA5kFGLIh59ETXaeONSJFpjJYRmy1Kn7tc_3lOK0LYcyERz9APsSXS7dUR1yQxE1EM5a7wZdR8Bvv1NWQB-C0o_G4P2KBfc2ciF1zvKhPQxnYTT8f-Md8qaViuaKBR_QZiLcufGDKVgrTKuGsualQdP0eyL7k80AsdLbwkV">
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-tertiary-container ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1">
+<span class="font-title-md text-title-md text-on-surface truncate">Julian Vance</span>
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline truncate">@julian_v</p>
+</div>
+</div>
+<div class="mt-space-sm inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+<span class="">Available to drop in</span>
+</div>
+<div class="mt-space-md pt-space-xs grid grid-cols-3 gap-1 text-center bg-surface-container-low rounded-lg p-space-xs">
+<div class="p-1">
+<span class="block font-title-md text-title-md text-on-surface">1.4k</span>
+<span class="block font-label-sm text-label-sm text-outline">Pings</span>
+</div>
+<div class="p-1">
+<span class="block font-title-md text-title-md text-on-surface">842</span>
+<span class="block font-label-sm text-label-sm text-outline">Circles</span>
+</div>
+<div class="p-1">
+<span class="block font-title-md text-title-md text-on-surface">98</span>
+<span class="block font-label-sm text-label-sm text-outline">Rooms</span>
+</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col gap-0.5">
+<a class="flex items-center justify-between px-3 py-2 rounded-lg bg-primary-container text-on-primary-container font-title-md text-title-md transition-all" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">dynamic_feed</span>
+<span class="">For You</span>
+</div>
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-title-md text-title-md transition-all" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px]">people</span>
+<span class="">Following</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">320</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-title-md text-title-md transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+<span class="">Saved Bookmarks</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-title-md text-title-md transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+<span class="">Liked Posts</span>
+</a>
+
+</nav>
+<!-- Your Communities Shortcut -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Your Communities</span>
+<button class="font-label-sm text-label-sm text-primary hover:underline">See All (9)</button>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Community 1: Active Voice -->
+<a class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low transition-colors group" href="#">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="text-lg shrink-0">🎨</span>
+<div class="min-w-0">
+<p class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors truncate">Design Systems Lab</p>
+<div class="flex items-center gap-1 text-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px] animate-pulse">volume_up</span>
+<span class="">6 in Voice</span>
+</div>
+</div>
+</div>
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
+</a>
+<!-- Community 2: Unread pings -->
+<a class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low transition-colors group" href="#">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="text-lg shrink-0">⚡</span>
+<div class="min-w-0">
+<p class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors truncate">Indie Makers Club</p>
+<p class="font-label-sm text-label-sm text-outline truncate">3 new launches today</p>
+</div>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary font-label-sm text-label-sm font-bold">3</span>
+</a>
+<!-- Community 3 -->
+<a class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low transition-colors group" href="#">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="text-lg shrink-0">🕹️</span>
+<div class="min-w-0">
+<p class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors truncate">Night Shift Gamers</p>
+<p class="font-label-sm text-label-sm text-outline truncate">Lobby opening at 10 PM</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</a>
+<!-- Community 4 -->
+<a class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low transition-colors group" href="#">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="text-lg shrink-0">🌌</span>
+<div class="min-w-0">
+<p class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors truncate">Generative AI Collective</p>
+<p class="font-label-sm text-label-sm text-outline truncate">Prompt jam ongoing</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</a>
+</div>
+<!-- Start a Room Button -->
+<button class="mt-space-md w-full py-2.5 px-space-md rounded-full bg-surface-container-high hover:bg-surface-variant text-primary font-title-md text-title-md flex items-center justify-center gap-2 transition-all">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+<span class="">Start a Room</span>
+</button>
+</div>
+</aside>
+<!-- CENTER COLUMN: Main Social Stream (Fluid max-w-2xl) -->
+<main class="flex-1 max-w-2xl min-w-0 flex flex-col gap-space-md">
+<!-- Feed Filter Bar & Topic Chips -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-full">
+<button class="px-space-md py-1 rounded-full bg-primary-container text-on-primary-container font-title-md text-title-md shadow-sm transition-all">For You</button>
+<button class="px-space-md py-1 rounded-full text-on-surface-variant hover:text-on-surface font-title-md text-title-md transition-all">Following</button>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<button class="p-1.5 rounded-full hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Stream View Settings">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+<button class="p-1.5 rounded-full hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Latest First">
+<span class="material-symbols-outlined text-[20px]">swap_vert</span>
+</button>
+</div>
+</div>
+<!-- Horizontal Topic Tags -->
+<div class="flex items-center gap-1.5 overflow-x-auto pt-1 no-scrollbar text-nowrap">
+<span class="px-3 py-1 rounded-full bg-primary text-on-primary font-label-md text-label-md shrink-0 cursor-pointer">✨ All Feeds</span>
+<span class="px-3 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md shrink-0 cursor-pointer transition-colors">🎨 Design Systems</span>
+<span class="px-3 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md shrink-0 cursor-pointer transition-colors">🤖 AI &amp; LLMs</span>
+<span class="px-3 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md shrink-0 cursor-pointer transition-colors">📸 Photography</span>
+<span class="px-3 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md shrink-0 cursor-pointer transition-colors">🎧 Soundscapes</span>
+<span class="px-3 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md shrink-0 cursor-pointer transition-colors">💻 Open Source</span>
+</div>
+</div>
+<!-- Expanded Post Composer -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start gap-space-sm">
+<img class="w-10 h-10 rounded-full object-cover shrink-0 mt-0.5" data-alt="Portrait of Julian Vance in minimalist workspace lighting, serene creative focus, warm gradient studio glow, ultra fine grain photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzYDSloRXcZ2S3v3RZetYhKo_HHyfMbBTmm188qs2kWoabG9AapzBZb2lKyamn2VC6cnPXpqShJ2SmKvOVTuiVBW8kKLTp30rMa_75xtOLGOdagCFmNHjk4w8FPI94RqOcVkQ30Se5NHgLu6Hd5NEM6tTzkXx9ul4udmCVV3WttFyx8Oj1uWp-UvBGI9DZ2kNm8fqoEXmPsL6IN444noQacxYxbo60JcFXQHd0ZHvCB5vCNbGjQJXt">
+<div class="flex-1 min-w-0">
+<textarea class="w-full bg-surface-container-low text-on-surface placeholder:text-outline font-body-md text-body-md rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none transition-all" placeholder="Share an insight, launch an idea, or ping the circle..." rows="2"></textarea>
+<div class="mt-space-sm flex flex-wrap items-center justify-between gap-space-xs pt-space-xs">
+<!-- Action Tools -->
+<div class="flex items-center gap-0.5">
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-primary flex items-center gap-1 font-label-md text-label-md transition-colors" title="Media / Photos" type="button">
+<span class="material-symbols-outlined text-[20px]">image</span>
+<span class="hidden sm:inline">Media</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-secondary flex items-center gap-1 font-label-md text-label-md transition-colors" title="Start Live Ping Stage" type="button">
+<span class="material-symbols-outlined text-[20px]">podcasts</span>
+<span class="hidden sm:inline">Stage</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-tertiary-container flex items-center gap-1 font-label-md text-label-md transition-colors" title="Code Snippet" type="button">
+<span class="material-symbols-outlined text-[20px]">code</span>
+<span class="hidden sm:inline">Code</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-outline flex items-center gap-1 font-label-md text-label-md transition-colors" title="Create Poll" type="button">
+<span class="material-symbols-outlined text-[20px]">ballot</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-surface-container-high text-outline transition-colors" title="Record Voice Ping" type="button">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</button>
+</div>
+<!-- Right Post Controls -->
+<div class="flex items-center gap-2">
+<div class="relative inline-flex items-center gap-1 bg-surface-container-low px-2.5 py-1 rounded-full text-outline font-label-md text-label-md cursor-pointer hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[14px]">public</span>
+<span class="">Everyone</span>
+<span class="material-symbols-outlined text-[14px]">expand_more</span>
+</div>
+<button class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary px-space-md py-1.5 rounded-full font-title-md text-title-md transition-all active:scale-95 shadow-sm" type="button">
+                    Ping
+                  </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- POST 1: Rich Media & Interactive Gallery -->
+<article class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<!-- Post Context / Recommendation Marker -->
+
+<!-- Author Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="relative">
+<img class="w-11 h-11 rounded-full object-cover" data-alt="Close-up portrait of Elena Rostova, creative technologist and designer, wearing minimalist architectural glasses with warm daylight coming from a studio window" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQi02gv55kDADws78bfogOh5X8C3AD1EOEoQcfHijexGKZHdmE_QLjY9QiO6gF5TyI2sQvN_ADFW1ghVvEZB2fDe6eNosS_7yzg2EBGvDkaJqSWV6vetp5J6A0YoXr4DbqvTUIYqQkHrUkXjRs75yHk1t_sFgE35MspNpbyG0kNXhHeW7ONKk8jr2umTsfZLd3GV7T7OdeTo7zIF7YOC38luzRlXhZ-af8Dn00c_TgJpapyLptjauC">
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span>
+</div>
+<div>
+<div class="flex items-center gap-1">
+<span class="font-title-md text-title-md text-on-surface font-bold">Elena Rostova</span>
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="text-outline font-body-sm text-body-sm">· @elena_ux</span>
+</div>
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-outline">
+<span class="">Lead Product Architect at Lumen</span>
+<span class="">·</span>
+<span class="">24m ago</span>
+</div>
+</div>
+</div>
+<button class="bg-surface-container-low hover:bg-primary hover:text-on-primary text-primary px-3 py-1 rounded-full font-label-md text-label-md transition-all font-semibold">
+              + Follow
+            </button>
+</div>
+<!-- Post Content -->
+<div class="flex flex-col gap-2.5">
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+              We spent the last 4 months rethinking spatial interactions for high-frequency social platforms. The goal: zero latency friction between private thinking and collaborative pinging. 
+              <br><br>
+              Check out the subtle dynamic token system below—no harsh dividers, just pure luminous elevation and contextual focal layers. What do you think? 🪄
+            </p>
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="text-primary font-label-md text-label-md hover:underline cursor-pointer">#DesignSystems</span>
+<span class="text-primary font-label-md text-label-md hover:underline cursor-pointer">#MotionDesign</span>
+<span class="text-primary font-label-md text-label-md hover:underline cursor-pointer">#FutureOfWork</span>
+</div>
+</div>
+<!-- Dual Media Gallery Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm rounded-xl overflow-hidden">
+<div class="relative group cursor-pointer overflow-hidden rounded-lg bg-surface-container-high h-64">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="High fidelity minimalist UI design mockup showcasing interactive luminous cards, glassmorphic floating toolbars, and violet and cobalt blue color accents on a slate backdrop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAI9nnlzOF5Hshp4fNDIs38uvLP9TuxS5Z-Vll9ZJ66ZJL0WbkP1UR1raQykWxWwmOctYeC6ygmktZ4Iuw9xCVQXxukxSlk5LNlml2kEzWPxw3C0Ymo7lBJg3QzceWApxASkGRFnm7tEFmR7cMrxKwHFbSTQxb83T4hBIR4Phrww81esewCUH8hESVtGEZuxSOG2KY159RhC_VkM47qRVA12gHx18onRI0BhQX0a4wXxNbdzBbM225">
+<span class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-label-sm backdrop-blur-md">Prototype 01: Elevation Flow</span>
+</div>
+<div class="relative group cursor-pointer overflow-hidden rounded-lg bg-surface-container-high h-64">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Abstract 3D architectural render with smooth curved porcelain panels, dynamic light caustic reflections, electric indigo highlights and warm coral ambient shadows" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPqWg91PD8MehsGsix5xDW_QWFxR87nLiVV_ivfyuvSMfqJcLf4BDqXS43Y2CiYBBBn6MtXuVwsLnDh1SHGkLAi8nVPO6YFa9uw6qVaxaSPTF_39FxWA14B4BlDLCosks2sPvb6AjKLXFXXb3y6TizUEMwy4RvovY1EpgcciqqAprdK00YJgyf_b4TNKMZZmm4OrDQV_BHbkMNDAwZFCbtp5RcJ8PMjNj_aBVK6lftujX6Lrit9xPr">
+<span class="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-md bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-label-sm backdrop-blur-md">System Physics Tokens</span>
+</div>
+</div>
+<!-- Interaction Pill Metrics Bar -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-1.5 sm:gap-2">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-secondary-fixed text-on-surface-variant hover:text-secondary transition-all">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+<span class="font-title-md text-title-md font-semibold">342</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-primary-fixed text-on-surface-variant hover:text-primary transition-all">
+<span class="material-symbols-outlined text-[18px]">chat_bubble</span>
+<span class="font-title-md text-title-md font-semibold">48</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-tertiary-fixed text-on-surface-variant hover:text-tertiary transition-all">
+<span class="material-symbols-outlined text-[18px]">repeat</span>
+<span class="font-title-md text-title-md font-semibold">19</span>
+</button>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-2 rounded-full hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Bookmark">
+<span class="material-symbols-outlined text-[20px]">bookmark</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Share Post">
+<span class="material-symbols-outlined text-[20px]">send</span>
+</button>
+</div>
+</div>
+<!-- Threaded Comment Preview -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex flex-col gap-space-sm mt-1">
+<div class="flex items-start gap-2.5">
+<img class="w-7 h-7 rounded-full object-cover shrink-0 mt-0.5" data-alt="Portrait of an energetic young female developer with curly hair smiling in a brightly illuminated modern loft office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1CSps7eDKTDftr2CB7SF2EphupXdpjMfUs22Ta_5GfnsAEH8DIcEMfAMWUQKFUQ5GQunnV-drwKhCjBL6USkywjsbYNoFrWrtTQQinJAonmOp5NFy8sbMfnT-k-LB64pI_YYzcus4fMu0cV86ywXLD8eY2AB16eI-83vt7wmkruTL-At_DqH56G47_DM9n6gGtmG8sUGDwBdpWF9ZdnWSH9aCj19pUy08LPRdoOtFq9kgITW3sHYO">
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Maya Chen</span>
+<span class="font-label-sm text-label-sm text-outline">12m ago</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  The zero-border stratification is game-changing. Noticeably reduces cognitive fatigue during 8-hour sprint chats!
+                </p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 pl-9">
+<button class="font-label-md text-label-md text-primary font-semibold hover:underline">
+                View all 48 replies
+              </button>
+<span class="font-label-sm text-label-sm text-outline">Press ⌘ + Enter to quick reply</span>
+</div>
+</div>
+</article>
+<!-- POST 2: Live Drop-in Stage Card (Soundwave & Audio Pulse) -->
+<article class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md"><div class="flex items-center justify-between"><div class="flex items-center gap-3"><div class="relative"><img class="w-11 h-11 rounded-full object-cover" alt="Liam Thorne" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0QPefve2Z5uaXfETfHkR3gxXqR6hPKTcBLIJTcbKB1vf8bA9HqdXK9aJ5CkKDi45x5MUjGngvlplDsgirDU4wgwEyGc-jid16yuPrVRnQUFXGmkjcx61DcY0iTkGJIyWHPcoIUzhflpCaSe5z5xeeDvlw0BKlIoOCVv0NqRx4jEMKeRYznpp0YhaQFdbUyUWHYzIvqK1NlEUeRuYUsHuRBXLqxhID_T9o-bRlMAAjPdXw-cEfttx4"><span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span></div><div><div class="flex items-center gap-1"><span class="font-title-md text-title-md text-on-surface font-bold">Liam Thorne</span><span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">verified</span><span class="text-outline font-body-sm text-body-sm">· @thorne_arch</span></div><div class="flex items-center gap-2 font-label-sm text-label-sm text-outline"><span class="">Design Systems Engineer</span><span class="">·</span><span class="">1h ago</span></div></div></div><button class="p-1 rounded-full hover:bg-surface-container-high transition-colors text-outline"><span class="material-symbols-outlined text-[20px]">more_horiz</span></button></div><div class="flex flex-col gap-2.5"><p class="font-body-lg text-body-lg text-on-surface leading-relaxed">Quick breakdown on component architecture: treating motion tokens as first-class CSS variables rather than hardcoded transitions cut our multi-client render latency by nearly 40%. Consistency across breakpoints is effortless now.<br><br>Excited to open source our layout benchmarks later this week! 🚀</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="text-primary font-label-md text-label-md hover:underline cursor-pointer">#WebPerf</span><span class="text-primary font-label-md text-label-md hover:underline cursor-pointer">#DesignSystems</span><span class="text-primary font-label-md text-label-md hover:underline cursor-pointer">#Frontend</span></div></div><div class="flex items-center justify-between pt-space-xs"><div class="flex items-center gap-1.5 sm:gap-2"><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-secondary-fixed text-on-surface-variant hover:text-secondary transition-all"><span class="material-symbols-outlined text-[18px]">favorite</span><span class="font-title-md text-title-md font-semibold">184</span></button><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-primary-fixed text-on-surface-variant hover:text-primary transition-all"><span class="material-symbols-outlined text-[18px]">chat_bubble</span><span class="font-title-md text-title-md font-semibold">31</span></button><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-tertiary-fixed text-on-surface-variant hover:text-tertiary transition-all"><span class="material-symbols-outlined text-[18px]">repeat</span><span class="font-title-md text-title-md font-semibold">14</span></button></div><div class="flex items-center gap-1"><button class="p-2 rounded-full hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Bookmark"><span class="material-symbols-outlined text-[20px]">bookmark</span></button><button class="p-2 rounded-full hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Share Post"><span class="material-symbols-outlined text-[20px]">send</span></button></div></div></article>
+<!-- POST 3: Founder Insight, Code & Interactive Poll -->
+<article class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md"><div class="flex items-center justify-between"><div class="flex items-center gap-3"><div class="relative"><img class="w-11 h-11 rounded-full object-cover" data-alt="Portrait of tech founder David Kovar looking thoughtful at laptop with neon blue ambient background lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzvMg1GHSZ5IvUUe0CUUfZ0UnPoGEgpEk5MyzccPrwHVhmlGfN8Gn3XtVeKLA5d8a2-7jQ26svmen6inErtKoPmb-U3X2SuW0-DLclPIuBHdXl_UVHSH8E3J9Jp4IKjNdyhlgJi3Nf743CzyX-lsEgt7W_BqJ64NLkJ8HiTD5DnPdl1d8zzA2CzBANdJ2d-Q8kuQzdeeLnMwqXn-EQNB8OfDPRC0hN-KU2X7AbcS1MCCerDlOrypkq"><span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-outline ring-2 ring-surface-container-lowest"></span></div><div><div class="flex items-center gap-1"><span class="font-title-md text-title-md text-on-surface font-bold">David Kovar</span><span class="text-outline font-body-sm text-body-sm">· @kovar_tech</span></div><div class="flex items-center gap-2 font-label-sm text-label-sm text-outline"><span class="">Founder @ HyperLayer</span><span class="">·</span><span class="">2h ago</span></div></div></div><button class="p-1 rounded-full hover:bg-surface-container-high transition-colors text-outline"><span class="material-symbols-outlined text-[20px]">more_horiz</span></button></div><div class="flex flex-col gap-2.5"><p class="font-body-lg text-body-lg text-on-surface leading-relaxed">Architectural takeaway from benchmark tests: when structuring real-time multi-user canvas states, moving delta conflict resolution to edge workers reduced roundtrip state sync latency by over 60ms compared to centralized SQL re-polling.<br><br>Keeping the client thin while offloading state reconciliation directly to nearest edge nodes is proving to be the optimal sweet spot for collaborative tools.</p><div class="flex flex-wrap gap-1.5 pt-1"><span class="text-primary font-label-md text-label-md hover:underline cursor-pointer">#EdgeComputing</span><span class="text-primary font-label-md text-label-md hover:underline cursor-pointer">#RealtimeSystems</span><span class="text-primary font-label-md text-label-md hover:underline cursor-pointer">#WebSockets</span></div></div><div class="flex items-center justify-between pt-space-xs"><div class="flex items-center gap-1.5 sm:gap-2"><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-secondary-fixed text-on-surface-variant hover:text-secondary transition-all"><span class="material-symbols-outlined text-[18px]">favorite</span><span class="font-title-md text-title-md font-semibold">148</span></button><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-primary-fixed text-on-surface-variant hover:text-primary transition-all"><span class="material-symbols-outlined text-[18px]">chat_bubble</span><span class="font-title-md text-title-md font-semibold">59</span></button><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-tertiary-fixed text-on-surface-variant hover:text-tertiary transition-all"><span class="material-symbols-outlined text-[18px]">repeat</span><span class="font-title-md text-title-md font-semibold">12</span></button></div><div class="flex items-center gap-1"><button class="p-2 rounded-full hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Bookmark"><span class="material-symbols-outlined text-[20px]">bookmark</span></button><button class="p-2 rounded-full hover:bg-surface-container-high text-outline hover:text-on-surface transition-colors" title="Share Post"><span class="material-symbols-outlined text-[20px]">send</span></button></div></div></article>
+</main>
+<!-- RIGHT COLUMN: Active Presence & Discovery Sidebar (Fixed 320px) -->
+<aside class="hidden xl:flex flex-col w-80 shrink-0 sticky top-20 gap-space-md">
+<!-- Active Friends Presence -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+<span class="font-title-md text-title-md text-on-surface font-bold">Active Friends</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container text-outline font-semibold">14 online</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Friend 1: In Voice -->
+<div class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="relative shrink-0">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Portrait of Sophie Vance wearing retro headphones smiling warmly in cozy studio" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmoeJmae1BGgCB3-xe2q4QqElGXPf_TDPlghY5HEmKt4rnnlEkPqO-yECltVkGpQq8DnCbmgPz28e9gGAIz41hQAS6MxkvemkzfF1FoUz0z3TDsYXX-0eahIybgtcI6C05D_bTEL0OZgF3QYUOybezdZOia29hWl7T2cU-v9bpr6ggie-t-I5GOnXKOSTuAR2Htt24tRy0lJqfe0ks8N1TByMwFxAZEd6dK_reT_VLJVNwoQ5y9q05">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-secondary-container ring-1 ring-surface-container-lowest animate-pulse"></span>
+</div>
+<div class="min-w-0">
+<p class="font-title-md text-title-md text-on-surface truncate">Sophie Vance</p>
+<p class="font-label-sm text-label-sm text-secondary truncate">🔊 In Design Stage</p>
+</div>
+</div>
+<button class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container hover:bg-primary font-label-md text-label-md transition-colors font-semibold">
+                Join
+              </button>
+</div>
+<!-- Friend 2: Online / Drop In -->
+<div class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="relative shrink-0">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Portrait of Alex Rivera young tech enthusiast in casual clothing with vibrant orange backdrop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSF0TwDrUtoHc-82pg00SlX6xtVLaCD1fUKcrx6B8m0ubRYK6c-_iRcb5X_wN-L4y2EJTZ7Q4xi9zn-HPIuz9yIAKc6kQ7Qvb9fuVudQof6orH5ymxj998nu6gw7rpNAemBy4L_kJDWRAMEtTKD_pphlDXCKDay350vfJ0N7Jk1XGXbnWo00hxahdXW_0k4r126tLKmupLfPzXepkTtBExe_qg0XxbVyxIGJY04kiFWE_CbXNpFp7_">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-1 ring-surface-container-lowest"></span>
+</div>
+<div class="min-w-0">
+<p class="font-title-md text-title-md text-on-surface truncate">Alex Rivera</p>
+<p class="font-label-sm text-label-sm text-outline truncate">Coding in VS Code</p>
+</div>
+</div>
+<button class="p-1.5 rounded-full bg-surface-container hover:bg-secondary-fixed text-on-surface-variant hover:text-secondary transition-colors" title="Wave back">
+<span class="text-sm">👋</span>
+</button>
+</div>
+<!-- Friend 3: Available -->
+<div class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="relative shrink-0">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Portrait of Liam Thorne bearded creative writer in bright coffee shop holding ceramic cup" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0QPefve2Z5uaXfETfHkR3gxXqR6hPKTcBLIJTcbKB1vf8bA9HqdXK9aJ5CkKDi45x5MUjGngvlplDsgirDU4wgwEyGc-jid16yuPrVRnQUFXGmkjcx61DcY0iTkGJIyWHPcoIUzhflpCaSe5z5xeeDvlw0BKlIoOCVv0NqRx4jEMKeRYznpp0YhaQFdbUyUWHYzIvqK1NlEUeRuYUsHuRBXLqxhID_T9o-bRlMAAjPdXw-cEfttx4">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-1 ring-surface-container-lowest"></span>
+</div>
+<div class="min-w-0">
+<p class="font-title-md text-title-md text-on-surface truncate">Liam Thorne</p>
+<p class="font-label-sm text-label-sm text-outline truncate">Available to Ping</p>
+</div>
+</div>
+<button class="p-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-outline hover:text-primary transition-colors" title="Start Chat">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Trending in Pingpong -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-title-md text-title-md text-on-surface font-bold">Trending Topics</span>
+<span class="material-symbols-outlined text-outline text-[18px]">trending_up</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-start justify-between group cursor-pointer">
+<div>
+<span class="font-label-sm text-label-sm text-outline">Design &amp; Systems · Trending</span>
+<p class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors font-semibold">#Motion2026</p>
+<span class="font-label-sm text-label-sm text-outline">18.4k pings</span>
+</div>
+<button class="text-outline hover:text-on-surface p-1">
+<span class="material-symbols-outlined text-[16px]">more_horiz</span>
+</button>
+</div>
+<div class="flex items-start justify-between group cursor-pointer">
+<div>
+<span class="font-label-sm text-label-sm text-outline">Tech &amp; Development · Hot</span>
+<p class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors font-semibold">#IndieHackers</p>
+<span class="font-label-sm text-label-sm text-outline">12.1k pings</span>
+</div>
+<button class="text-outline hover:text-on-surface p-1">
+<span class="material-symbols-outlined text-[16px]">more_horiz</span>
+</button>
+</div>
+<div class="flex items-start justify-between group cursor-pointer">
+<div>
+<span class="font-label-sm text-label-sm text-outline">Tools &amp; Workflows · Trending</span>
+<p class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors font-semibold">#FigmaToCode</p>
+<span class="font-label-sm text-label-sm text-outline">9.8k pings</span>
+</div>
+<button class="text-outline hover:text-on-surface p-1">
+<span class="material-symbols-outlined text-[16px]">more_horiz</span>
+</button>
+</div>
+<div class="flex items-start justify-between group cursor-pointer">
+<div>
+<span class="font-label-sm text-label-sm text-outline">Ambient &amp; Audio · Popular</span>
+<p class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors font-semibold">#SpatialAudioJam</p>
+<span class="font-label-sm text-label-sm text-outline">5.3k pings</span>
+</div>
+<button class="text-outline hover:text-on-surface p-1">
+<span class="material-symbols-outlined text-[16px]">more_horiz</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Pending Friend Requests -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-title-md text-title-md text-on-surface font-bold">Friend Requests</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">1</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<img class="w-10 h-10 rounded-full object-cover shrink-0" data-alt="Portrait of Maya Lindqvist with warm sunset light and creative minimal accessories" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWUVz36K7EsgIEnFKGgIZiAUhr17HS_DtOwzZuPtBlUmBQJvSiKobqtAKAp66fJY5OqDZ2LHjNEWY4YJMll_vPvvANBNq4JSajWlRwjy_PyGKc5-NRndfhejFq0rPe5Xx0z6VMngAzvGbAWcSeaZz4hfiWeelpErQMPFEFur1rdp9bwGXhAKhtLcYcOetrA2nlNKX2tZE34ANb4n8jlzms9zQ6hHP1we0d1t_Dc_b7zEQ7ZobEmEaB">
+<div class="min-w-0 flex-1">
+<p class="font-title-md text-title-md text-on-surface truncate font-semibold">Maya Lindqvist</p>
+<p class="font-label-sm text-label-sm text-outline truncate">8 mutual friends</p>
+<div class="flex items-center gap-2 mt-2">
+<button class="flex-1 py-1 rounded-full bg-primary text-on-primary font-label-md text-label-md hover:bg-on-primary-fixed-variant transition-colors font-semibold">
+                  Accept
+                </button>
+<button class="px-3 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-colors">
+                  Decline
+                </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Suggested Creators to Follow -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-title-md text-title-md text-on-surface font-bold">Suggested Creators</span>
+<button class="font-label-sm text-label-sm text-primary hover:underline">Refresh</button>
+</div>
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5 min-w-0">
+<img class="w-9 h-9 rounded-full object-cover shrink-0" data-alt="Portrait of Kenji Sato motion director with artistic lighting in modern Tokyo studio" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCn-6nH6v1aybjm9sr4i8OJmjYjuUETQevSMHA9vpXKdGpuGZtvH81rf49IuLAo5Me5VmvrmWwrDHDMTM9Tk4tAZqJZ3gv0T3zqk0XnfJ0lBDl3wfBM2X-z2q3lFhkJcJw18icuEnf5mPb9LMU6VAxkCzqhuUFYEEBNz1rv5NIP5YWz4d_Uabiua_a1vNZjXnKc38EtX43wfwFZpIcr4pyRs6ULVfWHq1pz_d9v6JiOSLyfkq-p_yal">
+<div class="min-w-0">
+<p class="font-title-md text-title-md text-on-surface truncate font-semibold">Kenji Sato</p>
+<p class="font-label-sm text-label-sm text-outline truncate">3D Motion Lead</p>
+</div>
+</div>
+<button class="px-3 py-1 rounded-full bg-surface-container-low hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all font-semibold shrink-0">
+                Follow
+              </button>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5 min-w-0">
+<img class="w-9 h-9 rounded-full object-cover shrink-0" data-alt="Portrait of Sarah Jenkins AI interaction researcher in sunny laboratory space" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzLnuWV7yJZNTJtMj6A9vsOmzCFKKX52aG-cGoStIc8K6ttx0a2qyVb3-UInQSYGWhw_WdG_SQN6LEUjJg0aVc71i2_ps8BSr-YFJwaZO5dldIu_CEbbY_cslugNGcylaeSJ8OoenHI07JY6iU-bcqmj2RRgyabpXxv581ZNiuxsJ2ItUMovUF6Q87h6GcE0pg0_PLBYik5gBFgrxNyP85KbPX37GrwkZbdoAHHveHuCBiAwi6-L3n">
+<div class="min-w-0">
+<p class="font-title-md text-title-md text-on-surface truncate font-semibold">Sarah Jenkins</p>
+<p class="font-label-sm text-label-sm text-outline truncate">AI Interaction Lab</p>
+</div>
+</div>
+<button class="px-3 py-1 rounded-full bg-surface-container-low hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all font-semibold shrink-0">
+                Follow
+              </button>
+</div>
+</div>
+</div>
+<!-- Footer Meta -->
+<div class="px-space-xs text-outline font-label-sm text-label-sm flex flex-wrap gap-x-3 gap-y-1">
+<a class="hover:underline" href="#">Privacy Policy</a>
+<span class="">·</span>
+<a class="hover:underline" href="#">Terms of Service</a>
+<span class="">·</span>
+<a class="hover:underline" href="#">Audio Safety</a>
+<span class="">·</span>
+<span class="">© 2026 Pingpong</span>
+</div>
+</aside>
+</div>
+</div>
+</div></main>
+
+
+
+</body></html>
