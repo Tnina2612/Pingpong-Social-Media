@@ -219,13 +219,6 @@ export const Post = ({ post, featured = false }: PostProps) => {
               <MessageCircle className="size-[18px]" />
               {commentCount}
             </button>
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-full bg-[#eff4ff] px-3 py-1.5 text-[16px] leading-6 font-semibold text-[#464555] transition-colors hover:bg-[#6ffbbe] hover:text-[#005338]"
-            >
-              <Repeat2 className="size-[18px]" />
-              {Math.floor(likeCount / 3)}
-            </button>
           </div>
           <div className="flex items-center gap-1">
             <button

@@ -116,23 +116,28 @@ export const ProfilePost = ({ post, pinned = false }: Props) => {
         )}
 
         <footer className="flex items-center justify-between pt-2 text-[14px] text-[#777587]">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={like}
               disabled={isPending}
               aria-pressed={isLiked}
-              className={`flex items-center gap-1.5 transition-colors ${isLiked ? "text-[#ae3115]" : "hover:text-[#ae3115]"}`}
+              className={`flex items-center gap-1.5 rounded-full bg-[#eff4ff] px-3 py-1.5 text-[16px] leading-6 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                isLiked
+                  ? "bg-[#ffdad2] text-[#ae3115]"
+                  : "text-[#464555] hover:bg-[#ffdad2] hover:text-[#ae3115]"
+              }`}
             >
-              <Heart className={`size-5 ${isLiked ? "fill-current" : ""}`} />
-              <span className="font-semibold text-[#0b1c30]">{likeCount}</span>
+              <Heart className={`size-[18px] ${isLiked ? "fill-current" : ""}`} />
+              {likeCount}
             </button>
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-1.5 hover:text-[#3525cd]"
+              className="flex items-center gap-1.5 rounded-full bg-[#eff4ff] px-3 py-1.5 text-[16px] leading-6 font-semibold text-[#464555] transition-colors hover:bg-[#e2dfff] hover:text-[#3525cd]"
             >
-              <MessageCircle className="size-5" /> {post.stats.commentCount}
+              <MessageCircle className="size-[18px]" />
+              {post.stats.commentCount}
             </button>
           </div>
           <div className="flex items-center gap-2">

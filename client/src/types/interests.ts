@@ -16,7 +16,9 @@ export const CATEGORIES = [
   "Nature",
   "Politics",
   "Anime and manga",
-];
+] as const;
+
+export type InterestCategory = (typeof CATEGORIES)[number];
 
 export interface OnboardInterestProps {
   topics: string[];

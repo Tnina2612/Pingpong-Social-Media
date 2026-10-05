@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pingpong — Select Your Interests</title>
+<!-- Google Fonts: DM Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script data-purpose="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DM Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            coral: {
+              400: '#fb7185',
+              500: '#f43f5e',
+              600: '#e11d48',
+            },
+            surface: {
+              canvas: '#f8f9ff',
+              card: '#ffffff',
+            }
+          },
+          boxShadow: {
+            'glow-sm': '0 0 20px -5px rgba(79, 70, 229, 0.15)',
+            'glow-indigo': '0 10px 25px -5px rgba(79, 70, 229, 0.35)',
+            'card-soft': '0 12px 35px -8px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02)',
+          }
+        }
+      }
+    };
+  </script>
+<style data-purpose="custom-typography">
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8f9ff;
+    }
+  </style>
+<style data-purpose="background-mesh">
+    .kinetic-grid-bg {
+      background-image: 
+        radial-gradient(circle at 12% 18%, rgba(79, 70, 229, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(244, 63, 94, 0.04) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.02) 0%, transparent 60%);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between kinetic-grid-bg antialiased selection:bg-brand-500 selection:text-white">
+<!-- BEGIN: Header -->
+<header class="w-full border-b border-slate-200/70 bg-white/70 backdrop-blur-md sticky top-0 z-50">
+<div class="max-w-7xl mx-auto px-6 h-18 py-4 flex items-center justify-between">
+<!-- Logo Component -->
+<div class="flex items-center gap-3.5">
+<div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-500 to-coral-500 flex items-center justify-center shadow-md shadow-brand-500/20 text-white">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="9"></circle>
+<path d="M9 12a3 3 0 1 0 6 0"></path>
+<path d="M12 3v3"></path>
+<path d="M12 18v3"></path>
+</svg>
+</div>
+<div class="flex flex-col">
+<span class="text-xl font-bold tracking-tight text-slate-900 leading-none">Pingpong</span>
+<span class="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mt-1">Platform</span>
+</div>
+</div>
+<!-- Step Progress Meter -->
+<div class="hidden md:flex items-center gap-4 bg-slate-100/80 px-4 py-2 rounded-full border border-slate-200/60">
+<div class="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+<span class="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white text-[11px]">2</span>
+<span>Step 2 of 3: Choose Interests</span>
+</div>
+<div class="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+<div class="h-full bg-brand-600 rounded-full w-2/3 transition-all duration-500"></div>
+</div>
+</div>
+<!-- Top Right Actions -->
+<div class="flex items-center gap-3">
+<button class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-3.5 py-2 rounded-lg hover:bg-slate-100 transition-colors" type="button">
+          Skip for now
+        </button>
+<div class="h-4 w-[1px] bg-slate-200"></div>
+<button class="flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 px-2 py-1.5 rounded-md hover:bg-slate-100 transition-colors" type="button">
+<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3m.08 4h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+          Help
+        </button>
+</div>
+</div>
+</header>
+<!-- END: Header -->
+<!-- BEGIN: MainContent -->
+<main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-10 md:py-14">
+<div class="w-full max-w-5xl">
+<!-- Central Card Container -->
+<div class="bg-white rounded-3xl border border-slate-200/80 shadow-card-soft p-6 sm:p-10 md:p-12 relative overflow-hidden backdrop-blur-xl">
+<!-- Header Text -->
+<div class="max-w-2xl mx-auto text-center mb-10">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs font-semibold uppercase tracking-wider mb-4">
+<span class="w-1.5 h-1.5 rounded-full bg-brand-600 animate-pulse"></span>
+            Personalize Experience
+          </div>
+<h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            What do you want to see?
+          </h1>
+<p class="mt-3 text-slate-500 text-base sm:text-lg leading-relaxed">
+            Select at least <span class="font-semibold text-slate-800">3 interests</span> to personalize your community feed, audio spaces, and prototypes. They will be visible on your profile.
+          </p>
+</div>
+<!-- Selection Status Pill -->
+<div class="flex items-center justify-between pb-6 border-b border-slate-100 mb-8">
+<div class="flex items-center gap-2 text-sm">
+<span class="font-semibold text-slate-900">Recommended Topics</span>
+<span class="text-xs text-slate-400 font-normal">Pick from audio, tech &amp; creative spaces</span>
+</div>
+<div class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full transition-all" id="selection-counter">
+<svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewbox="0 0 20 20">
+<path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" fill-rule="evenodd"></path>
+</svg>
+<span id="counter-text">3 of 3 selected (Minimum reached)</span>
+</div>
+</div>
+<!-- BEGIN: Interests Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4.5" id="interest-grid">
+<!-- Card 1: Technology (SELECTED) -->
+<div class="interest-card group relative p-5 rounded-2xl border-2 border-brand-600 bg-brand-50/40 cursor-pointer transition-all duration-200 hover:shadow-md" data-purpose="interest-card" data-selected="true">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-white border border-brand-200 text-brand-600 flex items-center justify-center shadow-sm">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-sm">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-900 tracking-tight">Technology</h3>
+<p class="text-xs text-slate-500 mt-0.5">Hardware, startups &amp; frontier tools</p>
+</div>
+</div>
+<!-- Card 2: Sports (SELECTED) -->
+<div class="interest-card group relative p-5 rounded-2xl border-2 border-brand-600 bg-brand-50/40 cursor-pointer transition-all duration-200 hover:shadow-md" data-purpose="interest-card" data-selected="true">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-white border border-brand-200 text-brand-600 flex items-center justify-center shadow-sm">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.004 0H9.496m5.004 0A2.25 2.25 0 0 0 16.75 12V6.75a2.25 2.25 0 0 0-2.25-2.25h-5A2.25 2.25 0 0 0 7.25 6.75V12a2.25 2.25 0 0 0 2.246 2.25" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-sm">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-900 tracking-tight">Sports</h3>
+<p class="text-xs text-slate-500 mt-0.5">Leagues, live match audio &amp; athletes</p>
+</div>
+</div>
+<!-- Card 3: Music & Audio -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12 0c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Music &amp; Audio</h3>
+<p class="text-xs text-slate-400 mt-0.5">Live sessions, artists &amp; production</p>
+</div>
+</div>
+<!-- Card 4: Movies & Cinema -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<rect height="20" rx="2.18" ry="2.18" width="20" x="2" y="2"></rect>
+<line x1="7" x2="7" y1="2" y2="22"></line>
+<line x1="17" x2="17" y1="2" y2="22"></line>
+<line x1="2" x2="22" y1="12" y2="12"></line>
+<line x1="2" x2="7" y1="7" y2="7"></line>
+<line x1="2" x2="7" y1="17" y2="17"></line>
+<line x1="17" x2="22" y1="17" y2="17"></line>
+<line x1="17" x2="22" y1="7" y2="7"></line>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Movies &amp; Cinema</h3>
+<p class="text-xs text-slate-400 mt-0.5">Reviews, trailers &amp; film directors</p>
+</div>
+</div>
+<!-- Card 5: Gaming & Esports -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M15 6v3m0 0v3m0-3h3m-3 0h-3m-2 5h.01M9 14h.01M6.5 17h11A4.5 4.5 0 0022 12.5v-1a4.5 4.5 0 00-4.5-4.5h-11A4.5 4.5 0 002 11.5v1A4.5 4.5 0 006.5 17z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Gaming &amp; Esports</h3>
+<p class="text-xs text-slate-400 mt-0.5">Game dev, tournaments &amp; streams</p>
+</div>
+</div>
+<!-- Card 6: News & Current Events -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">News &amp; Events</h3>
+<p class="text-xs text-slate-400 mt-0.5">Global headlines &amp; deep analysis</p>
+</div>
+</div>
+<!-- Card 7: Programming & Dev -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<polyline points="16 18 22 12 16 6"></polyline>
+<polyline points="8 6 2 12 8 18"></polyline>
+<line x1="14" x2="10" y1="4" y2="20"></line>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Programming</h3>
+<p class="text-xs text-slate-400 mt-0.5">Frontend, systems &amp; open-source</p>
+</div>
+</div>
+<!-- Card 8: Food & Culinary -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 8c-2.21 0-4 1.79-4 4v5h8v-5c0-2.21-1.79-4-4-4z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M4 17h16M7 21h10M12 4v4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Food &amp; Dining</h3>
+<p class="text-xs text-slate-400 mt-0.5">Recipes, dining trends &amp; coffee</p>
+</div>
+</div>
+<!-- Card 9: Fashion & Design -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Fashion &amp; Design</h3>
+<p class="text-xs text-slate-400 mt-0.5">Style, UI/UX aesthetics &amp; crafts</p>
+</div>
+</div>
+<!-- Card 10: Business & Startups -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+<polyline points="17 6 23 6 23 12"></polyline>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Business &amp; Startups</h3>
+<p class="text-xs text-slate-400 mt-0.5">Founders, capital &amp; strategy</p>
+</div>
+</div>
+<!-- Card 11: Arts & Culture (SELECTED) -->
+<div class="interest-card group relative p-5 rounded-2xl border-2 border-brand-600 bg-brand-50/40 cursor-pointer transition-all duration-200 hover:shadow-md" data-purpose="interest-card" data-selected="true">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-white border border-brand-200 text-brand-600 flex items-center justify-center shadow-sm">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M3.6 9h16.8M3.6 15h16.8" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-sm">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-900 tracking-tight">Arts &amp; Culture</h3>
+<p class="text-xs text-slate-500 mt-0.5">Philosophy, galleries &amp; heritage</p>
+</div>
+</div>
+<!-- Card 12: Science & Exploration -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Science &amp; Space</h3>
+<p class="text-xs text-slate-400 mt-0.5">Astrophysics, biotech &amp; discoveries</p>
+</div>
+</div>
+<!-- Card 13: Nature & Wildlife -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21V3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-.778.099-1.533.284-2.253" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Nature &amp; Planet</h3>
+<p class="text-xs text-slate-400 mt-0.5">Ecology, wildlife &amp; outdoor expeditions</p>
+</div>
+</div>
+<!-- Card 14: Comedy & Humor -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" stroke-linecap="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Comedy &amp; Humor</h3>
+<p class="text-xs text-slate-400 mt-0.5">Standup, podcasts &amp; satirical takes</p>
+</div>
+</div>
+<!-- Card 15: Spatial Computing & AI -->
+<div class="interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm" data-purpose="interest-card" data-selected="false">
+<div class="flex items-start justify-between">
+<div class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<div class="checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center">
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 16 16">
+<path clip-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" fill-rule="evenodd"></path>
+</svg>
+</div>
+</div>
+<div class="mt-4">
+<h3 class="text-base font-bold text-slate-800 group-hover:text-slate-900">Spatial &amp; AI</h3>
+<p class="text-xs text-slate-400 mt-0.5">Machine learning, VR/AR &amp; neural tech</p>
+</div>
+</div>
+</div>
+<!-- END: Interests Grid -->
+<!-- BEGIN: Action Navigation Bar -->
+<div class="mt-10 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-2 text-xs text-slate-500 order-2 sm:order-1">
+<span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+<span>You can change or customize these preferences anytime from settings.</span>
+</div>
+<div class="flex items-center gap-3 w-full sm:w-auto justify-end order-1 sm:order-2">
+<!-- Ghost Back Button -->
+<button class="w-1/2 sm:w-auto px-5 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors" type="button">
+              Back
+            </button>
+<!-- Primary Continue CTA -->
+<button class="w-1/2 sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 active:scale-[0.98] shadow-glow-indigo transition-all duration-150" id="continue-button" type="button">
+<span>Continue</span>
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</div>
+</div>
+<!-- END: Action Navigation Bar -->
+</div>
+</div>
+</main>
+<!-- END: MainContent -->
+<!-- BEGIN: Footer -->
+<footer class="w-full py-6 text-center text-xs text-slate-400 border-t border-slate-200/50">
+<div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-slate-500">Pingpong</span>
+<span>© 2026 Pingpong Technologies Inc. All rights reserved.</span>
+</div>
+<div class="flex items-center gap-5">
+<a class="hover:text-slate-700 transition-colors" href="#">Community Guidelines</a>
+<a class="hover:text-slate-700 transition-colors" href="#">Privacy Policy</a>
+<a class="hover:text-slate-700 transition-colors" href="#">Terms of Service</a>
+</div>
+</div>
+</footer>
+<!-- END: Footer -->
+<!-- Interactive JavaScript -->
+<script data-purpose="card-toggle-interaction">
+    document.addEventListener('DOMContentLoaded', () => {
+      const cards = document.querySelectorAll('[data-purpose="interest-card"]');
+      const counterText = document.getElementById('counter-text');
+      const counterBadge = document.getElementById('selection-counter');
+      const continueBtn = document.getElementById('continue-button');
+
+      function updateCounter() {
+        const selectedCards = document.querySelectorAll('[data-purpose="interest-card"][data-selected="true"]');
+        const count = selectedCards.length;
+
+        if (count >= 3) {
+          counterText.textContent = `${count} selected (Ready to continue)`;
+          counterBadge.className = 'inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full transition-all';
+          continueBtn.disabled = false;
+          continueBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+          counterText.textContent = `${count} of 3 selected (Select ${3 - count} more)`;
+          counterBadge.className = 'inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full transition-all';
+          continueBtn.disabled = true;
+          continueBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+      }
+
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          const isSelected = card.getAttribute('data-selected') === 'true';
+          const iconWrapper = card.querySelector('div > div:first-child');
+          const indicator = card.querySelector('.checkbox-indicator');
+          const title = card.querySelector('h3');
+
+          if (isSelected) {
+            // Deselect
+            card.setAttribute('data-selected', 'false');
+            card.className = 'interest-card group relative p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/50 cursor-pointer transition-all duration-200 hover:shadow-sm';
+            iconWrapper.className = 'w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-600 group-hover:text-slate-900 flex items-center justify-center transition-colors';
+            indicator.className = 'checkbox-indicator w-6 h-6 rounded-full border border-slate-300 text-transparent flex items-center justify-center';
+            title.className = 'text-base font-bold text-slate-800 group-hover:text-slate-900';
+          } else {
+            // Select
+            card.setAttribute('data-selected', 'true');
+            card.className = 'interest-card group relative p-5 rounded-2xl border-2 border-brand-600 bg-brand-50/40 cursor-pointer transition-all duration-200 hover:shadow-md';
+            iconWrapper.className = 'w-10 h-10 rounded-xl bg-white border border-brand-200 text-brand-600 flex items-center justify-center shadow-sm';
+            indicator.className = 'checkbox-indicator w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-sm';
+            title.className = 'text-base font-bold text-slate-900 tracking-tight';
+          }
+
+          updateCounter();
+        });
+      });
+    });
+  </script>
+</body></html>
