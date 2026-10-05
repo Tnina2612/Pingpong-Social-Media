@@ -1,15 +1,18 @@
 import { BadgeCheck, ChevronDown, Hash, Headphones, Megaphone, Mic, Settings } from "lucide-react";
 import { useAuthUser } from "@/hooks";
 import { useGetServerById } from "@/services/chat";
+import type { Channel } from "@/types";
 import { AudioChannel } from "./AudioChannel";
 import { Avatar } from "./Avatar";
 import { ChatChannel } from "./ChatChannel";
 
 interface Props {
   serverId: string;
+  onOpenVoiceChannel?: (channel: Channel) => void;
+  onOpenTextChannel?: (channel: Channel) => void;
 }
 
-export const Sidebar = ({ serverId }: Props) => {
+export const Sidebar = ({ serverId, onOpenVoiceChannel, onOpenTextChannel }: Props) => {
   const { data: server } = useGetServerById(serverId, !!serverId);
   const user = useAuthUser.getState().user;
 
@@ -57,8 +60,8 @@ export const Sidebar = ({ serverId }: Props) => {
               </span>
             </button>
           </section>
-          <ChatChannel serverId={serverId} />
-          <AudioChannel serverId={serverId} />
+          <ChatChannel serverId={serverId} onOpenChannel={onOpenTextChannel} />
+          <AudioChannel serverId={serverId} onOpenChannel={onOpenVoiceChannel} />
         </div>
       </div>
 

@@ -6,7 +6,12 @@ import type { Channel, CreateChannelProps } from "@/types";
 import { ChannelGroup } from "./ChannelGroup";
 import { ChannelItem } from "./ChannelItem";
 
-export const ChatChannel = ({ serverId }: { serverId: string }) => {
+interface Props {
+  serverId: string;
+  onOpenChannel?: (channel: Channel) => void;
+}
+
+export const ChatChannel = ({ serverId, onOpenChannel }: Props) => {
   const { data: channels = [] } = useGetAllChannel(serverId);
   const { mutate: createChannel } = useCreateChannel();
   const currChannel = useChatStore((state) => state.currChannel);
@@ -38,7 +43,10 @@ export const ChatChannel = ({ serverId }: { serverId: string }) => {
     });
   };
 
-  const handleClickChannel = (channel: Channel) => setCurrChannel(channel);
+  const handleClickChannel = (channel: Channel) => {
+    setCurrChannel(channel);
+    onOpenChannel?.(channel);
+  };
 
   return (
     <ChannelGroup title="Text Channels">

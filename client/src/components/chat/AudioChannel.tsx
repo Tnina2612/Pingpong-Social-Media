@@ -1,9 +1,10 @@
 import { AudioLines, Headphones, Lock, Mic, MicOff, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import { useVoiceStore } from "@/hooks/useVoiceStore";
 import { useCreateChannel, useGetAllChannel } from "@/services/chat";
-import type { CreateChannelProps } from "@/types";
+import type { Channel, CreateChannelProps } from "@/types";
 import { joinVoice, leaveVoice } from "@/utils/signaling";
 
 const previewMembers = [
@@ -12,12 +13,17 @@ const previewMembers = [
   { id: "sophia", username: "Sophia Lin", avatar: "https://i.pravatar.cc/64?img=32", muted: true },
 ];
 
-export const AudioChannel = ({ serverId }: { serverId: string }) => {
+interface Props {
+  serverId: string;
+  onOpenChannel?: (channel: Channel) => void;
+}
+
+export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
   const { data: channels = [] } = useGetAllChannel(serverId);
   const { mutate: createChannel } = useCreateChannel();
   const [isCreating, setIsCreating] = useState(false);
   const [channelName, setChannelName] = useState("");
-  const socket = useSocketStore((state) => state.socket);
+  const socket = useSocketStore((state) => state.signalingSocket);
   const participantsByChannel = useVoiceStore((state) => state.participantsByChannel);
   const activeSpeakers = useVoiceStore((state) => state.activeSpeaker);
   const voiceChannels = channels.filter((channel) => channel.type === "VOICE");
@@ -33,20 +39,33 @@ export const AudioChannel = ({ serverId }: { serverId: string }) => {
     });
   };
 
-  const handleJoin = (channelId: string) => {
-    if (!socket) return;
-    const current = useVoiceStore.getState().currentChannelId;
-    if (current && current !== channelId) leaveVoice(socket);
-    joinVoice(socket, channelId, serverId);
+  const handleJoin = async (channel: Channel) => {
+    onOpenChannel?.(channel);
+    if (!socket?.connected) return;
+    try {
+      const current = useVoiceStore.getState().currentChannelId;
+      if (current && current !== channel.id) await leaveVoice(socket);
+      await joinVoice(socket, channel.id, serverId);
+    } catch {
+      await leaveVoice(socket);
+      toast.error("Unable to join this voice room");
+    }
   };
 
   useEffect(() => {
-    if (!socket || !serverId || !socket.connected) return;
+    if (!socket || !serverId) return;
     const fetchParticipants = async () => {
       const data = await socket.emitWithAck("get-voice-participants", { serverId });
       useVoiceStore.getState().setAllParticipants(data);
     };
-    fetchParticipants();
+    const handleConnect = () => void fetchParticipants();
+
+    if (socket.connected) void fetchParticipants();
+    socket.on("connect", handleConnect);
+
+    return () => {
+      socket.off("connect", handleConnect);
+    };
   }, [serverId, socket]);
 
   return (
@@ -85,7 +104,7 @@ export const AudioChannel = ({ serverId }: { serverId: string }) => {
               >
                 <button
                   type="button"
-                  onClick={() => handleJoin(channel.id)}
+                  onClick={() => handleJoin(channel)}
                   className="flex w-full items-center justify-between rounded-lg px-1 py-1 text-left text-[14px] text-[#0b1c30] transition-colors hover:bg-[#dce9ff]"
                 >
                   <span className="flex items-center gap-2 font-bold">

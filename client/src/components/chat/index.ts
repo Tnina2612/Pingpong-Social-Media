@@ -1,4 +1,5 @@
 export { AISummaryCard } from "./AISummaryCard";
+export { AudioRoom } from "./AudioRoom";
 export { Avatar } from "./Avatar";
 export { ChannelGroup } from "./ChannelGroup";
 export { ChannelHeader } from "./ChannelHeader";

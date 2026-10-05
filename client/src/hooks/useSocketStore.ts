@@ -4,6 +4,7 @@ import { initVoiceSocket } from "@/utils/signaling";
 
 interface SocketStore {
   socket: Socket | null;
+  signalingSocket: Socket | null;
   connect: (token: string) => void;
   disconnect: () => void;
 }
@@ -13,25 +14,29 @@ const SOCKET_BASE_URL = "http://localhost:3000";
 export const useSocketStore = create<SocketStore>((set, get) => {
   return {
     socket: null,
+    signalingSocket: null,
 
     connect: (token: string) => {
       const existingSocket = get().socket;
+      const existingSignalingSocket = get().signalingSocket;
+      const nextSocket =
+        existingSocket || io(SOCKET_BASE_URL, { auth: { token }, autoConnect: true });
+      const nextSignalingSocket =
+        existingSignalingSocket ||
+        io(`${SOCKET_BASE_URL}/signaling`, { auth: { token }, autoConnect: true });
+      if (!nextSocket.connected) nextSocket.connect();
+      if (!nextSignalingSocket.connected) nextSignalingSocket.connect();
 
-      if (existingSocket?.connected) return;
-
-      const newSocket = io(SOCKET_BASE_URL, {
-        auth: { token },
-        autoConnect: true,
-      });
-
-      set({ socket: newSocket });
-      initVoiceSocket(newSocket);
+      set({ socket: nextSocket, signalingSocket: nextSignalingSocket });
+      initVoiceSocket(nextSignalingSocket);
     },
 
     disconnect: () => {
       const currentSocket = get().socket;
+      const currentSignalingSocket = get().signalingSocket;
       currentSocket?.disconnect();
-      set({ socket: null });
+      currentSignalingSocket?.disconnect();
+      set({ socket: null, signalingSocket: null });
     },
   };
 });

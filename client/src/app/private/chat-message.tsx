@@ -1,18 +1,35 @@
 import { Camera, Compass, Gamepad2, LayoutGrid, Plus } from "lucide-react";
 import { type FC, useEffect, useState } from "react";
 import { DetailsSidebar, Sidebar } from "@/components/chat";
+import { AudioRoom } from "@/components/chat/AudioRoom";
 import { ChatWindow } from "@/components/chat/ChatWindow";
 import { CreateServerModal } from "@/components/chat/create-server-modal";
+import { useAuthUser } from "@/hooks/useAuthUser";
 import { useChatStore } from "@/hooks/useChatStore";
+import { useSocketStore } from "@/hooks/useSocketStore";
+import { useVoiceStore } from "@/hooks/useVoiceStore";
 import { useGetAllServer } from "@/services/chat";
+import type { Channel } from "@/types";
+import { leaveVoice } from "@/utils/signaling";
 
 export const ChatMessage: FC = () => {
   const { data: allServers = [] } = useGetAllServer();
   const [activeServer, setActiveServer] = useState<string | null>(null);
   const [isOpenCreateServer, setIsOpenCreateServer] = useState(false);
   const [membersOpen, setMembersOpen] = useState(true);
+  const [activeVoiceChannel, setActiveVoiceChannel] = useState<Channel | null>(null);
   const currChannel = useChatStore((state) => state.currChannel);
   const setCurrChannel = useChatStore((state) => state.setCurrChannel);
+  const accessToken = useAuthUser((state) => state.accessToken);
+  const connectSocket = useSocketStore((state) => state.connect);
+  const socket = useSocketStore((state) => state.socket);
+  const signalingSocket = useSocketStore((state) => state.signalingSocket);
+
+  useEffect(() => {
+    if (accessToken && (!socket?.connected || !signalingSocket?.connected)) {
+      connectSocket(accessToken);
+    }
+  }, [accessToken, connectSocket, signalingSocket?.connected, socket?.connected]);
 
   useEffect(() => {
     if (!activeServer && allServers.length > 0) {
@@ -20,7 +37,26 @@ export const ChatMessage: FC = () => {
     }
   }, [activeServer, allServers]);
 
+  useEffect(
+    () => () => {
+      const voiceSocket = useSocketStore.getState().signalingSocket;
+      if (voiceSocket && useVoiceStore.getState().currentChannelId) {
+        void leaveVoice(voiceSocket);
+      }
+    },
+    [],
+  );
+
+  const closeActiveVoiceRoom = () => {
+    const voiceSocket = useSocketStore.getState().signalingSocket;
+    if (voiceSocket && useVoiceStore.getState().currentChannelId) {
+      void leaveVoice(voiceSocket);
+    }
+    setActiveVoiceChannel(null);
+  };
+
   const handleSelectServer = (serverId: string) => {
+    closeActiveVoiceRoom();
     setActiveServer(serverId);
     setCurrChannel(null);
   };
@@ -111,9 +147,26 @@ export const ChatMessage: FC = () => {
       </aside>
 
       {isOpenCreateServer && <CreateServerModal onClose={() => setIsOpenCreateServer(false)} />}
-      <Sidebar serverId={activeServer || ""} />
-      <ChatWindow channel={currChannel} onToggleMembers={() => setMembersOpen((open) => !open)} />
-      {membersOpen && <DetailsSidebar />}
+      <Sidebar
+        serverId={activeServer || ""}
+        onOpenVoiceChannel={setActiveVoiceChannel}
+        onOpenTextChannel={closeActiveVoiceRoom}
+      />
+      {activeVoiceChannel ? (
+        <AudioRoom
+          channel={activeVoiceChannel}
+          serverId={activeServer || ""}
+          onLeave={() => setActiveVoiceChannel(null)}
+        />
+      ) : (
+        <>
+          <ChatWindow
+            channel={currChannel}
+            onToggleMembers={() => setMembersOpen((open) => !open)}
+          />
+          {membersOpen && <DetailsSidebar />}
+        </>
+      )}
     </div>
   );
 };

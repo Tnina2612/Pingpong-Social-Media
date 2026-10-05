@@ -9,6 +9,7 @@ let recvTransport: mediasoupClient.types.Transport;
 
 let producers: mediasoupClient.types.Producer[] = [];
 let consumers: mediasoupClient.types.Consumer[] = [];
+let audioProducer: mediasoupClient.types.Producer | null = null;
 
 export const joinVoice = async (socket: Socket, channelId: string, serverId: string) => {
   const store = useVoiceStore.getState();
@@ -68,8 +69,8 @@ export const joinVoice = async (socket: Socket, channelId: string, serverId: str
   const track = stream.getAudioTracks()[0];
   store.setLocalStream(stream);
 
-  const producer = await sendTransport.produce({ track });
-  producers.push(producer);
+  audioProducer = await sendTransport.produce({ track });
+  producers.push(audioProducer);
 
   // 5. create RECV transport
   const recvParams = (await socket.emitWithAck("create-transport")) as {
@@ -145,48 +146,68 @@ const consume = async (socket: Socket, producerId: string) => {
 };
 
 let videoProducer: mediasoupClient.types.Producer | null = null;
+let videoSource: "camera" | "screen" | null = null;
 
-export const toggleVideo = async () => {
-  if (!sendTransport) return;
-
+const stopVideoProducer = () => {
   const store = useVoiceStore.getState();
-
   if (videoProducer) {
-    // Stop video
     videoProducer.track?.stop();
     videoProducer.close();
-    producers = producers.filter((p) => p.id !== videoProducer!.id);
-    videoProducer = null;
-    
-    if (store.localStream) {
-      const tracks = store.localStream.getVideoTracks();
-      tracks.forEach((t) => {
-        t.stop();
-        store.localStream!.removeTrack(t);
-      });
-      // trigger react re-render if needed, but Zustand doesn't deeply watch stream changes.
-      // So we can re-set the stream
-      store.setLocalStream(new MediaStream(store.localStream.getTracks()));
-    }
-  } else {
-    // Start video
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      const track = stream.getVideoTracks()[0];
-      
-      videoProducer = await sendTransport.produce({ track });
-      producers.push(videoProducer);
-
-      if (store.localStream) {
-        store.localStream.addTrack(track);
-        store.setLocalStream(new MediaStream(store.localStream.getTracks()));
-      } else {
-        store.setLocalStream(stream);
-      }
-    } catch (err) {
-      console.error("Failed to get video", err);
-    }
+    producers = producers.filter((producer) => producer.id !== videoProducer?.id);
   }
+  videoProducer = null;
+  videoSource = null;
+
+  if (store.localStream) {
+    store.localStream.getVideoTracks().forEach((track) => {
+      track.stop();
+      store.localStream?.removeTrack(track);
+    });
+    store.setLocalStream(new MediaStream(store.localStream.getTracks()));
+  }
+};
+
+const publishVideoTrack = async (track: MediaStreamTrack, source: "camera" | "screen") => {
+  if (!sendTransport) return false;
+  stopVideoProducer();
+  videoProducer = await sendTransport.produce({ track });
+  videoSource = source;
+  producers.push(videoProducer);
+
+  const store = useVoiceStore.getState();
+  const stream = store.localStream || new MediaStream();
+  stream.addTrack(track);
+  store.setLocalStream(new MediaStream(stream.getTracks()));
+  return true;
+};
+
+export const toggleVideo = async () => {
+  if (!sendTransport) return false;
+  if (videoProducer && videoSource === "camera") {
+    stopVideoProducer();
+    return false;
+  }
+
+  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+  return publishVideoTrack(stream.getVideoTracks()[0], "camera");
+};
+
+export const toggleScreenShare = async () => {
+  if (!sendTransport) return false;
+  if (videoProducer && videoSource === "screen") {
+    stopVideoProducer();
+    return false;
+  }
+
+  const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+  return publishVideoTrack(stream.getVideoTracks()[0], "screen");
+};
+
+export const setVoiceMuted = async (socket: Socket, paused: boolean) => {
+  if (!audioProducer) return false;
+  await socket.emitWithAck("toggle-mute", { producerId: audioProducer.id, paused });
+  if (audioProducer.track) audioProducer.track.enabled = !paused;
+  return paused;
 };
 
 export const leaveVoice = async (socket: Socket) => {
@@ -198,6 +219,7 @@ export const leaveVoice = async (socket: Socket) => {
       producer.close();
     });
     producers = [];
+    audioProducer = null;
 
     consumers.forEach((consumer) => {
       consumer.close();
@@ -222,6 +244,7 @@ export const leaveVoice = async (socket: Socket) => {
     useVoiceStore.getState().setChannel(null);
     useVoiceStore.getState().setLocalStream(null);
     videoProducer = null;
+    videoSource = null;
 
     console.log(" Left voice successfully");
   } catch (err) {
@@ -229,10 +252,10 @@ export const leaveVoice = async (socket: Socket) => {
   }
 };
 
-let initialized = false;
+let initializedSocket: Socket | null = null;
 export const initVoiceSocket = (socket: Socket | null) => {
-  if (initialized || socket === null) return;
-  initialized = true;
+  if (socket === null || initializedSocket === socket) return;
+  initializedSocket = socket;
 
   socket.off("user-joined");
   socket.off("user-left");
