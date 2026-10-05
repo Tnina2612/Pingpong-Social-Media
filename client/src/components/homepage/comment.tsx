@@ -1,5 +1,6 @@
-import { ChevronDown, ThumbsUp } from "lucide-react";
+import { ChevronDown, Heart } from "lucide-react";
 import { useState } from "react";
+import fallbackAvatar from "@/assets/avatar.png";
 import { useGetReplies } from "@/services/homepage";
 import { useLike } from "@/services/homepage/like";
 import type { CommentType } from "@/types";
@@ -11,6 +12,19 @@ interface CommentProps {
   toggleReplies: (id: string) => void;
   onReply?: (id: string) => void;
 }
+
+const compactDate = (dateString: string) => {
+  const timestamp = new Date(dateString).getTime();
+  if (Number.isNaN(timestamp)) return "now";
+
+  const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60_000));
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes}m`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h`;
+  return `${Math.floor(hours / 24)}d`;
+};
 
 export const Comment = ({
   comment,
@@ -24,73 +38,96 @@ export const Comment = ({
   const [likeCount, setLikeCount] = useState(comment.stats.likeCount);
   const { mutate: like } = useLike();
   const { data: replies = [], isLoading } = useGetReplies(comment.id, isExpanded);
+
   const handleLikeClick = () => {
     const nextLike = !isLike;
-
     setIsLike(nextLike);
-    setLikeCount((count) => (nextLike ? count + 1 : count - 1));
+    setLikeCount((count) => Math.max(0, count + (nextLike ? 1 : -1)));
 
     like(
       { targetId: comment.id, type: "COMMENT" },
       {
         onError: () => {
-          setIsLike(isLike); // Rollback if failed
-          setLikeCount((count) => (isLike ? count + 1 : count - 1));
+          setIsLike(isLike);
+          setLikeCount((count) => Math.max(0, count + (isLike ? 1 : -1)));
         },
       },
     );
   };
+
   const hasReplies = comment.stats.replyCount > 0;
+  const authorName = comment.author.username || "Pingpong member";
 
   return (
-    <div style={{ marginLeft: Math.min(depth, 2) * 20 }}>
-      <div className="bg-blue-950/30 px-3 py-2 rounded-lg">
-        <p className="text-sm text-blue-100">
-          <span className="font-semibold text-blue-300">{comment.author.username}</span>{" "}
-          {comment.content}
-        </p>
+    <div className={depth > 0 ? "ml-5 border-l border-[#d3e4fe] pl-2" : ""}>
+      <div className="flex items-start gap-2.5 rounded-xl bg-[#eff4ff] p-2.5">
+        <img
+          src={comment.author.avatar || fallbackAvatar}
+          alt={`${authorName}'s avatar`}
+          className="mt-0.5 size-8 shrink-0 rounded-full object-cover"
+        />
 
-        <div className="flex gap-2 mt-1">
-          <button
-            onClick={handleLikeClick}
-            className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
-          >
-            <ThumbsUp
-              size={14}
-              className={`transition-colors ${isLike ? "text-blue-400" : "text-blue-300/50"}`}
-            />
-            {likeCount}
-          </button>
-          {onReply && (
-            <button onClick={() => onReply(comment.id)} className="text-xs text-blue-400">
-              Reply
-            </button>
-          )}
-
-          {hasReplies && (
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 items-baseline gap-1.5">
+              <span className="truncate text-[14px] leading-5 font-semibold text-[#0b1c30]">
+                {authorName}
+              </span>
+              <span className="shrink-0 text-[12px] leading-4 text-[#777587]">
+                {compactDate(comment.createdAt)}
+              </span>
+            </div>
             <button
-              onClick={() => toggleReplies(comment.id)}
-              className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
+              type="button"
+              onClick={handleLikeClick}
+              aria-pressed={isLike}
+              aria-label={isLike ? "Unlike comment" : "Like comment"}
+              className={`flex shrink-0 items-center gap-1 text-[11px] leading-[14px] transition-colors ${
+                isLike ? "text-[#ae3115]" : "text-[#777587] hover:text-[#ae3115]"
+              }`}
             >
-              <ChevronDown
-                size={14}
-                className={`transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
-              />
-              {isExpanded
-                ? "Hide replies"
-                : `View ${comment.stats.replyCount} ${comment.stats.replyCount > 1 ? "replies" : "reply"}`}
+              <Heart className={`size-4 ${isLike ? "fill-current" : ""}`} />
+              {likeCount}
             </button>
-          )}
+          </div>
+
+          <p className="mt-0.5 text-[13px] leading-[18px] text-[#464555]">{comment.content}</p>
+
+          <div className="mt-1.5 flex flex-wrap items-center gap-3">
+            {onReply && (
+              <button
+                type="button"
+                onClick={() => onReply(comment.id)}
+                className="text-[12px] leading-4 font-semibold text-[#3525cd] hover:underline"
+              >
+                Reply
+              </button>
+            )}
+
+            {hasReplies && (
+              <button
+                type="button"
+                onClick={() => toggleReplies(comment.id)}
+                className="flex items-center gap-1 text-[11px] leading-[14px] text-[#777587] transition-colors hover:text-[#3525cd]"
+              >
+                <ChevronDown
+                  className={`size-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                />
+                {isExpanded
+                  ? "Hide replies"
+                  : `${comment.stats.replyCount} nested ${comment.stats.replyCount === 1 ? "reply" : "replies"}`}
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {isExpanded && (
         <div className="mt-2 space-y-2">
           {isLoading ? (
-            <div className="text-xs text-blue-300/50">Loading replies...</div>
+            <div className="px-3 py-2 text-[12px] text-[#777587]">Loading replies...</div>
           ) : (
             replies.map((reply) => (
-              // Recursive layout
               <Comment
                 key={reply.id}
                 comment={reply}
