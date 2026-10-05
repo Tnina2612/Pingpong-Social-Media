@@ -90,6 +90,14 @@ export const appRouter = createBrowserRouter([
         },
         ErrorBoundary: ErrorPage,
       },
+      {
+        path: "messages",
+        lazy: async () => {
+          const { DirectMessagesPage } = await import("../app/private/direct-messages");
+          return { Component: DirectMessagesPage };
+        },
+        ErrorBoundary: ErrorPage,
+      },
     ],
     ErrorBoundary: ErrorPage,
   },

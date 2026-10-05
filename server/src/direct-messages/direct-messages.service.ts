@@ -10,14 +10,40 @@ export class DirectMessagesService {
     private readonly messageGateway: MessageGateway,
   ) {}
 
+  async searchRecipients(userId: string, query: string) {
+    const normalizedQuery = query.trim();
+
+    return this.prisma.user.findMany({
+      where: {
+        id: { not: userId },
+        ...(normalizedQuery
+          ? { username: { contains: normalizedQuery, mode: "insensitive" as const } }
+          : {}),
+      },
+      select: {
+        id: true,
+        username: true,
+        avatar: true,
+        bio: true,
+        lastSeen: true,
+      },
+      orderBy: { username: "asc" },
+      take: 20,
+    });
+  }
+
   async getConversations(userId: string) {
     return this.prisma.conversation.findMany({
       where: {
         OR: [{ userOneId: userId }, { userTwoId: userId }],
       },
       include: {
-        userOne: { select: { id: true, username: true, avatar: true } },
-        userTwo: { select: { id: true, username: true, avatar: true } },
+        userOne: {
+          select: { id: true, username: true, avatar: true, bio: true, lastSeen: true },
+        },
+        userTwo: {
+          select: { id: true, username: true, avatar: true, bio: true, lastSeen: true },
+        },
         directMessages: {
           orderBy: { createdAt: "desc" },
           take: 1,

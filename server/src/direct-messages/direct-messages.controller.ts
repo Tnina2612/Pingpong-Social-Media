@@ -1,5 +1,15 @@
 import { GetUser } from "@libs/common/decorators";
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiBody,
@@ -28,6 +38,12 @@ export class DirectMessagesController {
   @Get("conversations")
   getConversations(@GetUser("id") userId: string) {
     return this.dmService.getConversations(userId);
+  }
+
+  @ApiOperation({ summary: "Search for a direct-message recipient" })
+  @Get("recipients")
+  searchRecipients(@GetUser("id") userId: string, @Query("query") query = "") {
+    return this.dmService.searchRecipients(userId, query);
   }
 
   // GET /api/direct-messages/conversations/:id/messages

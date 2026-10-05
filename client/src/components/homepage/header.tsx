@@ -7,7 +7,7 @@ import { NotificationsDropdown } from "./notifications-dropdown";
 const navigation = [
   { label: "Feed", to: "/homepage", end: true },
   { label: "Communities", to: "/homepage/message" },
-  { label: "Messages", to: "/homepage#messages" },
+  { label: "Messages", to: "/homepage/messages" },
   { label: "Explore", to: "/homepage#explore" },
 ];
 
@@ -67,17 +67,22 @@ export const HomePageHeader = () => {
                 key={item.label}
                 to={item.to}
                 end={item.end}
-                className={({ isActive }) =>
-                  `rounded-full px-3 py-1.5 font-semibold transition-colors lg:px-4 ${
-                    isActive && (item.label === "Feed" || item.label === "Communities")
+                className={({ isActive }) => {
+                  const isFocused =
+                    item.label === "Explore"
+                      ? location.pathname === "/homepage" && location.hash === "#explore"
+                      : isActive;
+
+                  return `rounded-full px-3 py-1.5 font-semibold transition-colors lg:px-4 ${
+                    isFocused
                       ? "bg-[#4f46e5] text-[#dad7ff]"
                       : "text-[#464555] hover:bg-[#dce9ff] hover:text-[#0b1c30]"
                   } ${isCommunitiesPage ? "text-[16px] leading-6" : "text-[14px] leading-[22px]"} ${
                     item.label === "Communities" || item.label === "Explore"
                       ? "hidden md:block"
                       : ""
-                  }`
-                }
+                  }`;
+                }}
               >
                 {item.label}
               </NavLink>
@@ -96,7 +101,7 @@ export const HomePageHeader = () => {
             </button>
           )}
           <Link
-            to="/homepage#messages"
+            to="/homepage/messages"
             aria-label="Direct messages"
             className="flex rounded-full p-2 transition-colors hover:bg-[#dce9ff] hover:text-[#0b1c30]"
           >
