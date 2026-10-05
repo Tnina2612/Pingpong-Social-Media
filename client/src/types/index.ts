@@ -4,6 +4,7 @@ export * from "./chat";
 export * from "./comment";
 export * from "./direct-message";
 export * from "./post";
+export * from "./profile";
 export * from "./response";
 export * from "./server";
 export * from "./user";

@@ -1,0 +1,598 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"outline":"#777587","surface-variant":"#d3e4fe","surface-container-highest":"#d3e4fe","on-surface":"#0b1c30","on-primary-fixed-variant":"#3323cc","primary":"#3525cd","on-tertiary":"#ffffff","on-secondary":"#ffffff","secondary":"#ae3115","surface-tint":"#4d44e3","outline-variant":"#c7c4d8","on-tertiary-fixed":"#002113","tertiary":"#005338","inverse-surface":"#213145","on-surface-variant":"#464555","inverse-primary":"#c3c0ff","on-secondary-fixed-variant":"#8c1900","error":"#ba1a1a","surface-dim":"#cbdbf5","secondary-fixed-dim":"#ffb4a3","on-primary-container":"#dad7ff","on-primary-fixed":"#0f0069","surface-container-low":"#eff4ff","on-tertiary-fixed-variant":"#005236","primary-container":"#4f46e5","error-container":"#ffdad6","tertiary-container":"#006e4b","surface":"#f8f9ff","on-background":"#0b1c30","surface-container":"#e5eeff","primary-fixed-dim":"#c3c0ff","on-secondary-container":"#640f00","surface-container-lowest":"#ffffff","on-secondary-fixed":"#3d0600","tertiary-fixed-dim":"#4edea3","secondary-fixed":"#ffdad2","inverse-on-surface":"#eaf1ff","on-tertiary-container":"#67f4b7","secondary-container":"#fd6a49","on-error":"#ffffff","on-error-container":"#93000a","on-primary":"#ffffff","surface-container-high":"#dce9ff","primary-fixed":"#e2dfff","surface-bright":"#f8f9ff","tertiary-fixed":"#6ffbbe","background":"#f8f9ff"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"margin":"2rem","space-md":"1rem","space-sm":"0.5rem","space-xl":"2.5rem","space-lg":"1.5rem","margin-mobile":"1rem","gutter-mobile":"0.75rem","gutter":"1.25rem","space-xs":"0.25rem"},fontFamily:{"body-lg":["DM Sans"],"headline-sm":["DM Sans"],"body-md":["DM Sans"],"headline-md":["DM Sans"],"headline-lg":["DM Sans"],"title-md":["DM Sans"],"label-sm":["DM Sans"],"headline-lg-mobile":["DM Sans"],"display-xl-mobile":["DM Sans"],"display-xl":["DM Sans"],"body-sm":["DM Sans"],"label-md":["DM Sans"]},fontSize:{"body-lg":["16px",{lineHeight:"26px",letterSpacing:"0em",fontWeight:"400"}],"headline-sm":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"22px",letterSpacing:"0em",fontWeight:"400"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}],"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"title-md":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"headline-lg-mobile":["26px",{lineHeight:"34px",letterSpacing:"-0.015em",fontWeight:"700"}],"display-xl-mobile":["38px",{lineHeight:"44px",letterSpacing:"-0.025em",fontWeight:"700"}],"display-xl":["56px",{lineHeight:"64px",letterSpacing:"-0.03em",fontWeight:"700"}],"body-sm":["13px",{lineHeight:"18px",letterSpacing:"0.005em",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-shrink-0"><a class="flex items-center gap-space-sm" data-path="feed" href="#"><img alt="Pingpong Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VT202mrGrMKx5COWgRgSqeUbq03XoQpQJ6qbW0MDC8aqOyRa-z_4quAu9SQsLQ3shQ-GjkNPloQ0J0XLmakfyZzVBGKhsFnfzEKg3_Q9IqCi2jIOLjG8WfgOQRJMMqd_ybOdhJHBZzeE_oBPlt_ZpGDKBXCRzuwENNuGO5ijsHZsdL9ayrfJuczb3z8AJ9Brts1ddAcXO9MmK_kYH4CsM-vzkdX-AKhqRG2W1_tQN6olUbImG4GyHk9rY"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold hidden sm:inline-block">Pingpong</span></a></div><div class="flex items-center gap-space-lg flex-1 max-w-2xl justify-center"><div class="relative w-full max-w-sm hidden xl:block"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="material-symbols-outlined text-outline text-[18px]">search</span></div><input class="w-full pl-9 pr-14 py-1.5 bg-surface-container-low rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20" placeholder="Search people, communities, posts..." type="text"><div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><kbd class="bg-surface-container-lowest text-outline font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow-sm">⌘K</kbd></div></div><nav class="flex items-center gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-title-md font-bold rounded-full"><a class="px-space-md py-1.5 rounded-full font-title-md text-title-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="feed" href="#">Feed</a><a class="px-space-md py-1.5 rounded-full font-title-md text-title-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="communities" href="#">Communities</a><a class="px-space-md py-1.5 rounded-full font-title-md text-title-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="messages" href="#">Messages</a><a class="px-space-md py-1.5 rounded-full font-title-md text-title-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="explore" href="#">Explore</a></nav></div><div class="flex items-center gap-space-sm flex-shrink-0"><div class="flex items-center gap-space-xs text-on-surface-variant"><button aria-label="Direct Messages" class="p-2 rounded-full hover:bg-surface-container-high hover:text-on-surface relative transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[20px]">chat_bubble</span></button><button aria-label="Notifications" class="p-2 rounded-full hover:bg-surface-container-high hover:text-on-surface relative transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface-container-lowest"></span></button></div><div class="relative pl-space-xs"><button class="relative flex rounded-full focus:outline-none focus:ring-2 focus:ring-primary/40" type="button"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdaw3QbgPh5eYc1sonV10ndPHZALc3ZmZNJl4DBzrVVpS5qi_j-0ws8-sV6UKScEbmr6ltLecciBSeNR0S4OsWHKKpYBKWifbSh9ZYl9MuXBAFB1irB-cgFpyXXIMCvyrYKUg_5sW7inhRZECO6OXwqkEEvVDYPmAcyGU5FDucuk_Sy-UbNzAremilQrSItjAJG6mOa2k1Xv7drS1hKqDRzf40kboyiH8HeJJTB6dVt7G8oiBp-JCF"><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span></button></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<!-- Top Preview / Viewer Mode Status Banner -->
+<div class="w-full bg-surface-container-high px-gutter py-2 flex items-center justify-between text-body-sm shadow-sm transition-all duration-300" id="viewer-mode-bar">
+<div class="flex items-center gap-2">
+<span class="flex h-2 w-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-title-md text-title-md text-on-surface">Viewing as: <span class="font-bold text-primary">You (Self Workspace)</span></span>
+<span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-lowest text-label-sm font-label-sm text-outline">Private edit mode active</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="flex items-center gap-1.5 px-3 py-1 bg-surface-container-lowest hover:bg-surface-dim text-on-surface rounded-full font-label-md text-label-md shadow-sm transition-all cursor-pointer" id="preview-btn" onclick="togglePublicPreview()">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Preview Public View</span>
+</button>
+<button aria-label="Dismiss view bar" class="p-1 rounded-full text-on-surface-variant hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Profile Shell Container -->
+<div class="w-full max-w-[1400px] mx-auto px-gutter-mobile md:px-gutter py-space-md">
+<!-- Profile Header & Banner Card -->
+<div class="relative w-full rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden mb-space-lg">
+<!-- Gradient Mesh Banner Background -->
+<div class="relative h-48 sm:h-64 md:h-72 w-full bg-gradient-to-r from-primary-fixed via-surface-variant to-secondary-fixed overflow-hidden">
+<svg class="absolute inset-0 w-full h-full opacity-40 mix-blend-overlay pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+<filter id="mesh-blur"><feTurbulence baseFrequency="0.015" numOctaves="3" result="noise" type="fractalNoise"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="noise" scale="35"></feDisplacementMap></filter>
+<rect class="text-primary" fill="currentColor" filter="url(#mesh-blur)" height="100%" width="100%"></rect>
+</svg>
+<div class="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-secondary-container/20 blur-3xl pointer-events-none"></div>
+<div class="absolute bottom-0 -left-12 w-72 h-72 rounded-full bg-primary-container/20 blur-2xl pointer-events-none"></div>
+<!-- Edit Banner Trigger Button -->
+<button class="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest/80 backdrop-blur-md hover:bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm transition-all group cursor-pointer">
+<span class="material-symbols-outlined text-[16px] text-outline group-hover:text-primary transition-colors">photo_camera</span>
+<span>Edit Banner</span>
+</button>
+<div class="absolute bottom-3 left-4 sm:left-6 flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-label-sm font-label-sm text-outline shadow-sm">
+<span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+<span>pingpong.com/@julianvance</span>
+</div>
+</div>
+<!-- Profile Details Bar -->
+<div class="px-4 sm:px-8 pb-6 pt-0 relative">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-16 sm:-mt-20 mb-6">
+<!-- Avatar + Status indicator cluster -->
+<div class="flex items-end gap-4 relative">
+<div class="relative group">
+<div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-surface-container-lowest p-1 shadow-md overflow-hidden relative">
+<img class="w-full h-full object-cover rounded-full" data-alt="Close up professional portrait photo of Julian Vance, a creative male digital product designer in his late 20s with short hair, subtle framed glasses, wearing a sleek slate minimalist collar sweater with soft natural diffused studio lighting and a clean modern indigo ambient background tone." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNT553KgjJ3UTsOI8muc1MxRxz0td2PZ3iNZGqguTvOQCmZePfTL5NhVaDQVmgcEg45czs5ibm10yjmgl8VvnK143bg24jdYLUkss1RwXIjAy8CSuWztgnCIPXsGAZiFhjgYROhK0_6o3vIF1eIx3pDwnXrVvAdZN2ijUi2Ki9trm8E5rj_8ciXpD0NQVzi--qXaKK1gq4uN4q0dGroYS-nGpneqfDaAyPY-pwOMT6I7IvRxzFzGQd">
+<button class="absolute inset-0 bg-inverse-surface/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-on-primary transition-all duration-200 cursor-pointer">
+<span class="material-symbols-outlined text-[24px]">add_a_photo</span>
+<span class="font-label-sm text-label-sm mt-0.5">Update</span>
+</button>
+</div>
+<span class="absolute bottom-2 right-2 w-5 h-5 rounded-full bg-tertiary-fixed-dim ring-4 ring-surface-container-lowest" title="Online &amp; Active on Audio Stage"></span>
+</div>
+<!-- Name, Handle & Verified Pro Badge -->
+<div class="mb-1">
+<div class="flex items-center gap-2 flex-wrap">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight font-bold">Julian Vance</h1>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span> Pro
+                </span>
+<span class="text-outline font-body-sm text-body-sm">he/him</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface-variant font-medium">@julianvance</p>
+<p class="font-body-md text-body-md text-outline">Product Designer &amp; Systems Architect <span class="text-primary font-medium">@Acme Corp</span></p>
+</div>
+</div>
+<!-- Self Profile Controls Bar -->
+<div class="flex items-center gap-2 flex-wrap">
+<button class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-container text-on-primary font-title-md text-title-md font-semibold shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-[0.98] transition-all cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+<span>Edit Profile</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-title-md text-title-md transition-all cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">ios_share</span>
+<span class="hidden sm:inline">Share</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-title-md text-title-md transition-all cursor-pointer" title="View Private Activity &amp; Archive">
+<span class="material-symbols-outlined text-[18px]">history</span>
+<span class="hidden lg:inline">Activity Log</span>
+</button>
+<button aria-label="Profile Settings" class="p-2.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface transition-all cursor-pointer">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+</div>
+<!-- Drop-in Audio Status Interactive Pill -->
+<div class="mb-5 inline-flex items-center gap-3 px-4 py-2 rounded-full bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer group shadow-sm">
+<div class="relative flex items-center justify-center">
+<span class="absolute w-3 h-3 rounded-full bg-tertiary-fixed-dim animate-ping opacity-75"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+</div>
+<div class="flex items-center gap-2 text-body-sm font-body-sm">
+<span class="font-bold text-on-surface">Available to Drop In</span>
+<span class="text-outline hidden sm:inline">•</span>
+<span class="text-on-surface-variant hidden sm:inline">Jamming on component tokens &amp; token graph transitions</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[16px] group-hover:text-primary group-hover:translate-x-0.5 transition-all">tune</span>
+</div>
+<!-- Bio Paragraph -->
+<p class="font-body-lg text-body-lg text-on-surface max-w-3xl leading-relaxed mb-4">
+          Building fluid interfaces and open design token architectures. Host of <span class="text-primary font-semibold">Weekly Design Systems Sync</span> 🎙️. Ping me anytime for audio drop-in or system collaboration!
+        </p>
+<!-- Meta Details: Location, URL, Joined, Mutuals -->
+<div class="flex flex-wrap items-center gap-y-2 gap-x-5 text-body-sm font-body-sm text-outline mb-5">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+<span>San Francisco, CA</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">link</span>
+<a class="text-primary font-medium hover:underline" href="#">julianvance.design</a>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+<span>Joined March 2024</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+<span>Local Time: 10:42 AM (PST)</span>
+</div>
+</div>
+<!-- Badges & Accreditations Row -->
+<div class="flex items-center gap-2 flex-wrap mb-6">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-secondary">stars</span> Founding Member
+          </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">podcasts</span> Audio Stage Host
+          </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">token</span> Design Systems Contributor
+          </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">neurology</span> 2.4k Token Nodes
+          </span>
+</div>
+<!-- Community & Social Stats Strip (Bento-style card inside header) -->
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-4 bg-surface-container-low/70 p-4 rounded-xl">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">1.4k</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Total Pings</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">842</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Circles (Followers)</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">1.2k</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Following</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm font-bold text-secondary">98</span>
+<span class="material-symbols-outlined text-secondary text-[16px]">mic</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Audio Stages Hosted</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm font-bold text-primary">14</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Communities</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Content & Sidebar Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Primary Stream Column (8 Cols on Desktop) -->
+<div class="lg:col-span-8 flex flex-col gap-space-md">
+<!-- Navigation Tabs Bar -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-1.5 flex items-center justify-between overflow-x-auto no-scrollbar">
+<div class="flex items-center gap-1 min-w-max">
+<button class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-container text-on-primary font-title-md text-title-md font-semibold transition-all">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+<span>Pings &amp; Posts</span>
+<span class="px-1.5 py-0.2 bg-on-primary/20 rounded-full font-label-sm text-label-sm">184</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-title-md text-title-md transition-all">
+<span class="material-symbols-outlined text-[18px]">graphic_eq</span>
+<span>Audio Replays</span>
+<span class="px-1.5 py-0.2 bg-surface-container-highest text-on-surface-variant rounded-full font-label-sm text-label-sm">12</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-title-md text-title-md transition-all">
+<span class="material-symbols-outlined text-[18px]">perm_media</span>
+<span>Media &amp; Demos</span>
+<span class="px-1.5 py-0.2 bg-surface-container-highest text-on-surface-variant rounded-full font-label-sm text-label-sm">48</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-title-md text-title-md transition-all">
+<span class="material-symbols-outlined text-[18px]">bookmark</span>
+<span>Saved</span>
+<span class="material-symbols-outlined text-[14px] text-outline">lock</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-title-md text-title-md transition-all">
+<span class="material-symbols-outlined text-[18px]">groups</span>
+<span>Communities</span>
+<span class="px-1.5 py-0.2 bg-surface-container-highest text-on-surface-variant rounded-full font-label-sm text-label-sm">14</span>
+</button>
+</div>
+<div class="hidden sm:flex items-center pr-2 text-outline">
+<button class="p-1.5 rounded-lg hover:bg-surface-container-high text-on-surface-variant transition-colors" title="Filter stream">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+</button>
+</div>
+</div>
+<!-- Quick Post Status Prompt (Self Profile Feature) -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Avatar thumbnail of Julian Vance in minimalist style with soft studio lighting and dark round glasses." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDu9IxTvy4o4Oxki2vldRuW6sAKPabmgghrfQzwZ5Uetwsz-jeyjmDhFJ97ezSuWXowJZzuyPg9UfshwVj6jwZjSXJHpwMCWJj0XuTmbCdUFvK5fYphmXNfGuqqQU0apDodDLoeBDKSWo343SDAJo-iSVObsRlIOsfvk1Ut3I1Fv9AgB8PDOu-_HltlmjtvH7GWivHRIVghx0Luqd92TYG0GYbo5qHwC_b7pfK9s1tSNQ2AtD75GRAn">
+</div>
+<input class="flex-1 bg-surface-container-low hover:bg-surface-container rounded-full px-4 py-2.5 text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer" placeholder="Share a ping, soundbite, or UI drop to your circles..." type="text">
+<div class="flex items-center gap-1">
+<button class="p-2 rounded-full hover:bg-surface-container-high text-secondary transition-colors" title="Attach Audio Memo">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container-high text-primary transition-colors" title="Attach Media">
+<span class="material-symbols-outlined text-[20px]">image</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container-high text-tertiary transition-colors" title="Code / Token Snippet">
+<span class="material-symbols-outlined text-[20px]">code</span>
+</button>
+</div>
+</div>
+<!-- PINNED POST ITEM -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm hover:shadow-md transition-shadow relative">
+<!-- Pinned Tag Label -->
+<div class="flex items-center justify-between mb-3 text-label-md font-label-md text-primary font-semibold">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">push_pin</span>
+<span>PINNED TO TOP OF PROFILE</span>
+</div>
+<div class="flex items-center gap-1 text-outline">
+<button class="p-1 hover:text-on-surface rounded-full transition-colors" title="Post Options">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Post Author Header -->
+<div class="flex items-start justify-between gap-3 mb-3">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full overflow-hidden bg-surface-variant flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Julian Vance close up profile portrait with glasses and creative demeanor on a modern indigo backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8_WGjvEHpp8Jd3ilkEWVJUV85nKFff1CWe0DYyEKcZJfQlHgOgGO2BopmP4mQhaK1aZI4Bs2-eF63dfBY3CtN4wdE3H4f0h4XTJqYfz5VSJ_d9yOSLoH_ZEUWyICXVoVmynwcCUGV46zKSIecJ-rn5Mio67ZYyybDtRv35zk9RrU3FX7nNnSdiBWW18vEhoKNv_yYhYucJzebzjTB21PS8wzjujVR2WFE2p30UjCkbAUqSeo-VG29">
+</div>
+<div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-title-md text-title-md text-on-surface font-bold">Julian Vance</span>
+<span class="text-outline font-body-sm text-body-sm">@julianvance</span>
+<span class="text-outline">•</span>
+<span class="text-outline font-body-sm text-body-sm">2 days ago</span>
+</div>
+<div class="flex items-center gap-1 text-label-sm font-label-sm text-outline">
+<span class="material-symbols-outlined text-[13px]">public</span>
+<span>Public • In <span class="text-primary font-semibold">Design Systems Lab</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Post Content Text -->
+<div class="space-y-2 mb-4">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Pingpong Design Tokens v2.4 Release 🚀</h2>
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+              We just open-sourced the dynamic token graph powering Pingpong's spatial themes. Notice how luminous stratification adapts in real-time between high-density feeds and active audio stages without redraw friction.
+            </p>
+</div>
+<!-- Embedded Audio Commentary Snippet Box -->
+<div class="bg-surface-container-low rounded-xl p-3.5 mb-4 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3 flex-1 min-w-0">
+<button class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all flex-shrink-0 cursor-pointer">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between text-label-sm font-label-sm mb-1">
+<span class="font-bold text-on-surface truncate">Audio breakdown: What changed in v2.4</span>
+<span class="text-outline">1:24 min</span>
+</div>
+<!-- Mini inline SVG waveform -->
+<div class="w-full h-5 flex items-center gap-1">
+<div class="w-1 h-3 bg-secondary-container rounded-full"></div>
+<div class="w-1 h-4 bg-secondary-container rounded-full"></div>
+<div class="w-1 h-2 bg-secondary-container rounded-full"></div>
+<div class="w-1 h-5 bg-secondary-container rounded-full"></div>
+<div class="w-1 h-3 bg-secondary-container rounded-full"></div>
+<div class="w-1 h-4 bg-secondary-container/60 rounded-full"></div>
+<div class="w-1 h-2 bg-secondary-container/60 rounded-full"></div>
+<div class="w-1 h-4 bg-surface-container-highest rounded-full flex-1"></div>
+</div>
+</div>
+</div>
+<span class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-surface-container text-label-sm font-label-sm text-outline">Voice Note</span>
+</div>
+<!-- Code / Interactive Token Preview Card -->
+<div class="rounded-xl bg-inverse-surface text-on-primary-container p-4 font-mono text-body-sm overflow-x-auto mb-4">
+<div class="flex items-center justify-between text-outline-variant font-label-sm text-label-sm mb-2 border-b border-outline/20 pb-1.5">
+<span>tokens.json • Elevation Matrix</span>
+<span class="text-tertiary-fixed-dim">Compiled: OK</span>
+</div>
+<pre class="text-body-sm leading-relaxed text-inverse-on-surface"><code>"elevation-level-3": {
+  "shadow": "0 12px 32px -4px rgba(79, 70, 229, 0.08)",
+  "bloom": "var(--primary-container)",
+  "luminous-edge": "inset 0 1px 0 0 rgba(255, 255, 255, 0.80)"
+}</code></pre>
+</div>
+<!-- Engagement Footer Row -->
+<div class="flex items-center justify-between pt-2 text-body-sm font-body-sm text-outline">
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-1.5 hover:text-secondary transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-[20px] text-secondary group-hover:scale-110 transition-transform" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-bold text-on-surface">342</span>
+</button>
+<button class="flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">chat_bubble</span>
+<span>48</span>
+</button>
+<button class="flex items-center gap-1.5 hover:text-tertiary transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">repeat</span>
+<span>19</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-1 hover:text-on-surface transition-colors" title="Bookmark">
+<span class="material-symbols-outlined text-[20px]">bookmark_border</span>
+</button>
+<button class="p-1 hover:text-on-surface transition-colors" title="Share Ping">
+<span class="material-symbols-outlined text-[20px]">share</span>
+</button>
+</div>
+</div>
+</div>
+<!-- RECENT POST ITEM -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm hover:shadow-md transition-shadow">
+<!-- Post Author Header -->
+<div class="flex items-start justify-between gap-3 mb-3">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full overflow-hidden bg-surface-variant flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Julian Vance speaking during an audio room with headset and microphone, bright natural atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTm0ieCAaDG4erHz0hhRc-K55tuXSiC3ZkqsO2QTqBqNYy0wynOUiNkz1LoLVRyKQxUO5fDZMOYyHvYVBNKDJQHKoXqWFn_ynyQBPMyfmWwwQtvuxtiR3LMjg6C-rFusStjB8Zup37nDr5pMAzDLVW9iX8J_XvJrBXxwaLSqhZw-NrvqW7SbDPfR2R5vllNWdxLvzTX6YFx65SiB29GXmquuVDLY6PgftYo0JdHux9hQJEGh2Av8YR">
+</div>
+<div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-title-md text-title-md text-on-surface font-bold">Julian Vance</span>
+<span class="text-outline font-body-sm text-body-sm">@julianvance</span>
+<span class="text-outline">•</span>
+<span class="text-outline font-body-sm text-body-sm">Yesterday</span>
+</div>
+<div class="flex items-center gap-1 text-label-sm font-label-sm text-outline">
+<span class="material-symbols-outlined text-[13px]">graphic_eq</span>
+<span>Audio Room Recap • 44 Listeners</span>
+</div>
+</div>
+</div>
+<button class="p-1 text-outline hover:text-on-surface rounded-full transition-colors">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+<!-- Post Content Text -->
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed mb-4">
+            Exploring spatial audio UI nodes in canvas-based workspaces. How do you communicate listener proximity and active microphone focus without adding screen clutter? Here is the prototype canvas we tested live during today's sync:
+          </p>
+<!-- Media container with image placeholder -->
+<div class="relative w-full h-72 sm:h-80 rounded-xl overflow-hidden mb-4 bg-surface-container-low shadow-inner">
+<img class="w-full h-full object-cover" data-alt="High resolution modern UI screenshot showing a spatial audio node interface with circular avatar clusters, radiating purple sound waves, dynamic gradient sound meters, sleek light-mode floating glass hud on desktop canvas." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMkjpmQZYPpYLeoYegX65ZkQjAnbIAo-KyN8Hm-OEyDNeDZrvS6wrnvWu_hof3UxU-XWLE-y9Ev3etGB-LSwuaNQaRe9pfCoAL1krROfjm9h7j_wkhJm7hYh9tExT84gLPsovN-3NPcCHm6E0I1UQocgHbs0blx0Xgbqq0XMFzkFzy0lLjWts7gI_hOVlT0f2zPYZcK-wWrZUuzaPQ-lWx4dWZ6NrLi3VRhEEorgt3XxXh9Yt3RqKl">
+<div class="absolute bottom-3 left-3 bg-inverse-surface/85 backdrop-blur-md px-3 py-1 rounded-full text-on-primary font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">brush</span>
+<span>Interactive Figma Prototype Demo</span>
+</div>
+</div>
+<!-- Post Interaction Bar -->
+<div class="flex items-center justify-between pt-2 text-body-sm font-body-sm text-outline">
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-1.5 hover:text-secondary transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-[20px] text-secondary group-hover:scale-110 transition-transform" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-bold text-on-surface">189</span>
+</button>
+<button class="flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">chat_bubble</span>
+<span>27</span>
+</button>
+<button class="flex items-center gap-1.5 hover:text-tertiary transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">repeat</span>
+<span>8</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-1 hover:text-on-surface transition-colors" title="Bookmark">
+<span class="material-symbols-outlined text-[20px]">bookmark_border</span>
+</button>
+<button class="p-1 hover:text-on-surface transition-colors" title="Share Ping">
+<span class="material-symbols-outlined text-[20px]">share</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Profile Rail & Contextual Sidebar (4 Cols on Desktop) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- Profile Completion & Self Insights Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Profile Strength</h3>
+<span class="font-title-md text-title-md font-bold text-primary">95%</span>
+</div>
+<!-- Progress bar -->
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden mb-3">
+<div class="h-full bg-primary-container rounded-full" style="width: 95%"></div>
+</div>
+<p class="font-body-sm text-body-sm text-outline mb-4">
+            Almost full! Add a secondary portfolio link or connect your Dribbble account to reach 100%.
+          </p>
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer group">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px]">add_link</span>
+<span class="font-title-md text-title-md text-on-surface text-[14px]">Add secondary portfolio link</span>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:translate-x-0.5 transition-transform text-[18px]">chevron_right</span>
+</div>
+</div>
+<!-- Active Voice Rooms Julian Frequents -->
+<div class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-title-md text-title-md font-bold text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">graphic_eq</span>
+<span>Frequent Voice Stages</span>
+</h3>
+<span class="font-label-sm text-label-sm text-primary font-bold cursor-pointer hover:underline">Explore</span>
+</div>
+<div class="space-y-3">
+<!-- Stage Item 1 -->
+<div class="p-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-2">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-ping"></span> Live Now
+                </span>
+<span class="font-label-sm text-label-sm text-outline">18 speaking • 142 listening</span>
+</div>
+<h4 class="font-title-md text-title-md text-on-surface font-bold truncate">Design Systems Lab: Daily Sync</h4>
+<p class="font-body-sm text-body-sm text-outline line-clamp-1 mb-2">Discussing variable mode swaps and layout tokens</p>
+<div class="flex items-center justify-between pt-1">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="inline-block h-6 w-6 rounded-full ring-2 ring-surface-container-lowest bg-surface-dim"></div>
+<div class="inline-block h-6 w-6 rounded-full ring-2 ring-surface-container-lowest bg-primary-fixed"></div>
+<div class="inline-block h-6 w-6 rounded-full ring-2 ring-surface-container-lowest bg-secondary-fixed"></div>
+</div>
+<button class="px-3 py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-bold shadow-sm hover:scale-105 active:scale-95 transition-all">
+                  Hop In
+                </button>
+</div>
+</div>
+<!-- Stage Item 2 -->
+<div class="p-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer">
+<div class="flex items-center justify-between mb-2">
+<span class="text-label-sm font-label-sm text-outline font-semibold">Scheduled for Tomorrow 4:00 PM</span>
+</div>
+<h4 class="font-title-md text-title-md text-on-surface font-bold truncate">Motion &amp; Micro-interactions</h4>
+<p class="font-body-sm text-body-sm text-outline line-clamp-1">With guest sound architects from Acme and Pingpong</p>
+<div class="flex items-center justify-between pt-2">
+<span class="text-label-sm font-label-sm text-primary font-semibold">Julian is Co-Host</span>
+<button class="p-1 text-outline hover:text-primary transition-colors" title="Set Reminder">
+<span class="material-symbols-outlined text-[18px]">notifications_active</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Mutual Collaborators & Circle Connections -->
+<div class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Top Collaborators</h3>
+<p class="font-body-sm text-body-sm text-outline">People you ping and drop in with most</p>
+</div>
+<button class="font-label-sm text-label-sm text-primary font-bold hover:underline cursor-pointer">See 842</button>
+</div>
+<div class="space-y-3">
+<!-- Connection 1 -->
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-10 h-10 rounded-full bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Portrait photo of Maya Lin, front-end design technologist with bright friendly expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwT-GKr2G8glctkF2c6GnT9ztu5KxQCrGhcpqIXTDgmCHzoJHstLAvpG7UVG77qBS0Gj3O8f9ftbeC2sFjzOOs5EVWnJ1DlOTPunxsx7g6ub3figBcN_h7J12KnOs3zAIFL7_xg5zprM9nPMdWeLExEMDTyQRXC4qjcqp6-DmDIzu6MZl3g2b9DCUqYFmoadUtbNDfeLs1ldYE5lvk2uVrFey0quWMz7yU6o2McpaBNGXfRiL7jeNf">
+</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface font-bold text-[14px]">Maya Lin</h4>
+<p class="font-body-sm text-body-sm text-outline truncate max-w-[130px]">UI Engineering Lead</p>
+</div>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container-high text-primary transition-colors cursor-pointer" title="Direct Ping">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</button>
+</div>
+<!-- Connection 2 -->
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-10 h-10 rounded-full bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Portrait photo of Devante Cole, sound designer and software engineer." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB167HDrP1-FTfcL7JpZoKPM0EulJ3cW3tQ5L4t_pkRuli1WD3dSqFSR_NYir4UjW5PylYg0jITAYp0pyC9stuYsjotBgH1lnqQWm8NPU_QkeE3BUdxK53m_ednnnImR3hzhWSnRZlL6XcayzO_ynJrYtSYp2_w2LPjacmf88-sgb-m_5QLrDqazTUQvqTrWjyOqIyzxtbZFp0a3LTmLaGUCE2ade0-U0nNcpTH4YEvLYMfiD5IXmFZ">
+</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface font-bold text-[14px]">Devante Cole</h4>
+<p class="font-body-sm text-body-sm text-outline truncate max-w-[130px]">Audio Experience Lead</p>
+</div>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container-high text-primary transition-colors cursor-pointer" title="Direct Ping">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</button>
+</div>
+<!-- Connection 3 -->
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-10 h-10 rounded-full bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Portrait photo of Elena Rostova, product strategist." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLx-gWojcuci3_BU_BRcrjbr26y6iyDjtWFV4InFndAglXzpjxMyspvckVEPHtwZcYe8gt16SsR-W9PKgmLq_00Z8Dn0heUJvLqWpq1x0LzVl4ierhvXV-1j6iWZoZaDwI9QdNvnjGPMMx5aVlggvaw6Zo8ieWAIUT2iYc7qPeWhGEbBAuFTaLpuG3ddlBFrY8qzJwO6FhLaPK4KckcsLHp1xzKVQBM7cO-qyFs8KOZbMSCzRAf1vY">
+</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-outline ring-2 ring-surface-container-lowest"></span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface font-bold text-[14px]">Elena Rostova</h4>
+<p class="font-body-sm text-body-sm text-outline truncate max-w-[130px]">Systems Architect</p>
+</div>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container-high text-primary transition-colors cursor-pointer" title="Direct Ping">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Connected Services & Integrations -->
+<div class="bg-surface-container-lowest rounded-2xl p-5 shadow-sm">
+<h3 class="font-title-md text-title-md font-bold text-on-surface mb-3">Connected Integrations</h3>
+<div class="space-y-2.5">
+<!-- Spotify Now Playing / Integration -->
+<div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[20px]">music_note</span>
+</div>
+<div class="min-w-0">
+<p class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Listening on Spotify</p>
+<p class="font-title-md text-title-md text-on-surface font-semibold text-[13px] truncate">Tycho • Awake (Live)</p>
+</div>
+</div>
+<span class="flex h-2 w-2 rounded-full bg-tertiary animate-pulse"></span>
+</div>
+<!-- Figma -->
+<div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">design_services</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface font-semibold text-[13px]">Figma Workspace</p>
+<p class="font-body-sm text-body-sm text-outline">@julian-acme</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">Active</span>
+</div>
+<!-- GitHub -->
+<div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</div>
+<div>
+<p class="font-title-md text-title-md text-on-surface font-semibold text-[13px]">GitHub Code</p>
+<p class="font-body-sm text-body-sm text-outline">@julianvance</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">Synced</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Micro-interaction script for Public Preview Mode toggle -->
+<script>
+    function togglePublicPreview() {
+      const banner = document.getElementById('viewer-mode-bar');
+      const btn = document.getElementById('preview-btn');
+      if (banner.dataset.mode === 'public') {
+        banner.dataset.mode = 'self';
+        banner.classList.remove('bg-secondary-fixed');
+        banner.classList.add('bg-surface-container-high');
+        btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">visibility</span><span>Preview Public View</span>';
+      } else {
+        banner.dataset.mode = 'public';
+        banner.classList.remove('bg-surface-container-high');
+        banner.classList.add('bg-secondary-fixed');
+        btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">arrow_back</span><span>Back to My View</span>';
+      }
+    }
+  </script>
+</div></main>
+</body></html>

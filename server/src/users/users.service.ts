@@ -52,6 +52,15 @@ export class UsersService {
         bio: true,
         createdAt: true,
         selectedCategories: true,
+        _count: {
+          select: {
+            posts: true,
+            memberships: true,
+            ownedServers: true,
+            sentRequests: { where: { status: "ACCEPTED" } },
+            receivedRequests: { where: { status: "ACCEPTED" } },
+          },
+        },
       },
     });
 
@@ -59,7 +68,68 @@ export class UsersService {
       throw new BadRequestException("User not found");
     }
 
-    return user;
+    const friendships = await this.prisma.friendship.findMany({
+      where: {
+        status: "ACCEPTED",
+        OR: [{ requesterId: userId }, { receiverId: userId }],
+      },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      select: {
+        requester: { select: { id: true, username: true, avatar: true, bio: true } },
+        receiver: { select: { id: true, username: true, avatar: true, bio: true } },
+      },
+    });
+
+    const totalFriends = user._count.sentRequests + user._count.receivedRequests;
+    const topCollaborators = friendships.map((friendship) =>
+      friendship.requester.id === userId ? friendship.receiver : friendship.requester,
+    );
+
+    return {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      avatar: user.avatar,
+      bio: user.bio,
+      createdAt: user.createdAt,
+      selectedCategories: user.selectedCategories,
+      stats: {
+        postCount: user._count.posts,
+        friendCount: totalFriends,
+        communityCount: user._count.memberships + user._count.ownedServers,
+      },
+      topCollaborators,
+    };
+  }
+
+  async getMyPosts(userId: string) {
+    const posts = await this.prisma.post.findMany({
+      where: { authorId: userId },
+      orderBy: { createdAt: "desc" },
+      include: {
+        author: { select: { id: true, username: true, avatar: true } },
+        attachments: true,
+        likes: {
+          where: { userId },
+          select: { userId: true },
+        },
+        _count: { select: { likes: true, comments: true } },
+      },
+    });
+
+    return posts.map((post) => ({
+      id: post.id,
+      content: post.content,
+      attachments: post.attachments,
+      createdAt: post.createdAt,
+      author: post.author,
+      isLiked: post.likes.length > 0,
+      stats: {
+        likeCount: post._count.likes,
+        commentCount: post._count.comments,
+      },
+    }));
   }
 
   async updateMe(userId: string, data: any) {

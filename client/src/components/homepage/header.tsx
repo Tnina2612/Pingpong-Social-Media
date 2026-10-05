@@ -108,8 +108,8 @@ export const HomePageHeader = () => {
             <MessageCircle className="size-5" />
           </Link>
           <NotificationsDropdown />
-          <button
-            type="button"
+          <Link
+            to="/homepage/profile"
             aria-label="Open profile menu"
             className="relative ml-1 flex rounded-full outline-none focus:ring-2 focus:ring-[#3525cd]/40"
           >
@@ -119,7 +119,7 @@ export const HomePageHeader = () => {
               className="size-8 rounded-full object-cover"
             />
             <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-[#005338] ring-2 ring-white" />
-          </button>
+          </Link>
         </div>
       </div>
     </header>

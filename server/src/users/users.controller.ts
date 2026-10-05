@@ -48,14 +48,18 @@ export class UsersController {
     return this.userService.getMe(userID);
   }
 
+  @ApiOperation({ summary: "Get posts authored by the current user" })
+  @ApiResponse({ status: 200, description: "Current user's posts returned" })
+  @Get("me/posts")
+  async getMyPosts(@GetUser("id") userID: string) {
+    return this.userService.getMyPosts(userID);
+  }
+
   @ApiOperation({ summary: "Update current user profile" })
   @ApiBody({ type: UpdateUserDto })
   @ApiResponse({ status: 200, description: "User profile updated" })
   @Patch("me")
-  async updateMe(
-    @GetUser("id") userID: string,
-    @Body() dto: UpdateUserDto,
-  ) {
+  async updateMe(@GetUser("id") userID: string, @Body() dto: UpdateUserDto) {
     return this.userService.updateMe(userID, dto);
   }
 
