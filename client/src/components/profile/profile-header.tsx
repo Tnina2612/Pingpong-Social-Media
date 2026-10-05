@@ -45,6 +45,8 @@ export const ProfileHeader = ({ profile, onEdit, variant = "owner" }: Props) => 
         <div className="absolute -top-20 -right-16 size-80 rounded-full bg-[#fd6a49]/20 blur-3xl" />
         <div className="absolute -bottom-24 -left-12 size-80 rounded-full bg-[#4f46e5]/20 blur-3xl" />
         <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(circle_at_25%_30%,white_0,transparent_32%),radial-gradient(circle_at_72%_65%,white_0,transparent_28%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent via-white/20 to-white/75" />
+        <div className="pointer-events-none absolute inset-x-8 bottom-0 h-5 bg-white/45 blur-xl" />
         {variant === "owner" && (
           <button
             type="button"
@@ -53,9 +55,6 @@ export const ProfileHeader = ({ profile, onEdit, variant = "owner" }: Props) => 
             <Camera className="size-4 text-[#777587]" /> Edit Banner
           </button>
         )}
-        <div className="absolute bottom-3 left-4 flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#777587] shadow-sm sm:left-6">
-          <CheckCircle2 className="size-3.5 text-[#3525cd]" /> pingpong.com/{handle}
-        </div>
       </div>
 
       <div className="relative px-4 pt-0 pb-6 sm:px-8">

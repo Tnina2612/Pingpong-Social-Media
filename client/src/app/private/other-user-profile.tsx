@@ -1,4 +1,4 @@
-import { Eye, Filter, Image, MessageSquareText, Mic, Network, Users } from "lucide-react";
+import { Filter, Image, MessageSquareText, Mic, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { OtherUserProfileSidebar, ProfileHeader, ProfilePost } from "@/components/profile";
@@ -47,35 +47,6 @@ export const OtherUserProfilePage = () => {
 
   return (
     <div className="h-full overflow-y-auto overscroll-contain bg-[#f8f9ff] [scrollbar-color:#c7c4d8_transparent] [scrollbar-width:thin]">
-      <div className="flex min-h-11 items-center bg-[#dce9ff]/70 px-5 py-2 text-[13px] shadow-sm backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center gap-2 sm:gap-3">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[#464555] uppercase">
-            <span className="flex size-5 items-center justify-center rounded-full bg-[#3525cd]/10 text-[#3525cd]">
-              <Eye className="size-3.5" />
-            </span>
-            Public View
-          </span>
-          <span className="text-[#c7c4d8]">•</span>
-          <span className="flex items-center gap-1.5 font-medium">
-            <Network className="size-4 text-[#005338]" />
-            {profile.relationship?.status === "ACCEPTED"
-              ? `You and ${profile.username} are connected`
-              : `You're viewing ${profile.username}'s public profile`}
-          </span>
-          {profile.mutualConnectionCount > 0 && (
-            <>
-              <span className="hidden text-[#c7c4d8] sm:inline">•</span>
-              <span className="hidden text-[#464555] sm:inline">
-                {profile.mutualConnectionCount} Mutual Connections
-              </span>
-            </>
-          )}
-          <span className="ml-auto hidden text-[11px] text-[#777587] md:inline">
-            Profile ID: #{profile.id.slice(0, 8).toUpperCase()}
-          </span>
-        </div>
-      </div>
-
       <div className="mx-auto w-full max-w-[1400px] px-4 py-4 sm:px-5">
         <ProfileHeader key={profile.id} profile={profile} variant="visitor" />
 
