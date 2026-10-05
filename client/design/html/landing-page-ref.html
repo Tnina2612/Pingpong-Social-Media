@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_blank" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"outline":"#777587","surface-variant":"#d3e4fe","surface-container-highest":"#d3e4fe","on-surface":"#0b1c30","on-primary-fixed-variant":"#3323cc","primary":"#3525cd","on-tertiary":"#ffffff","on-secondary":"#ffffff","secondary":"#ae3115","surface-tint":"#4d44e3","outline-variant":"#c7c4d8","on-tertiary-fixed":"#002113","tertiary":"#005338","inverse-surface":"#213145","on-surface-variant":"#464555","inverse-primary":"#c3c0ff","on-secondary-fixed-variant":"#8c1900","error":"#ba1a1a","surface-dim":"#cbdbf5","secondary-fixed-dim":"#ffb4a3","on-primary-container":"#dad7ff","on-primary-fixed":"#0f0069","surface-container-low":"#eff4ff","on-tertiary-fixed-variant":"#005236","primary-container":"#4f46e5","error-container":"#ffdad6","tertiary-container":"#006e4b","surface":"#f8f9ff","on-background":"#0b1c30","surface-container":"#e5eeff","primary-fixed-dim":"#c3c0ff","on-secondary-container":"#640f00","surface-container-lowest":"#ffffff","on-secondary-fixed":"#3d0600","tertiary-fixed-dim":"#4edea3","secondary-fixed":"#ffdad2","inverse-on-surface":"#eaf1ff","on-tertiary-container":"#67f4b7","secondary-container":"#fd6a49","on-error":"#ffffff","on-error-container":"#93000a","on-primary":"#ffffff","surface-container-high":"#dce9ff","primary-fixed":"#e2dfff","surface-bright":"#f8f9ff","tertiary-fixed":"#6ffbbe","background":"#f8f9ff"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"margin":"2rem","space-md":"1rem","space-sm":"0.5rem","space-xl":"2.5rem","space-lg":"1.5rem","margin-mobile":"1rem","gutter-mobile":"0.75rem","gutter":"1.25rem","space-xs":"0.25rem"},fontFamily:{"body-lg":["DM Sans"],"headline-sm":["DM Sans"],"body-md":["DM Sans"],"headline-md":["DM Sans"],"headline-lg":["DM Sans"],"title-md":["DM Sans"],"label-sm":["DM Sans"],"headline-lg-mobile":["DM Sans"],"display-xl-mobile":["DM Sans"],"display-xl":["DM Sans"],"body-sm":["DM Sans"],"label-md":["DM Sans"]},fontSize:{"body-lg":["16px",{lineHeight:"26px",letterSpacing:"0em",fontWeight:"400"}],"headline-sm":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"22px",letterSpacing:"0em",fontWeight:"400"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}],"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"title-md":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"headline-lg-mobile":["26px",{lineHeight:"34px",letterSpacing:"-0.015em",fontWeight:"700"}],"display-xl-mobile":["38px",{lineHeight:"44px",letterSpacing:"-0.025em",fontWeight:"700"}],"display-xl":["56px",{lineHeight:"64px",letterSpacing:"-0.03em",fontWeight:"700"}],"body-sm":["13px",{lineHeight:"18px",letterSpacing:"0.005em",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}]}}}}</script><style>html,body{min-height:1024px}</style></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><main class="w-full bg-surface min-h-screen flex items-center justify-center p-gutter"><div class="flex flex-col w-full">
+<!-- Interactive & Living Style Enhancements -->
+<style>
+    @keyframes pulseSlow {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 0.7; }
+    }
+    @keyframes waveBar {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 5s ease-in-out infinite;
+    }
+    .voice-bar {
+      animation: waveBar 1.2s ease-in-out infinite;
+    }
+  </style>
+<!-- Top Announcement Bar -->
+<div class="w-full flex items-center justify-center py-2.5 px-margin bg-surface-container-low text-on-surface">
+<div class="flex items-center gap-space-sm font-label-md text-label-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-surface animate-ping"></span>
+        v2.4 Released
+      </span>
+<span class="text-on-surface-variant">Spatial Audio 2.0 &amp; Unified Canvas feeds are now live.</span>
+<a class="font-title-md text-title-md text-primary hover:text-primary-container transition-colors inline-flex items-center gap-0.5" href="#preview">
+        Tour the update
+        <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Hero Section -->
+<section class="relative w-full overflow-hidden pt-space-xl pb-24 px-margin">
+<!-- Atmospheric Ambient Blooms -->
+<div class="absolute top-12 left-1/2 -translate-x-1/2 w-[720px] h-[340px] bg-gradient-to-r from-primary/10 via-secondary-container/15 to-primary-container/10 blur-3xl pointer-events-none -z-10 rounded-full animate-pulse-slow"></div>
+<div class="max-w-6xl mx-auto flex flex-col items-center text-center">
+<!-- Brand Pill -->
+<div class="inline-flex items-center gap-2 px-space-md py-1.5 rounded-full bg-surface-container shadow-sm mb-space-lg">
+<div class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-tertiary"></span>
+</div>
+<span class="font-label-md text-label-md text-on-surface tracking-wide uppercase font-semibold">The Social Kinetic Network</span>
+<span class="text-outline-variant">•</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Pingpong 2026</span>
+</div>
+<!-- Main Headline -->
+<h1 class="font-display-xl text-display-xl tracking-tight text-on-surface max-w-4xl">
+        Find your people. <br/>
+<span class="bg-gradient-to-r from-primary via-primary-container to-secondary-container bg-clip-text text-transparent">
+          Keep the conversation moving.
+        </span>
+</h1>
+<!-- Subheading -->
+<p class="mt-space-md font-body-lg text-body-lg text-on-surface-variant max-w-2xl text-balance">
+        The hybrid social platform combining a personalized media feed with real-time community chat, high-fidelity voice rooms, and spontaneous video hangouts.
+      </p>
+<!-- Action Cluster -->
+<div class="mt-space-xl flex flex-wrap items-center justify-center gap-space-md w-full">
+<button class="px-7 py-3.5 rounded-full bg-primary text-on-primary font-title-md text-title-md shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2 group">
+<span>Get Started Free</span>
+<span class="material-symbols-outlined transition-transform group-hover:translate-x-1">arrow_forward</span>
+</button>
+<a class="px-6 py-3.5 rounded-full bg-surface-container-lowest text-on-surface font-title-md text-title-md shadow-md hover:bg-surface-container-low transition-all flex items-center gap-3" href="#live-communities">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-80"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-tertiary"></span>
+</span>
+<span>Explore Live Communities</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">4,820 online</span>
+</a>
+</div>
+<!-- Hero Product Composite Mockup -->
+<div class="relative mt-16 w-full max-w-5xl rounded-3xl bg-surface-container-low p-3 md:p-5 shadow-2xl" id="preview">
+<!-- Inner Application Surface -->
+<div class="relative w-full rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col md:flex-row min-h-[520px]">
+<!-- Mock Sidebar: Space & Channel Tree -->
+<div class="hidden md:flex flex-col w-64 bg-surface-container-low p-space-md justify-between">
+<div class="flex flex-col gap-space-md">
+<!-- Channel Header -->
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-on-primary font-bold">
+                    P
+                  </div>
+<div>
+<div class="font-title-md text-title-md text-on-surface leading-none">Studio Collective</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">3,240 members</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">expand_more</span>
+</div>
+<!-- Channel List -->
+<div class="flex flex-col gap-1 mt-2">
+<div class="px-2.5 py-1.5 rounded-lg bg-surface-variant text-on-primary-fixed-variant font-title-md text-title-md flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">tag</span>
+<span>showcase-critique</span>
+</div>
+<span class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary font-label-sm text-label-sm">3</span>
+</div>
+<div class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-title-md text-title-md flex items-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-[18px]">tag</span>
+<span>generative-ai</span>
+</div>
+<div class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-title-md text-title-md flex items-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+<span>general-chit-chat</span>
+</div>
+</div>
+<!-- Active Voice Channel Section -->
+<div class="mt-4 flex flex-col gap-2">
+<div class="font-label-sm text-label-sm text-outline tracking-wider uppercase px-2 font-semibold">Live Stage &amp; Audio</div>
+<div class="p-3 rounded-xl bg-surface-container flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[20px]">graphic_eq</span>
+<span class="font-title-md text-title-md text-on-surface">Design Critique #42</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-tertiary text-on-tertiary font-label-sm text-label-sm">LIVE</span>
+</div>
+<!-- Speaking Avatar Stack -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex -space-x-2">
+<img class="w-7 h-7 rounded-full ring-2 ring-surface object-cover" data-alt="Portrait photo of a young female product designer smiling with headphones on in a softly lit modern studio, cool indigo backdrop." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<img class="w-7 h-7 rounded-full ring-2 ring-surface object-cover" data-alt="Portrait photo of a creative director man with dark framed glasses, natural daylight studio portrait, minimalist aesthetic." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<img class="w-7 h-7 rounded-full ring-2 ring-surface object-cover" data-alt="Portrait photo of an Asian digital artist woman looking focused, vibrant neon interior lighting, creative atmosphere." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div class="w-7 h-7 rounded-full bg-surface-variant text-primary font-label-sm text-label-sm flex items-center justify-center font-bold ring-2 ring-surface">
+                        +14
+                      </div>
+</div>
+<!-- Audio Equalizer Waveform -->
+<div class="flex items-end gap-0.5 h-5 px-2">
+<span class="voice-bar w-1 bg-tertiary rounded-full" style="animation-delay: 0.1s"></span>
+<span class="voice-bar w-1 bg-tertiary rounded-full" style="animation-delay: 0.3s"></span>
+<span class="voice-bar w-1 bg-tertiary rounded-full" style="animation-delay: 0.2s"></span>
+<span class="voice-bar w-1 bg-tertiary rounded-full" style="animation-delay: 0.4s"></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Current User Strip -->
+<div class="flex items-center justify-between p-2 rounded-xl bg-surface-container">
+<div class="flex items-center gap-2.5">
+<div class="relative">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Modern close up avatar of a designer with neat hairstyle in vibrant contemporary lighting with cool blue rim light." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface"></span>
+</div>
+<div class="text-left">
+<div class="font-title-md text-title-md text-on-surface leading-none">kieran.design</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Speaking in #critique</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline hover:text-on-surface cursor-pointer">mic</span>
+</div>
+</div>
+<!-- Main Dynamic Stage: Feed + Synchronous Chat Interaction -->
+<div class="flex-1 flex flex-col justify-between bg-surface-container-lowest p-4 md:p-6 overflow-hidden">
+<!-- Channel Header Bar -->
+<div class="flex items-center justify-between pb-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[24px]">tag</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">showcase-critique</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Share work-in-progress, interactive prototypes, and get live feedback.</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary font-label-md text-label-md flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">videocam</span>
+<span>Join Stage</span>
+</button>
+</div>
+</div>
+<!-- Stage Stream Item Card -->
+<div class="flex-1 flex flex-col gap-4 overflow-hidden py-2">
+<!-- Rich Media Post -->
+<div class="p-4 md:p-5 rounded-2xl bg-surface-container-low shadow-sm flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="High quality studio portrait avatar of an interactive designer, clean lighting, smiling confidently against neutral gray." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface">Elena Rostova</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm">Core Member</span>
+<span class="font-body-sm text-body-sm text-outline">12m ago</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Exploring 3D kinetic transitions for our new community mobile client. Thoughts on momentum curve?</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">more_horiz</span>
+</div>
+<!-- Attached Media Asset -->
+<div class="relative w-full h-48 md:h-56 rounded-xl overflow-hidden shadow-inner">
+<img class="w-full h-full object-cover" data-alt="Futuristic mobile interface design showing vibrant glowing 3D spheres, sleek typography, clean glass translucent cards, electric blue and coral ambient lighting." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-inverse-surface/80 backdrop-blur-md text-inverse-on-surface font-label-sm text-label-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]">view_in_ar</span>
+<span>Interactive Prototype</span>
+</div>
+</div>
+<!-- Card Actions -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px] text-secondary-container">local_fire_department</span>
+<span>84</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px] text-primary">chat_bubble</span>
+<span>28 replies</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px]">sync_alt</span>
+<span>12</span>
+</button>
+</div>
+<div class="flex items-center -space-x-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant mr-2">9 friends reacted</span>
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center">⚡</span>
+<span class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary font-label-sm text-label-sm flex items-center justify-center">🎯</span>
+</div>
+</div>
+</div>
+<!-- Inline Thread / Quick Ping Response -->
+<div class="flex items-start gap-3 pl-4 md:pl-6">
+<img class="w-7 h-7 rounded-full object-cover mt-0.5" data-alt="Portrait avatar of a senior front-end developer with short beard, warm indoor ambient light." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div class="flex-1 p-3 rounded-2xl bg-surface-container text-on-surface font-body-md text-body-md shadow-sm">
+<div class="flex items-center gap-2 mb-1">
+<span class="font-title-md text-title-md text-primary">Marcus Vance</span>
+<span class="font-label-sm text-label-sm text-outline">Just now</span>
+</div>
+                  The ease-out spring feels super responsive! Just dropped a live audio note in the room detailing the timing tokens.
+                </div>
+</div>
+</div>
+<!-- Composer Simulation -->
+<div class="mt-2 p-2 rounded-2xl bg-surface-container-low flex items-center gap-2">
+<button class="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+</button>
+<div class="flex-1 px-3 py-1.5 rounded-xl bg-surface-container-lowest font-body-md text-body-md text-on-surface-variant flex items-center justify-between">
+<span>Message #showcase-critique or @mention someone...</span>
+<span class="material-symbols-outlined text-outline text-[18px]">sentiment_satisfied</span>
+</div>
+<button class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[20px]">send</span>
+</button>
+</div>
+</div>
+<!-- Contextual Floating Live Stage Overlay (Desktop) -->
+<div class="hidden lg:flex flex-col w-72 bg-surface-container p-space-md justify-between">
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="font-title-md text-title-md text-on-surface">Voice Stage #42</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary font-label-sm text-label-sm font-bold">18 LISTENING</span>
+</div>
+<!-- Speaker Video Feeds (Mini Grid) -->
+<div class="grid grid-cols-2 gap-2 mt-2">
+<div class="relative h-28 rounded-xl overflow-hidden bg-on-surface/90 shadow-md">
+<img class="w-full h-full object-cover" data-alt="Over the shoulder shot of a female designer speaking during a video call, wearing white headphones with subtle studio lights." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-tertiary-fixed text-[12px]">mic</span>
+<span>Elena R.</span>
+</div>
+</div>
+<div class="relative h-28 rounded-xl overflow-hidden bg-on-surface/90 shadow-md">
+<img class="w-full h-full object-cover" data-alt="Portrait video view of male speaker in creative loft office, warm daylight from large window, looking toward the camera." src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg"/>
+<div class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-outline-variant text-[12px]">mic_off</span>
+<span>David H.</span>
+</div>
+</div>
+</div>
+<!-- Realtime Discussion Activity -->
+<div class="mt-3 flex flex-col gap-2">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Stage Chat</span>
+<div class="text-body-sm font-body-sm text-on-surface-variant flex flex-col gap-1.5">
+<p><strong class="text-on-surface font-title-md text-title-md">Nia:</strong> Loving the subtle bounce on open.</p>
+<p><strong class="text-on-surface font-title-md text-title-md">Ray:</strong> Can we see the dark mode toggle?</p>
+</div>
+</div>
+</div>
+<!-- Floating Stage Call HUD Inside Card -->
+<div class="p-2.5 rounded-full bg-surface-container-lowest shadow-lg flex items-center justify-around">
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</button>
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">videocam</span>
+</button>
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">screen_share</span>
+</button>
+<button class="w-9 h-9 rounded-full bg-error text-on-error flex items-center justify-center shadow-md hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[18px]">call_end</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Metric Badges Bar -->
+<section class="w-full py-12 px-margin bg-surface-container-low">
+<div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+<div class="flex flex-col items-center">
+<div class="font-headline-lg text-headline-lg text-primary">250K+</div>
+<div class="font-title-md text-title-md text-on-surface mt-1">Daily Conversations</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Real-time sync exchanges</div>
+</div>
+<div class="flex flex-col items-center">
+<div class="font-headline-lg text-headline-lg text-secondary-container">12,000+</div>
+<div class="font-title-md text-title-md text-on-surface mt-1">Active Circles</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">From tech to street culture</div>
+</div>
+<div class="flex flex-col items-center">
+<div class="font-headline-lg text-headline-lg text-tertiary">99.98%</div>
+<div class="font-title-md text-title-md text-on-surface mt-1">Uptime Reliability</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Global low-latency edge</div>
+</div>
+<div class="flex flex-col items-center">
+<div class="font-headline-lg text-headline-lg text-on-surface">48ms</div>
+<div class="font-title-md text-title-md text-on-surface mt-1">Spatial Audio Latency</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Natural voice cadence</div>
+</div>
+</div>
+</section>
+<!-- Value Proposition Grid (3 Columns Bento) -->
+<section class="w-full py-20 px-margin bg-surface">
+<div class="max-w-6xl mx-auto flex flex-col gap-12">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Engineered for Frictionless Flow</span>
+<h2 class="mt-2 font-headline-lg text-headline-lg text-on-surface">The Best of Synchronous &amp; Asynchronous Social</h2>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-md">
+          Traditional platforms force you to choose between slow social scrolling or overwhelming chat feeds. Pingpong eliminates the friction.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+<!-- Card 1 -->
+<div class="p-8 rounded-3xl bg-surface-container-low shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+<div class="flex flex-col gap-4">
+<div class="w-14 h-14 rounded-2xl bg-surface-container-lowest shadow-sm flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[32px]">view_timeline</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Infinite Feed, Zero Algorithmic Clutter</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Chronological feeds shaped by authentic creator circles. High-resolution multi-aspect galleries, nested conversational threads, and zero dark patterns.
+            </p>
+</div>
+<!-- Decorative UI Micro Preview -->
+<div class="mt-8 p-4 rounded-2xl bg-surface-container-lowest shadow-inner flex flex-col gap-3">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-label-sm text-label-sm font-bold">1</div>
+<span class="font-title-md text-title-md text-on-surface">Chronological Dispatch</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary w-4/5 rounded-full"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">100% human-driven curation stream</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="p-8 rounded-3xl bg-surface-container-low shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+<div class="flex flex-col gap-4">
+<div class="w-14 h-14 rounded-2xl bg-surface-container-lowest shadow-sm flex items-center justify-center text-secondary-container group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[32px]">forum</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Real-Time Spaces &amp; Channel Trees</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Discord-level community depth meets high-end web minimalism. Structured channels, instant reactions, search-indexed archives, and role hierarchies.
+            </p>
+</div>
+<!-- Decorative UI Micro Preview -->
+<div class="mt-8 p-4 rounded-2xl bg-surface-container-lowest shadow-inner flex flex-col gap-2.5">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface font-title-md text-title-md">#engineering-vault</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary/10 text-tertiary font-label-sm text-label-sm font-bold">SYNCED</span>
+</div>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-secondary-container">bolt</span>
+<span>Ultra-fast keypress dispatch</span>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="p-8 rounded-3xl bg-surface-container-low shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+<div class="flex flex-col gap-4">
+<div class="w-14 h-14 rounded-2xl bg-surface-container-lowest shadow-sm flex items-center justify-center text-tertiary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[32px]">graphic_eq</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Spatial Voice &amp; Video Hangouts</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Drop in and out effortlessly without calendar invites or awkward links. Enjoy 4K peer screen sharing, directional spatial audio, and seamless video stages.
+            </p>
+</div>
+<!-- Decorative UI Micro Preview -->
+<div class="mt-8 p-4 rounded-2xl bg-surface-container-lowest shadow-inner flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">volume_up</span>
+</div>
+<div>
+<div class="font-title-md text-title-md text-on-surface">Spatial Engine</div>
+<div class="font-label-sm text-label-sm text-tertiary font-semibold">360° Headphone Mapping</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">tune</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Trending Live Communities Spotlight -->
+</div></main></body></html>
