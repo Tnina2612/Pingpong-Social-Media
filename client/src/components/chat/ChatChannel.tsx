@@ -1,5 +1,5 @@
-import { MessageSquare, Plus } from "lucide-react";
-import { useState } from "react";
+import { Hash, MessageSquare, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useChatStore } from "@/hooks/useChatStore";
 import { useCreateChannel, useGetAllChannel } from "@/services/chat";
 import type { Channel, CreateChannelProps } from "@/types";
@@ -9,11 +9,17 @@ import { ChannelItem } from "./ChannelItem";
 export const ChatChannel = ({ serverId }: { serverId: string }) => {
   const { data: channels = [] } = useGetAllChannel(serverId);
   const { mutate: createChannel } = useCreateChannel();
+  const currChannel = useChatStore((state) => state.currChannel);
   const setCurrChannel = useChatStore((state) => state.setCurrChannel);
   const [isCreating, setIsCreating] = useState(false);
   const [channelName, setChannelName] = useState("");
+  const textChannels = channels.filter((channel) => channel.type === "TEXT");
 
-  const textChannels = channels.filter((ch) => ch.type === "TEXT");
+  useEffect(() => {
+    if (textChannels.length > 0 && (!currChannel || currChannel.serverId !== serverId)) {
+      setCurrChannel(textChannels[0]);
+    }
+  }, [currChannel, serverId, setCurrChannel, textChannels]);
 
   const handleCreate = () => {
     if (!channelName.trim()) return;
@@ -32,74 +38,78 @@ export const ChatChannel = ({ serverId }: { serverId: string }) => {
     });
   };
 
-  const handleClickChannel = (channel: Channel) => {
-    setCurrChannel(channel);
-  };
+  const handleClickChannel = (channel: Channel) => setCurrChannel(channel);
 
   return (
-    <ChannelGroup title="TEXT CHANNELS">
-      <div className="space-y-1">
-        {textChannels.length > 0 ? (
-          textChannels.map((channel) => (
-            <ChannelItem
-              key={channel.id}
-              channelId={channel.id}
-              name={channel.name}
-              icon={<MessageSquare size={14} />}
-              onClick={() => handleClickChannel(channel)}
-            />
-          ))
-        ) : (
-          <p className="text-gray-400 text-xs p-2">No text channels</p>
-        )}
+    <ChannelGroup title="Text Channels">
+      {textChannels.length > 0 ? (
+        textChannels.map((channel, index) => (
+          <ChannelItem
+            key={channel.id}
+            channelId={channel.id}
+            name={channel.name}
+            icon={
+              index === 1 ? (
+                <MessageSquare className="size-[18px]" />
+              ) : (
+                <Hash className="size-[18px]" />
+              )
+            }
+            active={currChannel?.id === channel.id}
+            onClick={() => handleClickChannel(channel)}
+          />
+        ))
+      ) : (
+        <p className="px-2 py-1.5 text-xs text-[#777587]">No text channels</p>
+      )}
 
-        {!isCreating && (
-          <button
-            onClick={() => setIsCreating(true)}
-            className="w-full flex items-center gap-2 px-2 py-1.5 text-gray-400 hover:text-white hover:bg-white/10 rounded transition-colors text-xs cursor-pointer"
-          >
-            <Plus size={14} />
-            <span>Create Channel</span>
-          </button>
-        )}
-
-        {isCreating && (
-          <div className="px-2 py-2 bg-white/5 rounded space-y-2">
-            <input
-              type="text"
-              placeholder="Channel name"
-              value={channelName}
-              onChange={(e) => setChannelName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleCreate();
-                if (e.key === "Escape") {
-                  setIsCreating(false);
-                  setChannelName("");
-                }
+      {!isCreating ? (
+        <button
+          type="button"
+          onClick={() => setIsCreating(true)}
+          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-[#777587] transition-colors hover:bg-[#dce9ff] hover:text-[#0b1c30]"
+        >
+          <Plus className="size-4" />
+          Create Channel
+        </button>
+      ) : (
+        <div className="space-y-2 rounded-lg bg-[#eff4ff] p-2">
+          <input
+            type="text"
+            placeholder="Channel name"
+            value={channelName}
+            onChange={(event) => setChannelName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") handleCreate();
+              if (event.key === "Escape") {
+                setIsCreating(false);
+                setChannelName("");
+              }
+            }}
+            autoFocus
+            className="w-full rounded border border-[#c7c4d8] bg-white px-2 py-1 text-xs text-[#0b1c30] outline-none focus:border-[#4f46e5]"
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleCreate}
+              className="flex-1 rounded bg-[#4f46e5] px-2 py-1 text-xs text-white"
+            >
+              Create
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsCreating(false);
+                setChannelName("");
               }}
-              autoFocus
-              className="w-full px-2 py-1 bg-[#2f3136] border border-[#202225] rounded text-white text-xs focus:outline-none focus:border-white/20"
-            />
-            <div className="flex gap-2">
-              <button
-                onClick={handleCreate}
-                className="flex-1 px-2 py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded transition-colors"
-              >
-                Create
-              </button>
-              <button
-                onClick={() => {
-                  setIsCreating(false);
-                  setChannelName("");
-                }}
-                className="flex-1 px-2 py-1 bg-gray-600 hover:bg-gray-700 text-white text-xs rounded transition-colors"
-              >
-                Cancel
-              </button>
-            </div>
+              className="flex-1 rounded bg-[#dce9ff] px-2 py-1 text-xs text-[#464555]"
+            >
+              Cancel
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </ChannelGroup>
   );
 };

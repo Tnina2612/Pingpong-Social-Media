@@ -54,6 +54,7 @@ export interface OnlineUserProps {
 export interface ChannelHeaderProps {
   channel: string;
   description: string;
+  onToggleMembers?: () => void;
 }
 
 export const statusClass: Record<UserStatus, string> = {

@@ -1,76 +1,119 @@
-import { type FC, useState } from "react";
+import { Camera, Compass, Gamepad2, LayoutGrid, Plus } from "lucide-react";
+import { type FC, useEffect, useState } from "react";
+import { DetailsSidebar, Sidebar } from "@/components/chat";
 import { ChatWindow } from "@/components/chat/ChatWindow";
 import { CreateServerModal } from "@/components/chat/create-server-modal";
 import { useChatStore } from "@/hooks/useChatStore";
 import { useGetAllServer } from "@/services/chat";
-import { DetailsSidebar, Sidebar } from "../../components/chat";
-
-// Main ChatMessage Component
 
 export const ChatMessage: FC = () => {
-  const { data: allServers } = useGetAllServer();
+  const { data: allServers = [] } = useGetAllServer();
   const [activeServer, setActiveServer] = useState<string | null>(null);
   const [isOpenCreateServer, setIsOpenCreateServer] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(true);
   const currChannel = useChatStore((state) => state.currChannel);
   const setCurrChannel = useChatStore((state) => state.setCurrChannel);
 
-  // Reset channel when change server
+  useEffect(() => {
+    if (!activeServer && allServers.length > 0) {
+      setActiveServer(allServers[0].id);
+    }
+  }, [activeServer, allServers]);
+
   const handleSelectServer = (serverId: string) => {
     setActiveServer(serverId);
     setCurrChannel(null);
   };
 
   return (
-    <div className="flex mt-14 h-screen bg-[#36393f] overflow-hidden">
-      {/* Server icon rail */}
-      <div className="w-12 bg-[#202225] flex flex-col items-center py-2 gap-1.5 shrink-0">
-        {allServers?.map((server) => {
-          const isActive = activeServer === server.id;
-
-          return (
-            <div key={server.id} className="relative group flex items-center">
-              {/* Tooltip */}
-              <div className="absolute left-14 whitespace-nowrap bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition pointer-events-none ">
-                {server.name}
-              </div>
-
-              {/* Server icon */}
-              <div
-                onClick={() => handleSelectServer(server.id)}
-                className={`w-10 h-10 flex items-center justify-center cursor-pointer transition-all text-gray-300 hover:text-white
-              ${
-                isActive
-                  ? "bg-indigo-500 rounded-xl text-white"
-                  : "bg-[#36393f] rounded-full hover:rounded-xl hover:bg-indigo-500"
-              }`}
-              >
-                {server.iconUrl ? (
-                  <img
-                    src={server.iconUrl}
-                    alt={server.name}
-                    className="w-full h-full object-cover rounded-inherit"
-                  />
-                ) : (
-                  <span className="font-bold text-sm">{server.name.charAt(0).toUpperCase()}</span>
-                )}
-              </div>
-            </div>
-          );
-        })}
-        <div
-          onClick={() => setIsOpenCreateServer(true)}
-          className="w-10 h-10 bg-[#36393f] rounded-full flex items-center justify-center text-green-400 cursor-pointer hover:bg-green-500 hover:text-white transition"
-        >
-          +
+    <div className="flex h-full min-h-0 w-full overflow-hidden bg-[#f8f9ff]">
+      <aside
+        aria-label="Community rail"
+        className="z-20 flex w-[72px] shrink-0 select-none flex-col items-center gap-2 bg-[#dce9ff] py-4"
+      >
+        <div className="group relative flex w-full items-center justify-center">
+          <span className="absolute left-0 h-3 w-1.5 rounded-r-full bg-[#464555]/60 transition-all group-hover:h-5" />
+          <button
+            type="button"
+            title="Pingpong Home"
+            className="flex size-12 items-center justify-center rounded-2xl bg-white text-[#3525cd] shadow-sm transition-all hover:rounded-xl hover:bg-[#3525cd] hover:text-white"
+          >
+            <LayoutGrid className="size-[26px]" />
+          </button>
         </div>
-      </div>
+
+        <div className="my-1 h-0.5 w-8 rounded-full bg-[#c7c4d8]/50" />
+
+        <div className="flex w-full flex-1 flex-col items-center gap-2 overflow-y-auto py-1 [scrollbar-width:none]">
+          {allServers.map((server, index) => {
+            const isActive = activeServer === server.id;
+            const initials = server.name
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((part) => part[0])
+              .join("")
+              .toUpperCase();
+
+            return (
+              <div
+                key={server.id}
+                className="group relative flex w-full items-center justify-center"
+              >
+                <span
+                  className={`absolute left-0 w-1.5 rounded-r-full bg-[#3525cd] transition-all ${
+                    isActive ? "h-10" : "h-0 group-hover:h-5"
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => handleSelectServer(server.id)}
+                  title={server.name}
+                  className={`relative flex size-12 items-center justify-center overflow-hidden font-bold shadow-sm transition-all hover:rounded-xl ${
+                    isActive
+                      ? "rounded-xl bg-[#4f46e5] text-[#dad7ff]"
+                      : "rounded-2xl bg-[#e5eeff] text-[#464555] hover:bg-[#e2dfff] hover:text-[#0f0069]"
+                  }`}
+                >
+                  {server.iconUrl ? (
+                    <img src={server.iconUrl} alt="" className="size-full object-cover" />
+                  ) : index === 2 ? (
+                    <Gamepad2 className="size-6" />
+                  ) : index === 3 ? (
+                    <Camera className="size-6" />
+                  ) : (
+                    initials || "PP"
+                  )}
+                  {isActive && (
+                    <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-[#dce9ff] bg-[#fd6a49]" />
+                  )}
+                </button>
+              </div>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setIsOpenCreateServer(true)}
+            title="Explore or add community"
+            className="mt-1 flex size-12 items-center justify-center rounded-2xl bg-[#eff4ff] text-[#005338] shadow-sm transition-all hover:rounded-xl hover:bg-[#006e4b] hover:text-white"
+          >
+            <Plus className="size-6" />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          title="Explore communities"
+          className="flex size-10 items-center justify-center rounded-full text-[#464555] transition-colors hover:bg-[#e5eeff] hover:text-[#0b1c30]"
+        >
+          <Compass className="size-5" />
+        </button>
+      </aside>
+
       {isOpenCreateServer && <CreateServerModal onClose={() => setIsOpenCreateServer(false)} />}
       <Sidebar serverId={activeServer || ""} />
-
-      {/* Main content */}
-      <ChatWindow channel={currChannel} />
-
-      <DetailsSidebar />
+      <ChatWindow channel={currChannel} onToggleMembers={() => setMembersOpen((open) => !open)} />
+      {membersOpen && <DetailsSidebar />}
     </div>
   );
 };

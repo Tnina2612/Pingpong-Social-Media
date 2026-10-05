@@ -1,45 +1,104 @@
-import { X } from "lucide-react";
 import type { FC } from "react";
-import { OnlineUser } from "./OnlineUser";
-import { QuickPay } from "./QuickPay";
+
+interface MemberGroup {
+  label: string;
+  members: Array<{
+    name: string;
+    detail: string;
+    image: number;
+    verified?: boolean;
+    status: string;
+  }>;
+}
+
+const groups: MemberGroup[] = [
+  {
+    label: "Core Team • 2",
+    members: [
+      {
+        name: "Marcus Chen",
+        detail: "🚀 Shipping tokens",
+        image: 12,
+        verified: true,
+        status: "bg-[#005338]",
+      },
+      {
+        name: "Elena R.",
+        detail: "🎨 In Figma",
+        image: 47,
+        verified: true,
+        status: "bg-[#005338]",
+      },
+    ],
+  },
+  {
+    label: "Mentors • 4",
+    members: [
+      { name: "Sophia Lin", detail: "🎙️ In Voice Lounge", image: 32, status: "bg-[#005338]" },
+      { name: "Julien Vance", detail: "Deep focus", image: 14, status: "bg-[#fd6a49]" },
+      { name: "Amara Okafor", detail: "Mentoring hours open", image: 44, status: "bg-[#005338]" },
+      { name: "Tae-hyun Kim", detail: "Reviewing PR #104", image: 11, status: "bg-[#005338]" },
+    ],
+  },
+  {
+    label: "Online • 38",
+    members: [
+      { name: "Maya Patel", detail: "Listening to Synthwave", image: 25, status: "bg-[#005338]" },
+      { name: "Liam Connor", detail: "Idle 20m", image: 15, status: "bg-[#777587]" },
+      {
+        name: "Chloe Zhang",
+        detail: "Building Pingpong plugins",
+        image: 36,
+        status: "bg-[#005338]",
+      },
+    ],
+  },
+];
 
 export const DetailsSidebar: FC = () => (
-  <div className="w-60 bg-[#2f3136] border-l border-[#202225] p-4 overflow-y-auto shrink-0">
-    <div className="flex items-center justify-between mb-4">
-      <span className="font-bold text-white text-sm">Details</span>
-      <button className="text-gray-400 hover:text-white transition-colors">
-        <X size={16} />
-      </button>
-    </div>
-
-    <QuickPay />
-
-    <div className="mb-4">
-      <p className="text-gray-400 text-[11px] font-bold uppercase tracking-widest mb-2">
-        Online — 4
-      </p>
-      <OnlineUser name="Alex" sub="Typing..." status="online" />
-      <OnlineUser name="Mike Ross" sub="Playing League of Legends" status="online" />
-      <OnlineUser name="Sparky (AI)" sub="Always listening" status="online" />
-      <OnlineUser name="Sarah Jenkins" sub="Idle for 10m" status="idle" />
-    </div>
-
-    <div>
-      <p className="text-gray-400 text-[11px] font-bold uppercase tracking-widest mb-2">
-        Shared Assets
-      </p>
-      <div className="flex gap-2">
-        {(["mockup_v1..", "specs.pdf"] as const).map((name, i) => (
-          <div
-            key={name}
-            className={`flex-1 bg-[#202225] rounded-md py-2 px-2 text-[11px] text-[#dcddde] text-center cursor-pointer
-              border hover:bg-[#2a2d31] transition-colors
-              ${i === 0 ? "border-indigo-500/40" : "border-yellow-500/40"}`}
-          >
-            {i === 0 ? "📘" : "📙"} {name}
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
+  <aside
+    aria-label="Online community members"
+    className="hidden w-60 shrink-0 select-none flex-col space-y-4 overflow-y-auto bg-[#e5eeff] px-2 py-4 [scrollbar-width:none] xl:flex"
+  >
+    {groups.map((group) => (
+      <section key={group.label}>
+        <h2 className="px-2 py-1 text-[11px] leading-[14px] font-bold tracking-wider text-[#777587] uppercase">
+          {group.label}
+        </h2>
+        <div className="mt-1 space-y-1">
+          {group.members.map((member) => (
+            <button
+              type="button"
+              key={member.name}
+              className="group flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left transition-colors hover:bg-[#dce9ff]"
+            >
+              <span className="relative shrink-0">
+                <img
+                  src={`https://i.pravatar.cc/80?img=${member.image}`}
+                  alt=""
+                  className="size-8 rounded-full object-cover"
+                />
+                <span
+                  className={`absolute right-0 bottom-0 size-2.5 rounded-full ring-2 ring-[#e5eeff] ${member.status}`}
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1">
+                  <span className="truncate text-[14px] font-bold text-[#0b1c30]">
+                    {member.name}
+                  </span>
+                  {member.verified && <span className="text-[12px] text-[#3525cd]">✓</span>}
+                </span>
+                <span
+                  className={`block truncate text-[11px] ${member.detail.includes("Voice") ? "text-[#ae3115]" : "text-[#464555]"}`}
+                >
+                  {member.detail}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+    ))}
+  </aside>
 );

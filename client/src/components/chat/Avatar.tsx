@@ -28,7 +28,7 @@ export const Avatar: FC<AvatarProps> = ({ alt, src, size = "md", status }) => {
       </div>
       {status && (
         <span
-          className={`absolute -bottom-0.5 -right-0.5 ${dotSize} ${statusClass[status]} rounded-full border-2 border-[#1e2124]`}
+          className={`absolute -bottom-0.5 -right-0.5 ${dotSize} ${statusClass[status]} rounded-full border-2 border-white`}
         />
       )}
     </div>

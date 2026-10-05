@@ -1,4 +1,4 @@
-import { Gift, Image, Plus, X } from "lucide-react";
+import { ArrowUp, Code2, Gift, Mic, Plus, Smile, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCreateMessage } from "@/services/chat";
 import { useUploadMedia } from "@/services/homepage/upload";
@@ -7,53 +7,43 @@ import type { UploadType } from "@/types/upload";
 
 interface Props {
   channelId: string;
-  replyMsg?: Message | null; // Thêm prop
+  channelName?: string;
+  replyMsg?: Message | null;
   onReplyClear?: () => void;
 }
 
-export const MessageInput = ({ channelId, replyMsg: externalReplyMsg, onReplyClear }: Props) => {
+export const MessageInput = ({
+  channelId,
+  channelName = "general-design",
+  replyMsg: externalReplyMsg,
+  onReplyClear,
+}: Props) => {
   const { mutate: uploadMedia, isPending: uploadMediaPending } = useUploadMedia();
   const { mutate: createMessage, isPending: createMessagePending } = useCreateMessage();
   const [attachments, setAttachments] = useState<UploadType[]>([]);
   const [content, setContent] = useState("");
   const [replyMsg, setReplyMsg] = useState<Message | null>(externalReplyMsg ?? null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const imageInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = e.target.files;
-    if (selectedFiles && selectedFiles.length > 0) {
-      Array.from(selectedFiles).forEach((file) => {
-        const formData = new FormData();
-        formData.append("file", file);
-        uploadMedia(formData, {
-          onSuccess: (data) => {
-            setAttachments((prev) => [...prev, data]);
-          },
-        });
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = event.target.files;
+    if (!selectedFiles) return;
+    Array.from(selectedFiles).forEach((file) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      uploadMedia(formData, {
+        onSuccess: (data) => setAttachments((current) => [...current, data]),
       });
-    }
-  };
-
-  const handleAddAttachment = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleAddImage = () => {
-    if (imageInputRef.current) {
-      imageInputRef.current.accept = "image/*";
-      imageInputRef.current.click();
-    }
+    });
   };
 
   const handleCreateMessage = () => {
-    if (!content.trim() && !attachments.length) return;
-    const attachmentIds = attachments.map((a) => a.id);
+    if ((!content.trim() && attachments.length === 0) || !channelId) return;
     createMessage(
       {
         channelId,
         content,
-        attachmentIds,
+        attachmentIds: attachments.map((attachment) => attachment.id),
         replyToId: replyMsg?.id,
       },
       {
@@ -66,120 +56,137 @@ export const MessageInput = ({ channelId, replyMsg: externalReplyMsg, onReplyCle
       },
     );
   };
-  const handleCancelReply = () => {
-    setReplyMsg(null);
-    onReplyClear?.(); // Clear parent state
-  };
-  const removeAttachment = (id: string) => {
-    setAttachments((prev) => prev.filter((a) => a.id !== id));
-  };
-  useEffect(() => {
-    setReplyMsg(externalReplyMsg ?? null);
-  }, [externalReplyMsg]);
+
+  useEffect(() => setReplyMsg(externalReplyMsg ?? null), [externalReplyMsg]);
 
   return (
-    <div className="px-4 pb-4">
-      {/* Reply to message preview */}
+    <footer className="shrink-0 bg-white p-4">
       {replyMsg && (
-        <div className="mb-2 bg-gray-700/50 rounded p-2 flex items-center justify-between">
-          <div className="flex-1">
-            <p className="text-xs text-gray-400">
+        <div className="mb-2 flex items-center justify-between rounded-xl bg-[#eff4ff] p-2">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-[#777587]">
               Replying to{" "}
-              <span className="text-blue-400 font-semibold">{replyMsg.sender.username}</span>
+              <span className="font-semibold text-[#3525cd]">{replyMsg.sender.username}</span>
             </p>
-            <p className="text-sm text-gray-300 line-clamp-1">{replyMsg.content}</p>
+            <p className="line-clamp-1 text-sm text-[#464555]">{replyMsg.content}</p>
           </div>
           <button
-            onClick={handleCancelReply}
-            className="text-gray-400 hover:text-gray-200 transition-colors ml-2 shrink-0"
+            type="button"
+            onClick={() => {
+              setReplyMsg(null);
+              onReplyClear?.();
+            }}
+            className="ml-2 text-[#777587] hover:text-[#0b1c30]"
           >
-            <X size={16} />
+            <X className="size-4" />
           </button>
         </div>
       )}
 
-      {/* Attachments preview */}
       {attachments.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-2">
           {attachments.map((attachment) => (
-            <div key={attachment.id} className="relative bg-gray-700 rounded p-2 max-w-xs group">
+            <div key={attachment.id} className="group relative rounded-lg bg-[#eff4ff] p-2">
               {attachment.type?.startsWith("IMAGE") ? (
-                <img src={attachment.url} alt="preview" className="max-w-40 max-h-40 rounded" />
+                <img
+                  src={attachment.url}
+                  alt="Upload preview"
+                  className="max-h-24 max-w-32 rounded object-contain"
+                />
               ) : (
-                <div className="text-xs text-gray-300 p-2">📎 {attachment.type || "File"}</div>
+                <span className="text-xs text-[#464555]">📎 {attachment.type || "File"}</span>
               )}
               <button
-                onClick={() => removeAttachment(attachment.id)}
-                className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                type="button"
+                onClick={() =>
+                  setAttachments((current) => current.filter((item) => item.id !== attachment.id))
+                }
+                className="absolute -top-2 -right-2 rounded-full bg-[#ba1a1a] p-1 text-white opacity-0 group-hover:opacity-100"
               >
-                <X size={12} className="text-white" />
+                <X className="size-3" />
               </button>
             </div>
           ))}
         </div>
       )}
 
-      <div className="bg-[#40444b] rounded-lg flex items-center px-3.5 py-2.5 gap-2.5">
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          onChange={handleFileChange}
-          className="hidden"
-          disabled={uploadMediaPending}
-        />
-        <input
-          ref={imageInputRef}
-          type="file"
-          onChange={handleFileChange}
-          className="hidden"
-          disabled={uploadMediaPending}
-        />
-
-        <button
-          onClick={handleAddAttachment}
-          disabled={uploadMediaPending}
-          className="text-gray-400 hover:text-gray-200 transition-colors shrink-0 disabled:opacity-50"
-          title="Add attachment"
-        >
-          <Plus size={20} />
-        </button>
-
-        <input
-          placeholder="Message #project-alpha"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              handleCreateMessage();
-            }
-          }}
-          disabled={createMessagePending}
-          className="flex-1 bg-transparent border-none outline-none text-[#dcddde] placeholder-gray-500 text-sm disabled:opacity-50"
-        />
-
-        <button
-          disabled={uploadMediaPending}
-          className="text-gray-400 hover:text-gray-200 transition-colors disabled:opacity-50"
-          title="Send gift"
-        >
-          <Gift size={18} />
-        </button>
-
-        <button
-          onClick={handleAddImage}
-          disabled={uploadMediaPending}
-          className="text-gray-400 hover:text-gray-200 transition-colors disabled:opacity-50"
-          title="Add image"
-        >
-          <Image size={18} />
-        </button>
+      <div className="flex min-h-[112px] flex-col justify-between gap-2 rounded-2xl bg-[#eff4ff] p-2 shadow-sm transition-all focus-within:ring-2 focus-within:ring-[#3525cd]/20">
+        <div className="flex items-center gap-2 px-2 pt-1">
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            onChange={handleFileChange}
+            className="hidden"
+            disabled={uploadMediaPending}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploadMediaPending}
+            title="Attach file"
+            className="rounded-full bg-[#e5eeff] p-1.5 text-[#464555] hover:bg-[#dce9ff]"
+          >
+            <Plus className="size-5" />
+          </button>
+          <input
+            value={content}
+            onChange={(event) => setContent(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                handleCreateMessage();
+              }
+            }}
+            disabled={createMessagePending}
+            placeholder={`Message #${channelName}`}
+            className="w-full bg-transparent text-[14px] text-[#0b1c30] outline-none placeholder:text-[#777587]"
+          />
+        </div>
+        <div className="flex items-center justify-between px-1 pt-1">
+          <div className="flex items-center gap-1 text-[#464555]">
+            <button
+              type="button"
+              title="Insert GIF"
+              className="rounded-lg p-1.5 hover:bg-[#dce9ff]"
+            >
+              <Gift className="size-5" />
+            </button>
+            <button
+              type="button"
+              title="Emoji picker"
+              className="rounded-lg p-1.5 hover:bg-[#dce9ff]"
+            >
+              <Smile className="size-5" />
+            </button>
+            <button
+              type="button"
+              title="Code block"
+              className="rounded-lg p-1.5 hover:bg-[#dce9ff]"
+            >
+              <Code2 className="size-5" />
+            </button>
+            <button
+              type="button"
+              title="Voice memo"
+              className="rounded-lg p-1.5 hover:bg-[#dce9ff]"
+            >
+              <Mic className="size-5" />
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-[11px] text-[#777587] sm:inline">Return to send</span>
+            <button
+              type="button"
+              onClick={handleCreateMessage}
+              disabled={createMessagePending || !channelId}
+              className="flex size-8 items-center justify-center rounded-full bg-[#4f46e5] text-white shadow-sm transition-transform hover:scale-105 disabled:opacity-50"
+            >
+              <ArrowUp className="size-[18px]" />
+            </button>
+          </div>
+        </div>
       </div>
-
-      <p className="text-center mt-1.5 text-gray-600 text-xs">
-        Type <strong className="text-gray-500">@Sparky</strong> to ask the AI assistant for help.
-      </p>
-    </div>
+    </footer>
   );
 };

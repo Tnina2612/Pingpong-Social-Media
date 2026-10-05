@@ -1,6 +1,5 @@
-import { Mic, Settings, Video } from "lucide-react";
+import { BadgeCheck, ChevronDown, Hash, Headphones, Megaphone, Mic, Settings } from "lucide-react";
 import { useAuthUser } from "@/hooks";
-import { useVoiceStore } from "@/hooks/useVoiceStore";
 import { useGetServerById } from "@/services/chat";
 import { AudioChannel } from "./AudioChannel";
 import { Avatar } from "./Avatar";
@@ -9,54 +8,95 @@ import { ChatChannel } from "./ChatChannel";
 interface Props {
   serverId: string;
 }
+
 export const Sidebar = ({ serverId }: Props) => {
   const { data: server } = useGetServerById(serverId, !!serverId);
   const user = useAuthUser.getState().user;
+
   return (
-    <div className="w-56 bg-[#2f3136] flex flex-col border-r border-[#202225] shrink-0">
-      {/* Server Header */}
-      <div className="px-4 py-3.5 border-b border-[#202225] flex items-center justify-between cursor-pointer hover:bg-white/5 transition-colors">
-        <span className="font-bold text-white text-sm">{server?.name || "Choi flo ngu"}</span>
-        <span className="text-gray-400">⌄</span>
-      </div>
-
-      {/* Channels */}
-      <div className="flex-1 overflow-y-auto p-2">
-        <ChatChannel serverId={serverId} />
-        <AudioChannel serverId={serverId} />
-      </div>
-
-      {/* User Footer */}
-      <div className="px-3 py-2 bg-[#292b2f] flex items-center gap-2 border-t border-[#202225]">
-        <Avatar
-          alt={user?.username || "User avatar"}
-          src={user?.avatar || ""}
-          size="sm"
-          status="online"
-        />
-        <div className="flex-1 min-w-0">
-          <p className="text-white text-xs font-semibold truncate">{user?.username}</p>
-          <p className="text-gray-400 text-[10px]">#8392</p>
-        </div>
-        <button className="text-gray-400 hover:text-white transition-colors" title="Toggle Mic">
-          <Mic size={15} />
-        </button>
-        <button 
-          className="text-gray-400 hover:text-white transition-colors" 
-          title="Toggle Video"
-          onClick={() => {
-            const store = useVoiceStore.getState();
-            if (store.currentChannelId) {
-              import("@/utils/signaling").then((m) => m.toggleVideo());
-            }
-          }}
+    <nav
+      aria-label="Channel navigation"
+      className="hidden w-64 shrink-0 select-none flex-col justify-between bg-[#e5eeff] md:flex"
+    >
+      <div className="flex min-h-0 flex-col">
+        <button
+          type="button"
+          className="flex h-16 items-center justify-between px-4 text-left shadow-sm transition-colors hover:bg-[#dce9ff]"
         >
-          <Video size={15} />
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="truncate text-[16px] leading-6 font-bold text-[#0b1c30]">
+              {server?.name || "Select a Community"}
+            </span>
+            <BadgeCheck className="size-[18px] shrink-0 text-[#3525cd]" />
+          </span>
+          <ChevronDown className="size-5 shrink-0 text-[#464555]" />
         </button>
-        <button className="text-gray-400 hover:text-white transition-colors" title="Settings">
-          <Settings size={15} />
-        </button>
+
+        <div className="flex-1 space-y-4 overflow-y-auto px-2 py-2 [scrollbar-width:none]">
+          <section>
+            <p className="px-2 py-1 text-[11px] leading-[14px] font-bold tracking-wider text-[#777587] uppercase">
+              Welcome & Rules
+            </p>
+            <button
+              type="button"
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[14px] text-[#464555] hover:bg-[#dce9ff]"
+            >
+              <Hash className="size-[18px] text-[#777587]" />
+              rules
+            </button>
+            <button
+              type="button"
+              className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[14px] text-[#464555] hover:bg-[#dce9ff]"
+            >
+              <span className="flex items-center gap-2">
+                <Megaphone className="size-[18px] text-[#ae3115]" />
+                announcements
+              </span>
+              <span className="rounded-full bg-[#fd6a49] px-1.5 text-[11px] font-bold text-white">
+                1
+              </span>
+            </button>
+          </section>
+          <ChatChannel serverId={serverId} />
+          <AudioChannel serverId={serverId} />
+        </div>
       </div>
-    </div>
+
+      <div className="flex h-16 items-center justify-between bg-[#dce9ff] px-2 shadow-inner">
+        <div className="flex min-w-0 items-center gap-2">
+          <Avatar
+            alt={user?.username || "User"}
+            src={user?.avatar || ""}
+            size="md"
+            status="online"
+          />
+          <div className="min-w-0">
+            <p className="truncate text-[14px] font-bold text-[#0b1c30]">
+              {user?.username || "Alex Rivera"}
+            </p>
+            <p className="truncate text-[11px] text-[#464555]">#maker-402</p>
+          </div>
+        </div>
+        <div className="flex items-center text-[#464555]">
+          <button
+            type="button"
+            title="Mute microphone"
+            className="rounded-lg p-1.5 hover:bg-[#e5eeff]"
+          >
+            <Mic className="size-[18px]" />
+          </button>
+          <button
+            type="button"
+            title="Deafen audio"
+            className="rounded-lg p-1.5 hover:bg-[#e5eeff]"
+          >
+            <Headphones className="size-[18px]" />
+          </button>
+          <button type="button" title="Settings" className="rounded-lg p-1.5 hover:bg-[#e5eeff]">
+            <Settings className="size-[18px]" />
+          </button>
+        </div>
+      </div>
+    </nav>
   );
 };

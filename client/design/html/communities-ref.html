@@ -1,0 +1,567 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"outline":"#777587","surface-variant":"#d3e4fe","surface-container-highest":"#d3e4fe","on-surface":"#0b1c30","on-primary-fixed-variant":"#3323cc","primary":"#3525cd","on-tertiary":"#ffffff","on-secondary":"#ffffff","secondary":"#ae3115","surface-tint":"#4d44e3","outline-variant":"#c7c4d8","on-tertiary-fixed":"#002113","tertiary":"#005338","inverse-surface":"#213145","on-surface-variant":"#464555","inverse-primary":"#c3c0ff","on-secondary-fixed-variant":"#8c1900","error":"#ba1a1a","surface-dim":"#cbdbf5","secondary-fixed-dim":"#ffb4a3","on-primary-container":"#dad7ff","on-primary-fixed":"#0f0069","surface-container-low":"#eff4ff","on-tertiary-fixed-variant":"#005236","primary-container":"#4f46e5","error-container":"#ffdad6","tertiary-container":"#006e4b","surface":"#f8f9ff","on-background":"#0b1c30","surface-container":"#e5eeff","primary-fixed-dim":"#c3c0ff","on-secondary-container":"#640f00","surface-container-lowest":"#ffffff","on-secondary-fixed":"#3d0600","tertiary-fixed-dim":"#4edea3","secondary-fixed":"#ffdad2","inverse-on-surface":"#eaf1ff","on-tertiary-container":"#67f4b7","secondary-container":"#fd6a49","on-error":"#ffffff","on-error-container":"#93000a","on-primary":"#ffffff","surface-container-high":"#dce9ff","primary-fixed":"#e2dfff","surface-bright":"#f8f9ff","tertiary-fixed":"#6ffbbe","background":"#f8f9ff"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"margin":"2rem","space-md":"1rem","space-sm":"0.5rem","space-xl":"2.5rem","space-lg":"1.5rem","margin-mobile":"1rem","gutter-mobile":"0.75rem","gutter":"1.25rem","space-xs":"0.25rem"},fontFamily:{"body-lg":["DM Sans"],"headline-sm":["DM Sans"],"body-md":["DM Sans"],"headline-md":["DM Sans"],"headline-lg":["DM Sans"],"title-md":["DM Sans"],"label-sm":["DM Sans"],"headline-lg-mobile":["DM Sans"],"display-xl-mobile":["DM Sans"],"display-xl":["DM Sans"],"body-sm":["DM Sans"],"label-md":["DM Sans"]},fontSize:{"body-lg":["16px",{lineHeight:"26px",letterSpacing:"0em",fontWeight:"400"}],"headline-sm":["20px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"22px",letterSpacing:"0em",fontWeight:"400"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"600"}],"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"title-md":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"600"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"headline-lg-mobile":["26px",{lineHeight:"34px",letterSpacing:"-0.015em",fontWeight:"700"}],"display-xl-mobile":["38px",{lineHeight:"44px",letterSpacing:"-0.025em",fontWeight:"700"}],"display-xl":["56px",{lineHeight:"64px",letterSpacing:"-0.03em",fontWeight:"700"}],"body-sm":["13px",{lineHeight:"18px",letterSpacing:"0.005em",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}]}}}}</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-shrink-0"><a class="flex items-center gap-space-sm" data-path="feed" href="#"><img alt="Pingpong Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VT202mrGrMKx5COWgRgSqeUbq03XoQpQJ6qbW0MDC8aqOyRa-z_4quAu9SQsLQ3shQ-GjkNPloQ0J0XLmakfyZzVBGKhsFnfzEKg3_Q9IqCi2jIOLjG8WfgOQRJMMqd_ybOdhJHBZzeE_oBPlt_ZpGDKBXCRzuwENNuGO5ijsHZsdL9ayrfJuczb3z8AJ9Brts1ddAcXO9MmK_kYH4CsM-vzkdX-AKhqRG2W1_tQN6olUbImG4GyHk9rY"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold hidden sm:inline-block">Pingpong</span></a><div class="h-5 w-px bg-outline-variant/40 hidden md:block"></div><button class="hidden md:flex items-center gap-space-xs bg-surface-container-low hover:bg-surface-container hover:text-on-surface text-on-surface-variant px-space-sm py-1 rounded-full transition-all text-label-md font-label-md" type="button"><span class="w-2 h-2 rounded-full bg-tertiary-container"></span><span>Global Hub</span><span class="material-symbols-outlined text-[16px]">unfold_more</span></button></div><div class="flex items-center gap-space-lg flex-1 max-w-2xl justify-center"><div class="relative w-full max-w-sm hidden xl:block"><div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="material-symbols-outlined text-outline text-[18px]">search</span></div><input class="w-full pl-9 pr-14 py-1.5 bg-surface-container-low rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20" placeholder="Search people, communities, posts..." type="text"><div class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none"><kbd class="bg-surface-container-lowest text-outline font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow-sm">⌘K</kbd></div></div><nav class="flex items-center gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-title-md font-bold rounded-full"><a class="px-space-md py-1.5 rounded-full font-title-md text-title-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="feed" href="#">Feed</a><a aria-current="page" class="px-space-md py-1.5 transition-all bg-primary-container text-on-primary-container font-title-md font-bold rounded-full" data-path="communities" href="#">Communities</a><a class="px-space-md py-1.5 rounded-full font-title-md text-title-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="messages" href="#">Messages</a><a class="px-space-md py-1.5 rounded-full font-title-md text-title-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="explore" href="#">Explore</a></nav></div><div class="flex items-center gap-space-sm flex-shrink-0"><button class="bg-secondary-container hover:bg-secondary text-on-secondary px-space-md py-1.5 rounded-full font-title-md text-title-md flex items-center gap-1 shadow-sm transition-all active:scale-95" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span class="hidden lg:inline">Create Post</span></button><div class="flex items-center gap-space-xs text-on-surface-variant"><button aria-label="Direct Messages" class="p-2 rounded-full hover:bg-surface-container-high hover:text-on-surface relative transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[20px]">chat_bubble</span></button><button aria-label="Notifications" class="p-2 rounded-full hover:bg-surface-container-high hover:text-on-surface relative transition-colors flex items-center justify-center" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface-container-lowest"></span></button></div><div class="relative pl-space-xs"><button class="relative flex rounded-full focus:outline-none focus:ring-2 focus:ring-primary/40" type="button"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdaw3QbgPh5eYc1sonV10ndPHZALc3ZmZNJl4DBzrVVpS5qi_j-0ws8-sV6UKScEbmr6ltLecciBSeNR0S4OsWHKKpYBKWifbSh9ZYl9MuXBAFB1irB-cgFpyXXIMCvyrYKUg_5sW7inhRZECO6OXwqkEEvVDYPmAcyGU5FDucuk_Sy-UbNzAremilQrSItjAJG6mOa2k1Xv7drS1hKqDRzf40kboyiH8HeJJTB6dVt7G8oiBp-JCF"><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container-lowest"></span></button></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full h-[calc(100vh-4rem)] overflow-hidden">
+<!-- Dynamic 4-Pane Workspace Layout -->
+<div class="flex flex-row w-full h-full min-h-0 bg-surface">
+<!-- PANE 1: Community Server Rail (Fixed 72px / w-18) -->
+<aside aria-label="Community Rail" class="w-[72px] flex-shrink-0 bg-surface-container-high flex flex-col items-center py-space-md gap-space-sm select-none z-20">
+<!-- Home Hub / Direct Feed Indicator -->
+<div class="relative group flex items-center justify-center w-full">
+<div class="absolute left-0 w-1.5 h-3 bg-on-surface-variant rounded-r-full group-hover:h-5 transition-all duration-200 opacity-60 group-hover:opacity-100"></div>
+<button class="w-12 h-12 rounded-2xl bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary shadow-sm flex items-center justify-center transition-all duration-200 hover:rounded-xl active:scale-95 group" title="Pingpong Home">
+<span class="material-symbols-outlined text-[26px]" style="font-variation-settings: 'FILL' 1;">stream_apps</span>
+</button>
+</div>
+<div class="w-8 h-0.5 bg-outline-variant/30 rounded-full my-1"></div>
+<!-- Communities List -->
+<div class="flex flex-col gap-space-sm w-full items-center overflow-y-auto no-scrollbar flex-1 py-1">
+<!-- Active Server: Design Systems Lab -->
+<div class="relative group flex items-center justify-center w-full">
+<div class="absolute left-0 w-1.5 h-10 bg-primary rounded-r-full"></div>
+<button class="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container shadow-md flex items-center justify-center transition-all duration-200 group-hover:scale-105 relative" title="Design Systems Lab">
+<span class="font-headline-sm text-headline-sm font-bold tracking-tight">DS</span>
+<span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-secondary-container border-2 border-surface-container-high rounded-full"></span>
+</button>
+</div>
+<!-- Indie Makers -->
+<div class="relative group flex items-center justify-center w-full">
+<div class="absolute left-0 w-1.5 h-0 bg-on-surface-variant rounded-r-full group-hover:h-5 transition-all duration-200 opacity-80"></div>
+<button class="w-12 h-12 rounded-2xl hover:rounded-xl bg-surface-container text-on-surface-variant hover:bg-primary-fixed hover:text-on-primary-fixed shadow-sm flex items-center justify-center transition-all duration-200" title="Indie Makers Hub">
+<span class="font-title-md text-title-md font-bold">IM</span>
+</button>
+</div>
+<!-- Night Shift Gamers -->
+<div class="relative group flex items-center justify-center w-full">
+<div class="absolute left-0 w-1.5 h-0 bg-on-surface-variant rounded-r-full group-hover:h-5 transition-all duration-200 opacity-80"></div>
+<button class="w-12 h-12 rounded-2xl hover:rounded-xl bg-surface-container text-on-surface-variant hover:bg-secondary-fixed hover:text-on-secondary-fixed shadow-sm flex items-center justify-center transition-all duration-200" title="Night Shift Gamers">
+<span class="material-symbols-outlined text-[24px]">sports_esports</span>
+</button>
+</div>
+<!-- Saigon Street Photography -->
+<div class="relative group flex items-center justify-center w-full">
+<div class="absolute left-0 w-1.5 h-0 bg-on-surface-variant rounded-r-full group-hover:h-5 transition-all duration-200 opacity-80"></div>
+<button class="w-12 h-12 rounded-2xl hover:rounded-xl bg-surface-container text-on-surface-variant hover:bg-tertiary-fixed hover:text-on-tertiary-fixed shadow-sm flex items-center justify-center transition-all duration-200" title="Saigon Street Photogs">
+<span class="material-symbols-outlined text-[24px]">photo_camera</span>
+</button>
+</div>
+<!-- Add Community Action -->
+<div class="relative group flex items-center justify-center w-full pt-1">
+<button class="w-12 h-12 rounded-2xl hover:rounded-xl bg-surface-container-low hover:bg-tertiary-container hover:text-on-tertiary text-tertiary flex items-center justify-center transition-all duration-200 shadow-sm" title="Explore or Add Server">
+<span class="material-symbols-outlined text-[24px]">add</span>
+</button>
+</div>
+</div>
+<!-- Workspace Level Settings -->
+<div class="flex flex-col items-center gap-space-xs pt-space-xs">
+<button class="w-10 h-10 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-all" title="Explore Discoverable Communities">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+</button>
+</div>
+</aside>
+<!-- PANE 2: Channel & Voice Sidebar (Fixed 260px / w-64) -->
+<nav aria-label="Channel Navigation" class="w-64 flex-shrink-0 bg-surface-container flex flex-col justify-between select-none">
+<!-- Top Section: Server Name Dropdown & Channel Directory -->
+<div class="flex flex-col min-h-0">
+<!-- Community Brand Card -->
+<button class="h-16 px-space-md flex items-center justify-between bg-surface-container hover:bg-surface-container-high transition-colors shadow-sm text-left">
+<div class="flex items-center gap-2 min-w-0">
+<span class="font-headline-sm text-title-md font-bold text-on-surface truncate">Design Systems Lab</span>
+<span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0" title="Verified Guild">verified</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">keyboard_arrow_down</span>
+</button>
+<!-- Channel Scrollable Group Tree -->
+<div class="px-space-sm py-space-sm space-y-space-md overflow-y-auto no-scrollbar flex-1 max-h-[calc(100vh-10rem)]">
+<!-- Category: Welcome & Info -->
+<div>
+<div class="flex items-center justify-between px-space-sm py-1 text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-bold">Welcome &amp; Rules</span>
+<span class="material-symbols-outlined text-[14px]">expand_more</span>
+</div>
+<div class="mt-1 space-y-0.5">
+<a class="flex items-center gap-2 px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" href="#">
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-on-surface">tag</span>
+<span class="font-body-md text-body-md font-medium">rules</span>
+</a>
+<a class="flex items-center justify-between px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" href="#">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">campaign</span>
+<span class="font-body-md text-body-md font-medium">announcements</span>
+</div>
+<span class="bg-secondary-container text-on-secondary px-1.5 py-0.2 rounded-full font-label-sm text-label-sm font-bold">1</span>
+</a>
+</div>
+</div>
+<!-- Category: Text Channels -->
+<div>
+<div class="flex items-center justify-between px-space-sm py-1 text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-bold">Text Channels</span>
+<button class="hover:text-on-surface transition-colors" title="Create Channel">
+<span class="material-symbols-outlined text-[14px]">add</span>
+</button>
+</div>
+<div class="mt-1 space-y-0.5">
+<!-- Active Channel: #general-design -->
+<a class="flex items-center gap-2 px-space-sm py-2 rounded-lg bg-surface-container-lowest text-primary shadow-sm font-medium transition-all" href="#">
+<span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 1;">tag</span>
+<span class="font-title-md text-body-md font-bold truncate">general-design</span>
+</a>
+<a class="flex items-center gap-2 px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" href="#">
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-on-surface">forum</span>
+<span class="font-body-md text-body-md truncate">critique-and-feedback</span>
+</a>
+<a class="flex items-center gap-2 px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" href="#">
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-on-surface">data_object</span>
+<span class="font-body-md text-body-md truncate">code-and-tokens</span>
+</a>
+<a class="flex items-center justify-between px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" href="#">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-on-surface">auto_awesome</span>
+<span class="font-body-md text-body-md truncate">showcase</span>
+</div>
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</a>
+</div>
+</div>
+<!-- Category: Voice Rooms -->
+<div>
+<div class="flex items-center justify-between px-space-sm py-1 text-outline">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-bold">Voice Rooms</span>
+<span class="font-label-sm text-label-sm text-tertiary-container font-semibold uppercase">3 Active</span>
+</div>
+<div class="mt-1 space-y-1">
+<!-- Active Connected Voice Room: Lounge -->
+<div class="bg-surface-container-low rounded-xl p-space-xs shadow-sm">
+<button class="w-full flex items-center justify-between px-space-xs py-1 rounded-lg text-on-surface hover:bg-surface-container-high transition-colors text-left">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary-container animate-pulse">mic</span>
+<span class="font-title-md text-body-md font-bold">Lounge</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-bold">LIVE</span>
+</button>
+<!-- Occupants In Voice -->
+<div class="pl-6 pr-1 pt-1 pb-1 space-y-1">
+<!-- Elena (Speaking) -->
+<div class="flex items-center justify-between py-0.5 px-1.5 rounded-lg bg-surface-container-lowest/80 shadow-xs">
+<div class="flex items-center gap-2">
+<div class="relative">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="Portrait photo of Elena Rostova, creative lead smiling gently with modern studio lighting and minimalist styling." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqURWcNyF7Ek1_T8-3FMcCBStLN1asXHUsw5HTRPyn0O2S3djG2Bzs2s30LNkr7WIR-kIrsCQTUptoZiW-B2zxSM-APP_R4j4mGWWklPb6ogimDF0sJhAww6QqxkCiWiY-HqiQaZ3rgT6L7FbNWk1kwa6YO1b6k01tY029LSbc7P6mebzC_fS3Rj5fBdeAeKEjoEuJlVpmlz8SssVDUCQA7Qy8yQYeut6bwfUu05je93xWdalUg5uw">
+<span class="absolute -inset-0.5 rounded-full border-2 border-tertiary-fixed-dim animate-ping opacity-75"></span>
+</div>
+<span class="font-body-sm text-body-sm font-medium text-on-surface">Elena R.</span>
+</div>
+<span class="material-symbols-outlined text-[14px] text-tertiary-container">graphic_eq</span>
+</div>
+<!-- Marcus -->
+<div class="flex items-center justify-between py-0.5 px-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-lowest transition-colors">
+<div class="flex items-center gap-2">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="Avatar photo of Marcus Chen, front-end system architect wearing glasses against an indigo background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcGde3-jAmElpJtHsGshuhitwokl2mZBbv7ii5Zo-ivfJqLqvglFcrzWS3AKvwl_7rgkp1FTl7fU5fkyqAC1vPR1XQFabUmWc0FSF0MphIR1rDlvff0FhcJqKS_S8ONBHC_ihIRG3lKKGUYjkPdVF7Udj_yTYbErOZeCpFRLaNRgA9C1n5Ktj4XRC3fRnI50ObYOfH4s3SD3gd9LU4DFjZdnzd4cAoxvrJ4vlpUplZCy-6IKgxEQW4">
+<span class="font-body-sm text-body-sm">Marcus Chen</span>
+</div>
+<span class="material-symbols-outlined text-[14px] text-outline">mic</span>
+</div>
+<!-- Sophia -->
+<div class="flex items-center justify-between py-0.5 px-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-lowest transition-colors">
+<div class="flex items-center gap-2">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="Headshot of Sophia Lin, interaction designer with sleek hair in vibrant modern lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5j-ktN9OoEO0f9Ul_-sCaHsWNc850LVK33JZXxI5hN1xHMYsNonZMyN7XBVcVbA_SNRV25zYtApYB2gYNJL7XO2ckgnbS-i5YgniA4_4Rvkuj-DZ4BHBF9Xt48y6vaOpfNa_tUbbxtxr_a2LKimfS3C6wson4lrr_HkW1ilq-58uilbx8t0X-LhDEVgOL3SKtZt8Kmddt8AJ4_TTbpXnHmzuw5NO_beXdayav6kXsZ5C2ElhSp8Tj">
+<span class="font-body-sm text-body-sm">Sophia Lin</span>
+</div>
+<span class="material-symbols-outlined text-[14px] text-outline">mic_off</span>
+</div>
+</div>
+</div>
+<!-- Muted / Silent Focus Room -->
+<button class="w-full flex items-center justify-between px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group text-left">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-outline group-hover:text-on-surface">headphones</span>
+<span class="font-body-md text-body-md">Focus &amp; Work</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-outline opacity-60">lock</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom User Control Deck -->
+<div class="h-16 px-space-sm bg-surface-container-high flex items-center justify-between shadow-inner">
+<div class="flex items-center gap-2 min-w-0">
+<div class="relative flex-shrink-0">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Close up profile portrait photo of the logged in user with artistic soft warm directional rim lighting and serene expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkebFFLhmqGv1z52m6I0qx25qg9PSwB9uzck5LFTbwqG-uMe96RRQkSHrunJiLV_1cAh61Oy7yjRMwuF-H1ocH89IwFCB54fgd8OPYg6dJQBCLfkzL8kDiWTcsjVUhcGE6yHtd1ersdjRJIXJNJUKwKesp1sPxIlMzE98mkdrNkbBNb6elp1tnGw9p3WLNhzhAa-_-EfiZf7NJNIK0I8eQr1XCvJ_K1VY-hKvcvJ7hfbxV0nEzw6fY">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-tertiary rounded-full ring-2 ring-surface-container-high"></span>
+</div>
+<div class="min-w-0">
+<div class="font-title-md text-body-md font-bold text-on-surface truncate">Alex Rivera</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant truncate">#maker-402</div>
+</div>
+</div>
+<div class="flex items-center text-on-surface-variant">
+<button class="p-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition-colors" title="Mute Microphone">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</button>
+<button class="p-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition-colors" title="Deafen Audio">
+<span class="material-symbols-outlined text-[18px]">headset</span>
+</button>
+<button class="p-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition-colors" title="User Settings">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+</div>
+</div>
+</nav>
+<!-- PANE 3: Central Message Dynamic Timeline (flex-1) -->
+<main class="flex-1 flex flex-col min-w-0 bg-surface-container-lowest">
+<!-- Channel Top Header -->
+<header class="h-16 px-space-lg flex items-center justify-between bg-surface-container-lowest shadow-sm z-10 flex-shrink-0">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="flex items-center gap-1.5 text-on-surface min-w-0">
+<span class="material-symbols-outlined text-outline text-[22px]">tag</span>
+<h2 class="font-headline-sm text-headline-sm font-bold truncate">general-design</h2>
+</div>
+<div class="h-4 w-px bg-outline-variant/50 hidden md:block"></div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate hidden lg:block">
+            Drop your work-in-progress, get instant feedback, and jam together.
+          </p>
+</div>
+<!-- Channel Actions -->
+<div class="flex items-center gap-space-xs text-on-surface-variant flex-shrink-0">
+<button class="p-2 rounded-full hover:bg-surface-container-low hover:text-on-surface transition-colors" title="Voice Room Stage">
+<span class="material-symbols-outlined text-[20px]">record_voice_over</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container-low hover:text-on-surface transition-colors" title="Pinned Messages">
+<span class="material-symbols-outlined text-[20px]">push_pin</span>
+</button>
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-2.5 top-2 text-[16px] text-outline">search</span>
+<input class="w-40 xl:w-56 pl-8 pr-3 py-1 bg-surface-container-low rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container focus:w-64 transition-all" placeholder="Search in channel..." type="text">
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container-low hover:text-on-surface transition-colors" id="toggle-members-btn" title="Toggle Member List">
+<span class="material-symbols-outlined text-[20px]">group</span>
+</button>
+</div>
+</header>
+<!-- Message Scroll Feed -->
+<section aria-label="Messages List" class="flex-1 overflow-y-auto px-space-lg py-space-md space-y-space-lg">
+<!-- Welcome Splash Banner in Stream -->
+<div class="py-space-md px-space-lg rounded-2xl bg-gradient-to-r from-surface-container-low via-surface to-surface-container-low flex items-center justify-between shadow-xs">
+<div class="space-y-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Community Space</span>
+<div class="font-headline-md text-headline-sm font-bold text-on-surface">Welcome to #general-design</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">This is the start of the design discussion for the Pingpong ecosystem. Be respectful, provide high-signal feedback, and push the craft forward.</p>
+</div>
+<button class="hidden md:flex items-center gap-1.5 px-space-md py-2 rounded-full bg-surface-container-lowest text-primary font-title-md text-body-md font-bold shadow-sm hover:shadow hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined text-[18px]">help</span>
+            Channel Guide
+          </button>
+</div>
+<!-- Date Separator -->
+<div class="relative flex items-center justify-center my-space-md">
+<div class="absolute inset-0 flex items-center"><div class="w-full h-px bg-outline-variant/30"></div></div>
+<span class="relative bg-surface-container-lowest px-space-md py-0.5 rounded-full font-label-md text-label-md text-outline font-semibold shadow-xs">Today</span>
+</div>
+<!-- Message Item 1: Marcus Chen -->
+<article class="flex items-start gap-space-md group hover:bg-surface-container-low/40 p-space-sm -mx-space-sm rounded-2xl transition-colors">
+<img class="w-10 h-10 rounded-full object-cover flex-shrink-0 mt-0.5" data-alt="Avatar photo portrait of Marcus Chen looking focused with stylish square spectacles and dark charcoal crewneck shirt." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYCq5p8LPO7bnq3O4PXjqZux_pUvHXNGwOV5fZV2a3du2tmjMPU7qbrxzZAgOs0mgW7N2rVLhc0r1ZxtBu0NTNRMJ8XbtA-CI72J9ToGxR3e3LTffqOGg0y6lpMnHppVAYDFJJq5Z7PHOM7X0YOKacQdg4BO0UHsaH6BSn3l5JrNNHnf180zWAP6qx41Vzei5h_uG1GtCY_1JaXEw_TuMR3v5oM7G2o2OWh-n2Q91u4NFsUx1fcNpb">
+<div class="flex-1 min-w-0 space-y-space-xs">
+<div class="flex items-baseline gap-2">
+<span class="font-title-md text-title-md font-bold text-on-surface hover:underline cursor-pointer">Marcus Chen</span>
+<span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-1.5 py-0.2 rounded-md font-bold">CORE</span>
+<span class="font-body-sm text-body-sm text-outline">10:14 AM</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              Just shipped the new kinetic ripple tokens for Pingpong buttons! Check out the micro-interaction timing curve and live physics:
+            </p>
+<!-- Rich Embedded Card Showcase -->
+<div class="mt-space-sm max-w-2xl rounded-2xl bg-surface-container-low p-space-md shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-secondary-container"></span>
+<span class="font-title-md text-body-md font-bold text-on-surface">Kinetic Spring Spec • V2.4</span>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface-variant px-2 py-0.5 rounded-md font-semibold">tokens.motion.css</span>
+</div>
+<!-- Interactive Media Visualization & Code -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Visual Component Preview -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md flex flex-col justify-between shadow-xs">
+<div class="space-y-1">
+<span class="font-label-sm text-label-sm text-outline uppercase font-bold">Physics Sandbox</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Hover &amp; click to test dynamic response curve</p>
+</div>
+<div class="py-space-lg flex items-center justify-center">
+<button class="px-space-lg py-2.5 rounded-full bg-primary-container text-on-primary font-title-md text-title-md shadow-md hover:scale-105 active:scale-95 transition-all duration-200 flex items-center gap-2 group/btn">
+<span class="material-symbols-outlined text-[20px] group-hover/btn:rotate-12 transition-transform">touch_app</span>
+<span>Bounce Test</span>
+</button>
+</div>
+<!-- Spring Curve Inline SVG -->
+<div class="w-full flex items-center justify-between text-outline text-label-sm">
+<svg class="w-full h-8 overflow-visible" viewBox="0 0 200 40">
+<path d="M0,35 C40,35 60,5 90,5 C120,5 140,25 160,20 C180,15 190,20 200,20" fill="none" stroke="#4f46e5" stroke-linecap="round" stroke-width="2.5"></path>
+<circle cx="90" cy="5" fill="#fd6a49" r="4"></circle>
+</svg>
+</div>
+</div>
+<!-- Code Token Snippet -->
+<div class="bg-inverse-surface rounded-xl p-space-md text-inverse-on-surface font-mono text-label-sm space-y-1 overflow-x-auto">
+<div class="text-tertiary-fixed font-bold">// Motion Interpolation</div>
+<div class="text-outline-variant">--spring-ping: cubic-bezier(0.34, 1.56, 0.64, 1);</div>
+<div class="text-outline-variant">--duration-snap: 180ms;</div>
+<div class="text-outline-variant">--scale-down: 0.96;</div>
+<div class="text-primary-fixed-dim pt-2">.btn-pingpong:active {</div>
+<div class="pl-3 text-secondary-fixed">transform: scale(var(--scale-down));</div>
+<div class="text-primary-fixed-dim">}</div>
+</div>
+</div>
+<!-- Palette Chips Preview -->
+<div class="flex items-center gap-space-sm pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Active Tokens:</span>
+<span class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-surface-container-lowest"></span> #4F46E5 Indigo
+                </span>
+<span class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-secondary-container text-on-secondary font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-surface-container-lowest"></span> #FD6A49 Coral
+                </span>
+</div>
+</div>
+<!-- Reactions Bar -->
+<div class="flex flex-wrap items-center gap-1.5 pt-1">
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-label-md transition-all active:scale-95 shadow-xs">
+<span>👍</span>
+<span class="font-bold text-on-surface-variant">14</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-label-md transition-all active:scale-95 shadow-xs">
+<span>🔥</span>
+<span class="font-bold text-on-surface-variant">8</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-fixed hover:bg-primary-container hover:text-on-primary text-on-primary-fixed font-title-md text-label-md transition-all active:scale-95 shadow-xs">
+<span>🏓</span>
+<span class="font-bold">5</span>
+</button>
+<button class="p-1 rounded-full text-outline hover:bg-surface-container hover:text-on-surface transition-colors" title="Add reaction">
+<span class="material-symbols-outlined text-[18px]">add_reaction</span>
+</button>
+</div>
+<!-- Thread Preview Bar -->
+<div class="pt-1">
+<button class="flex items-center gap-2 text-primary hover:text-on-primary-fixed-variant transition-colors group/thread">
+<span class="material-symbols-outlined text-[16px] rotate-180">subdirectory_arrow_right</span>
+<div class="flex -space-x-1.5">
+<img class="w-4 h-4 rounded-full ring-2 ring-surface-container-lowest object-cover" data-alt="Micro thumbnail avatar of Elena Rostova, blonde designer smiling in high key daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDujPnaaVVBEYI7NQ7BP0hGXhxcTTT0njL-Ao4cFme7xH3hCSlNhq3mxiFCjuM5-AsDQULKN9gOAk3PLXLcU1v4qp8_rv6XKvQWK_Gd9dPeLMEr07hpSQDH5sQ3EUN6fY3HV3lzhF8o3TT3Yc1YuFMULrjjhAIAV9zgRjVyNPeZwH_QMP6_0aabg3zq9dAJXpCiBNXMqo-GVCxuGc-2uA3i0KpZBuEHdOblu5rIvKsuI7ApQcVnhTYO">
+<img class="w-4 h-4 rounded-full ring-2 ring-surface-container-lowest object-cover" data-alt="Micro thumbnail avatar of user David K, product designer with dark beard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqA3O1TjM3-7kPfvux-jsffHJsfW7-CAJnZdyg62EgJfJuQqTsVdkaTXmJeNut0euRdNqNmi5r98hdwyn7ZqZtgHM2M3y6aWR4edXBoXVN8YabM6qNnICnpOt_axkr8w2IEyYt2ezLNPdH11vw7I9zqUALzzj0lewN4ngsHFOn1RMV2fhpu47uMuXh7mYXhzfGsdzfvk4glRiY5Rh0OKV2GyqtjcGztjVw7m60TeU7fuvNEqIG76T9">
+</div>
+<span class="font-title-md text-body-sm font-bold group-hover/thread:underline">4 replies</span>
+<span class="font-body-sm text-body-sm text-outline">• Last reply 3m ago by Elena R.</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Message Item 2: Sophia Lin -->
+<article class="flex items-start gap-space-md group hover:bg-surface-container-low/40 p-space-sm -mx-space-sm rounded-2xl transition-colors">
+<img class="w-10 h-10 rounded-full object-cover flex-shrink-0 mt-0.5" data-alt="Studio avatar portrait of Sophia Lin, UX researcher and prototyper with modern minimal styling and calm expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeefwhr4omlQeSj_wpDV9yTXdEvfrVHHFNDw8F5QKP7R83Zb50lblLZWzTmfjVri_CGHQimocSEQ85siU4qYMew12ok4LmyV-9DuCMdt6TQnQFV8fZfjKOi8zC3-SNryB0X3cWAjJYUS0blL3vyZG5ceYqDCnP5t06rJ1oCRtaOmWOAP6_87XhRcMMe5OLeSeRgDmSrnwCc1eH_38tIjrz54UPb69P30lGDkfE8GYX9JAaoy7F2PyX">
+<div class="flex-1 min-w-0 space-y-space-xs">
+<div class="flex items-baseline gap-2">
+<span class="font-title-md text-title-md font-bold text-on-surface hover:underline cursor-pointer">Sophia Lin</span>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-1.5 py-0.2 rounded-md font-bold">MENTOR</span>
+<span class="font-body-sm text-body-sm text-outline">10:22 AM</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+              Loving the spring physics on this! Jumping into the <span class="inline-flex items-center gap-1 font-semibold text-tertiary-container bg-tertiary-fixed/30 px-1.5 py-0.5 rounded"><span class="material-symbols-outlined text-[14px]">volume_up</span>#Lounge</span> voice room right now to walk through edge cases on mobile touch cancel.
+            </p>
+<!-- Quick Reaction -->
+<div class="flex items-center gap-1.5 pt-0.5">
+<button class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-label-md transition-all active:scale-95 shadow-xs">
+<span>🙌</span>
+<span class="font-bold text-on-surface-variant">3</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Live Typing Presence Feedback -->
+<div class="flex items-center gap-2 text-on-surface-variant px-space-sm py-1">
+<div class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.2s]"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:0.4s]"></span>
+</div>
+<span class="font-body-sm text-body-sm italic"><span class="font-semibold text-on-surface">Elena Rostova</span> and 1 other are typing...</span>
+</div>
+</section>
+<!-- Persistent Floating Composer (Level 2 Elevation) -->
+<footer class="p-space-md bg-surface-container-lowest flex-shrink-0">
+<form class="rounded-2xl bg-surface-container-low p-2 shadow-sm focus-within:ring-2 focus-within:ring-primary/20 transition-all flex flex-col gap-2" onsubmit="event.preventDefault();">
+<!-- Textarea Input Area -->
+<div class="flex items-center gap-2 px-space-sm pt-1">
+<button class="p-1.5 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Attach file or screenshot" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+<input class="w-full bg-transparent font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none" placeholder="Message #general-design" type="text">
+</div>
+<!-- Bottom Utility Toolset -->
+<div class="flex items-center justify-between pt-1 px-space-xs">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<button class="p-1.5 rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Insert GIF" type="button">
+<span class="material-symbols-outlined text-[20px]">gif_box</span>
+</button>
+<button class="p-1.5 rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Emoji Picker" type="button">
+<span class="material-symbols-outlined text-[20px]">sentiment_satisfied</span>
+</button>
+<button class="p-1.5 rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Code Block Format" type="button">
+<span class="material-symbols-outlined text-[20px]">code</span>
+</button>
+<button class="p-1.5 rounded-lg hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Record Voice Memo" type="button">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-label-sm font-label-sm text-outline hidden sm:inline">Return to send</span>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all" type="submit">
+<span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+</button>
+</div>
+</div>
+</form>
+</footer>
+</main>
+<!-- PANE 4: Contextual Member List Panel (Fixed 240px / w-60) -->
+<aside aria-label="Online Guild Members" class="w-60 flex-shrink-0 bg-surface-container flex flex-col select-none overflow-y-auto no-scrollbar py-space-md px-space-sm space-y-space-md" id="member-sidebar">
+<!-- Group: Core Team -->
+<div>
+<div class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold flex items-center justify-between">
+<span>Core Team • 2</span>
+</div>
+<div class="mt-1 space-y-1">
+<!-- Marcus Chen -->
+<div class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-surface-container-high cursor-pointer transition-colors group">
+<div class="relative flex-shrink-0">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Square portrait avatar of Marcus Chen in studio light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5cGMn57GEkjj6_o31el_VnzU40TDAlyzmGyunhg2jN3tMwAUnnUPvwB-avnHQzW7GrL80TkNHdR_MaBbZcKrSifFoymHyjTwxM6z8BMf0BONdmUqrRtGNC7JWTxFQkaK9fS0a36J6F8L9p5ASsgCoUZagGXusbHn6x2BdQST97GeJVvciXMWIsQjmJKC8-MtbignUMq8WylKZH6WE6UQynKSz_ofgH6Ju_c1nswsrAyvJeXrNOEGV">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container"></span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1">
+<span class="font-title-md text-body-md font-bold text-on-surface truncate">Marcus Chen</span>
+<span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+</div>
+<div class="font-body-sm text-label-sm text-primary font-medium truncate">🚀 Shipping tokens</div>
+</div>
+</div>
+<!-- Elena Rostova -->
+<div class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-surface-container-high cursor-pointer transition-colors group">
+<div class="relative flex-shrink-0">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Portrait avatar of Elena Rostova with bright natural lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQ6o3l4Q6OHvU3VJ3Nq5y40dmznvrJfViwS4Sdhkopa2llKko7yGHskPi89udRX7heAN1Cn3zs1gmxOElmLxP3q-feIPCwk9mNrl857W_giVXZI2Ml_GlYoLuKhiRkWXph9zmvHxm_X0hlUy4nCN6-RNWatKN_iXsxrsV7__1v-RPdhkXetn47RUDNaclIzjGztF58bhW1FMlsvJqleu7k7edkeU3QJjfh8ZKPx6x-UuvLFJgKDK6J">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container"></span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1">
+<span class="font-title-md text-body-md font-bold text-on-surface truncate">Elena R.</span>
+<span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+</div>
+<div class="font-body-sm text-label-sm text-on-surface-variant truncate">🎨 In Figma</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Group: Mentors -->
+<div>
+<div class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold flex items-center justify-between">
+<span>Mentors • 4</span>
+</div>
+<div class="mt-1 space-y-1">
+<!-- Sophia Lin -->
+<div class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-surface-container-high cursor-pointer transition-colors group">
+<div class="relative flex-shrink-0">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Avatar portrait of Sophia Lin in minimalist modern attire." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4wmm7Yqj8LORryJcWXudS1HdinOzouBFzFNemaK-N68KeW3yfa_90b_i9yjZT8p2dWhGrxjDcGu6eSJbIysa6aDv1cpZqlytcX0sls0belOS2cnp84L7ZQZm7BVs6JGCjSAdU6CNxFI7XnSr4kXVLoQu61TPzAxZESUeoG7okKr_uwbBVyZ3jhakBnJT5GPd_eRdftUa10U5v0Puh1Ex3SetG58Y4LOwkdoP35WZNBXm9T6DgF8_w">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container"></span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-title-md text-body-md font-bold text-on-surface truncate">Sophia Lin</div>
+<div class="font-body-sm text-label-sm text-secondary truncate">🎙️ In Voice Lounge</div>
+</div>
+</div>
+<!-- Julien Vance -->
+<div class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-surface-container-high cursor-pointer transition-colors group">
+<div class="relative flex-shrink-0">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Avatar photo of designer Julien Vance looking cheerful in black turtleneck." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAH6NMsP1dluYUb8PikVFA28SSQXZ5JotV7aJcqRCyUqgc4UQd_wPxuxckYui5XJEr-PyIGIShVISVZJD2QkV7e0PjpwbNsclXECYZyjcrXCkjt45PlHThO8es_BsBSiI0P24jnTtUV6gdxPk1xT4DEBvJVuoOmFOHGUBCSzZWPw4ZgJj6LFdGFQvOqfpMOPbhE8JvKprRS4Thh-fEmwY7eoF56vfs-sfsPqsKCZoi6Xzo_9m8KoakD">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-secondary-container ring-2 ring-surface-container" title="Do Not Disturb"></span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-title-md text-body-md font-bold text-on-surface truncate">Julien Vance</div>
+<div class="font-body-sm text-label-sm text-outline truncate">Deep focus</div>
+</div>
+</div>
+<!-- Amara Okafor -->
+<div class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-surface-container-high cursor-pointer transition-colors group">
+<div class="relative flex-shrink-0">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Avatar portrait photo of Amara Okafor with radiant warm background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsmph2nLcYMKTud_S1YCvIpKtKxhNs1lajbM_XyPZJYgDNwyThRrB_X82CUDvl-3_ICnIPuSMoK5M2_OImAcAULIKH5XUpmSvo9yPupdZWuLGJPAWF7f1o9Xci-89nEwi5CFZzWOKZb93Msb09TiMGNM-SjgjO0B53L88X56GL0C0fwdTQBaXcfB5TP-gnthqMnjey0lrBRBynzq0wxEiUCk3U82wNwfhhKmro89NdoRntLrxaBV8D">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container"></span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-title-md text-body-md font-bold text-on-surface truncate">Amara Okafor</div>
+<div class="font-body-sm text-label-sm text-on-surface-variant truncate">Mentoring hours open</div>
+</div>
+</div>
+<!-- Tae-hyun Kim -->
+<div class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-surface-container-high cursor-pointer transition-colors group">
+<div class="relative flex-shrink-0">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Avatar photo of Tae-hyun Kim, systems engineer in studio lights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRxVVvDr8Rta6_IB_GUrrwsQh4jrUxiVpsiZBdLhpETP7hI7-UmOLT5p4HUj2PNpPddOq1uwIsUHSc0OTJ_cB1zz26CBTfSoFu0peIYDCPeHg8ocDG0FNQ-Aoj-KPvRDiAszy3WDhICal9YDFA1z2S-kuApCQnIjcIymEU7RBnySWt9_jGWblr5-gpE89AO1hIuFcU6mcHWUJ9TY-AkZAGgvFLKf6puhO98FgwzGMq5yTE9Y_y-kMf">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container"></span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-title-md text-body-md font-bold text-on-surface truncate">Tae-hyun Kim</div>
+<div class="font-body-sm text-label-sm text-on-surface-variant truncate">Reviewing PR #104</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Group: Online Members -->
+<div>
+<div class="px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold flex items-center justify-between">
+<span>Online • 38</span>
+</div>
+<div class="mt-1 space-y-1">
+<!-- Member 1 -->
+<div class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-surface-container-high cursor-pointer transition-colors group">
+<div class="relative flex-shrink-0">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Avatar image of Maya Patel smiling outdoors in daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfZjS3w_JJvi589qwZfHkXTSNxx0rOm_EwwXtQaPM6N0fZxLBpSiOhedlR2PjRPq71iSN-8ZVQXZDss3KuyRESG9UbtBFJg3wrAbbSJj2REcVtGm1Wexee_wuwSRsTP_r-PyrBbKO4kf22VxgTtDJ4MzIoF-bTb1w9g8lUjZHvlIRthEB0g818yYsYuoYw4ZglaSa5l_WatGcjrEXFo3X1NOB0MHEHzad1Dl2oMIcnYZupSYVcw_zt">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container"></span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-title-md text-body-md font-bold text-on-surface truncate">Maya Patel</div>
+<div class="font-body-sm text-label-sm text-outline truncate">Listening to Synthwave</div>
+</div>
+</div>
+<!-- Member 2 -->
+<div class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-surface-container-high cursor-pointer transition-colors group">
+<div class="relative flex-shrink-0">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Avatar image of Liam Connor wearing blue hoodie." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWa7N__nXqJHIq0xDDK7XdFIJGJLBPEu2aEfAxj8j9boHvp-vQ8HbPISdDX2TyQoRaCXseCBEnA1_Z3My9OqrMxrkAL1RU5V0r-UFJmW-ZmlD6Qftj1inVFmTfCBBvYV-Tu5GaITBWV4LAyvqxkDcgBzyvJRTKTvT5xrwh4njxEeYctA53cHOSwYvfb8jIGhwgMws-siauf1LuXunNtK7QIz_xrmrr9OCfYFQxwSmw2bAga1QR_HWJ">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-outline ring-2 ring-surface-container"></span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-title-md text-body-md font-bold text-on-surface truncate">Liam Connor</div>
+<div class="font-body-sm text-label-sm text-outline truncate">Idle 20m</div>
+</div>
+</div>
+<!-- Member 3 -->
+<div class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-surface-container-high cursor-pointer transition-colors group">
+<div class="relative flex-shrink-0">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Portrait photo of Chloe Zhang, designer with creative styling." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBz588ZChBDADiNGF7CmJN4pUNhY72bryI5MA0gaglh4Ugru38ZWYvhjOA9mwV2EqmqULFCklvXRrjr8QPmRA0EdYOuus4kBXDpb0MR0YaI7wCyF7GQw0Ih7nTPxreH20mavgooEkxvXiR8qPuE4ioP49zKhPYs-12698wsbFOszRgujg3pqoQkgejJqKL8k7kT3PCQfMbZnZuV-M6PygpOLs_ZtL8Lwcv92yWfV-_cFHSX7HPHCca3">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-surface-container"></span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-title-md text-body-md font-bold text-on-surface truncate">Chloe Zhang</div>
+<div class="font-body-sm text-label-sm text-on-surface-variant truncate">Building Pingpong plugins</div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</div>
+<script>
+  (function() {
+    const toggleBtn = document.getElementById('toggle-members-btn');
+    const memberSidebar = document.getElementById('member-sidebar');
+    if (toggleBtn && memberSidebar) {
+      toggleBtn.addEventListener('click', () => {
+        memberSidebar.classList.toggle('hidden');
+      });
+    }
+  })();
+</script></main></body></html>
