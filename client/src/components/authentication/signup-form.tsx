@@ -1,26 +1,415 @@
+import {
+  ArrowRight,
+  ChevronDown,
+  CircleHelp,
+  Eye,
+  EyeOff,
+  Gauge,
+  Globe,
+  LockKeyhole,
+  Mail,
+  Shield,
+  ShieldCheck,
+  UserRound,
+  Zap,
+} from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
-import { RegisterPoster } from "@/assets";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldSeparator,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useRegister } from "@/services/auth/register";
 import { Spinner } from "../ui/spinner";
 
+const stats = [
+  ["40k+", "Active teams daily"],
+  ["99.98%", "Uptime SLA"],
+  ["<15ms", "Global voice latency"],
+] as const;
+
+export function GoogleIcon() {
+  return (
+    <svg aria-hidden="true" className="size-5 shrink-0" viewBox="0 0 24 24">
+      <path
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+        fill="#4285F4"
+      />
+      <path
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+        fill="#34A853"
+      />
+      <path
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+        fill="#EA4335"
+      />
+    </svg>
+  );
+}
+
+function Brand() {
+  return (
+    <Link className="group flex items-center gap-2" to="/">
+      <span className="flex h-8 w-8 items-center gap-0.5" aria-hidden="true">
+        <span className="relative h-2 w-2 shrink-0">
+          <span className="absolute left-0 size-2 rounded-full bg-[#4f46e5]" />
+          <span className="absolute left-1.5 size-2 rounded-full bg-[#fd6a49]" />
+          <span className="absolute top-0.5 left-[3px] size-1 rounded-full bg-white" />
+        </span>
+        <span className="ml-1 text-[4px] leading-none font-bold text-[#0b1c30]">Ping...</span>
+      </span>
+      <span className="text-[20px] leading-7 font-semibold tracking-[-0.01em] text-[#0b1c30] transition-colors group-hover:text-[#3525cd]">
+        Pingpong
+      </span>
+    </Link>
+  );
+}
+
+export function AuthHeader() {
+  return (
+    <header className="fixed top-0 z-50 w-full bg-[#f8f9ff]/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-12">
+        <Brand />
+        <div className="flex items-center gap-4">
+          <button
+            aria-label="Choose language"
+            className="flex cursor-pointer items-center gap-1 rounded-lg bg-[#eff4ff] px-2 py-1.5 text-[12px] leading-4 font-semibold tracking-[0.02em] text-[#464555] transition-colors hover:bg-[#e5eeff] hover:text-[#0b1c30]"
+            type="button"
+          >
+            <Globe className="size-[18px]" />
+            <span>EN</span>
+            <ChevronDown className="size-4" />
+          </button>
+          <a
+            className="hidden items-center gap-1 text-[12px] leading-4 font-semibold tracking-[0.02em] text-[#464555] transition-colors hover:text-[#0b1c30] sm:flex"
+            href="#help"
+          >
+            <CircleHelp className="size-[18px]" />
+            <span>Help</span>
+          </a>
+          <div className="flex size-8 items-center justify-center rounded-full bg-[#3525cd] text-white">
+            <UserRound className="size-[18px]" />
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+type SignupCardProps = {
+  email: string;
+  password: string;
+  isLoading: boolean;
+  passwordVisible: boolean;
+  onEmailChange: (value: string) => void;
+  onPasswordChange: (value: string) => void;
+  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  onGoogleSignup: () => void;
+  onTogglePassword: () => void;
+};
+
+function SignupCard({
+  email,
+  password,
+  isLoading,
+  passwordVisible,
+  onEmailChange,
+  onPasswordChange,
+  onSubmit,
+  onGoogleSignup,
+  onTogglePassword,
+}: SignupCardProps) {
+  return (
+    <div className="relative w-full max-w-md rounded-2xl bg-white p-8 shadow-xl shadow-[#4d44e3]/5 sm:p-10">
+      <div className="absolute inset-x-8 top-0 h-1 rounded-t-full bg-linear-to-r from-[#3525cd] via-[#fd6a49] to-[#4f46e5] opacity-80" />
+
+      <div className="mb-8 space-y-2 text-center">
+        <div className="mb-2 inline-flex items-center justify-center sm:mb-4">
+          <div className="flex items-center -space-x-2">
+            <div className="flex size-9 items-center justify-center rounded-full bg-[#4f46e5] shadow-md">
+              <span className="size-3 rounded-full bg-white" />
+            </div>
+            <div className="flex size-7 items-center justify-center rounded-full bg-[#fd6a49] opacity-90 shadow">
+              <Zap className="size-3.5 fill-white text-white" />
+            </div>
+          </div>
+        </div>
+        <h1 className="text-[32px] leading-10 font-bold tracking-[-0.025em] text-[#0b1c30]">
+          Create your account
+        </h1>
+        <p className="text-[14px] leading-[22px] text-[#464555]">
+          Enter your email below to create your account
+        </p>
+      </div>
+
+      <form className="space-y-5" onSubmit={onSubmit}>
+        <div className="space-y-1.5">
+          <label
+            className="block text-[12px] leading-4 font-semibold tracking-[0.02em] text-[#0b1c30]"
+            htmlFor="email"
+          >
+            Email address
+          </label>
+          <div className="relative">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#464555]">
+              <Mail className="size-[19px]" />
+            </div>
+            <input
+              autoComplete="email"
+              className="w-full rounded-xl border-0 bg-[#eff4ff] py-3 pr-4 pl-10 text-[14px] leading-[22px] text-[#0b1c30] outline-none transition-all duration-200 placeholder:text-[#777587] focus:bg-white focus:ring-2 focus:ring-[#3525cd]"
+              id="email"
+              name="email"
+              onChange={(event) => onEmailChange(event.target.value)}
+              placeholder="name@example.com"
+              required
+              type="email"
+              value={email}
+            />
+          </div>
+          <p className="mt-1.5 text-[13px] leading-normal tracking-[0.005em] text-[#464555]">
+            We&apos;ll use this to contact you. We will not share your email with anyone else.
+          </p>
+        </div>
+
+        <div className="space-y-1.5">
+          <label
+            className="block text-[12px] leading-4 font-semibold tracking-[0.02em] text-[#0b1c30]"
+            htmlFor="password"
+          >
+            Password
+          </label>
+          <div className="relative">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#464555]">
+              <LockKeyhole className="size-[19px]" />
+            </div>
+            <input
+              autoComplete="new-password"
+              className="w-full rounded-xl border-0 bg-[#eff4ff] py-3 pr-11 pl-10 text-[14px] leading-[22px] text-[#0b1c30] outline-none transition-all duration-200 placeholder:text-[#777587] focus:bg-white focus:ring-2 focus:ring-[#3525cd]"
+              id="password"
+              name="password"
+              onChange={(event) => onPasswordChange(event.target.value)}
+              placeholder="Create a strong password"
+              required
+              type={passwordVisible ? "text" : "password"}
+              value={password}
+            />
+            <button
+              aria-label={passwordVisible ? "Hide password" : "Show password"}
+              className="absolute inset-y-0 right-0 flex cursor-pointer items-center pr-3.5 text-[#464555] transition-colors hover:text-[#0b1c30] focus:outline-none"
+              onClick={onTogglePassword}
+              type="button"
+            >
+              {passwordVisible ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+            </button>
+          </div>
+          <p className="mt-1.5 text-[13px] leading-[18px] tracking-[0.005em] text-[#464555]">
+            Must be at least 8 characters long.
+          </p>
+        </div>
+
+        <button
+          className="group flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#3525cd] px-6 py-3.5 text-[16px] leading-6 font-semibold tracking-[-0.005em] text-white shadow-md shadow-[#3525cd]/25 transition-all duration-200 hover:bg-[#4f46e5] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+          disabled={isLoading}
+          type="submit"
+        >
+          {isLoading ? (
+            <>
+              <Spinner className="size-5 text-white" />
+              <span>Loading...</span>
+            </>
+          ) : (
+            <>
+              <span>Sign up</span>
+              <ArrowRight className="size-[18px] transition-transform group-hover:translate-x-0.5" />
+            </>
+          )}
+        </button>
+      </form>
+
+      <div className="relative my-6">
+        <div className="absolute inset-0 flex items-center">
+          <div className="h-px w-full bg-[#dce9ff]" />
+        </div>
+        <div className="relative flex justify-center text-center">
+          <span className="bg-white px-3 text-[11px] leading-[14px] font-semibold tracking-wider text-[#464555] uppercase">
+            Or continue with
+          </span>
+        </div>
+      </div>
+
+      <button
+        className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#eff4ff] px-4 py-3 text-[16px] leading-6 font-semibold tracking-[-0.005em] text-[#0b1c30] shadow-sm transition-all duration-200 hover:bg-[#e5eeff] active:scale-[0.99]"
+        onClick={onGoogleSignup}
+        type="button"
+      >
+        <GoogleIcon />
+        <span>Sign up with Google</span>
+      </button>
+
+      <p className="mt-6 text-center text-[13px] leading-relaxed tracking-[0.005em] text-[#464555]">
+        By clicking continue, you agree to our{" "}
+        <a
+          className="text-[#0b1c30] underline transition-colors hover:text-[#3525cd]"
+          href="#terms"
+        >
+          Terms of Service
+        </a>{" "}
+        and{" "}
+        <a
+          className="text-[#0b1c30] underline transition-colors hover:text-[#3525cd]"
+          href="#privacy"
+        >
+          Privacy Policy
+        </a>
+        .
+      </p>
+
+      <div className="-mx-8 -mb-8 mt-6 rounded-b-2xl bg-[#eff4ff]/50 p-4 pt-5 text-center sm:-mx-10 sm:-mb-10">
+        <p className="text-[13px] leading-[18px] tracking-[0.005em] text-[#464555]">
+          Already have an account?{" "}
+          <Link
+            className="ml-1 text-[16px] leading-6 font-semibold tracking-[-0.005em] text-[#3525cd] transition-colors hover:text-[#4f46e5]"
+            to="/login"
+          >
+            Login
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export function ProductProof() {
+  return (
+    <aside className="hidden flex-col justify-between space-y-8 pl-4 lg:col-span-6 lg:flex">
+      <div className="space-y-4">
+        <div className="inline-flex items-center gap-2 rounded-full bg-[#dce9ff] px-3 py-1.5 text-[12px] leading-4 font-semibold tracking-[0.02em] text-[#3525cd]">
+          <span className="size-2 animate-ping rounded-full bg-[#ae3115]" />
+          <span>Fast, frictionless teamwork</span>
+        </div>
+        <h2 className="text-[32px] leading-[1.375] font-bold tracking-[-0.025em] text-[#0b1c30]">
+          Where instant conversations spark live momentum.
+        </h2>
+        <p className="text-[14px] leading-relaxed text-[#464555]">
+          Switch effortlessly between high-velocity team chat, instant audio rooms, and structured
+          asynchronous updates.
+        </p>
+      </div>
+
+      <div className="space-y-4 rounded-2xl bg-white/80 p-6 shadow-sm backdrop-blur-md">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="relative flex size-10 items-center justify-center rounded-full bg-[#e2dfff] text-[20px] leading-7 font-semibold text-[#3525cd]">
+              <span>P</span>
+              <span className="absolute right-0 bottom-0 size-3 rounded-full bg-[#006e4b] ring-2 ring-[#f8f9ff]" />
+            </div>
+            <div>
+              <p className="text-[16px] leading-6 font-semibold tracking-[-0.005em] text-[#0b1c30]">
+                Design Sync Room
+              </p>
+              <p className="text-[11px] leading-[14px] font-semibold tracking-[0.04em] text-[#464555]">
+                4 members active right now
+              </p>
+            </div>
+          </div>
+          <span className="rounded-full bg-[#e2dfff] px-2.5 py-1 text-[11px] leading-[14px] font-semibold tracking-[0.04em] text-[#3525cd]">
+            Live voice
+          </span>
+        </div>
+        <div className="flex h-6 items-center gap-1.5 rounded-lg bg-[#eff4ff] px-3 py-1">
+          <span className="h-3 w-1 animate-pulse rounded-full bg-[#3525cd]" />
+          <span
+            className="h-5 w-1 animate-pulse rounded-full bg-[#3525cd]"
+            style={{ animationDelay: "150ms" }}
+          />
+          <span
+            className="h-4 w-1 animate-pulse rounded-full bg-[#ae3115]"
+            style={{ animationDelay: "300ms" }}
+          />
+          <span
+            className="h-2 w-1 animate-pulse rounded-full bg-[#3525cd]"
+            style={{ animationDelay: "75ms" }}
+          />
+          <span
+            className="h-4 w-1 animate-pulse rounded-full bg-[#005338]"
+            style={{ animationDelay: "200ms" }}
+          />
+          <span className="ml-auto text-[11px] leading-[14px] font-semibold tracking-[0.04em] text-[#464555]">
+            Spatial audio active
+          </span>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-6 pt-2">
+        {stats.map(([value, label], index) => (
+          <div className="contents" key={value}>
+            {index > 0 && <div className="h-8 w-px bg-[#c7c4d8]/40" />}
+            <div>
+              <p className="text-[24px] leading-8 font-semibold tracking-[-0.015em] text-[#0b1c30]">
+                {value}
+              </p>
+              <p className="text-[11px] leading-[14px] font-semibold tracking-[0.04em] text-[#464555]">
+                {label}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-6 border-t border-[#c7c4d8]/40 pt-4 text-[11px] leading-[14px] font-semibold tracking-[0.04em] text-[#464555]">
+        <div className="flex items-center gap-1.5">
+          <ShieldCheck className="size-4 text-[#006e4b]" />
+          <span>256-bit SSL encryption</span>
+        </div>
+        <span className="size-1 rounded-full bg-[#c7c4d8]" />
+        <div className="flex items-center gap-1.5">
+          <Gauge className="size-4 text-[#3525cd]" />
+          <span>Instant workspace activation</span>
+        </div>
+        <span className="size-1 rounded-full bg-[#c7c4d8]" />
+        <div className="flex items-center gap-1.5">
+          <Shield className="size-4 text-[#464555]" />
+          <span>GDPR & SOC-2 aligned</span>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+export function AuthFooter() {
+  return (
+    <footer className="w-full bg-[#eff4ff] py-8">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 text-[13px] leading-[18px] tracking-[0.005em] text-[#464555] sm:flex-row lg:px-12">
+        <div className="flex items-center gap-2">
+          <span className="size-2 animate-pulse rounded-full bg-[#006e4b]" />
+          <a className="transition-colors hover:text-[#0b1c30]" href="#status">
+            All Systems Operational
+          </a>
+        </div>
+        <nav className="flex items-center gap-6" aria-label="Legal and support">
+          <a className="transition-colors hover:text-[#0b1c30]" href="#privacy">
+            Privacy Policy
+          </a>
+          <a className="transition-colors hover:text-[#0b1c30]" href="#terms">
+            Terms of Service
+          </a>
+          <a className="transition-colors hover:text-[#0b1c30]" href="#support">
+            Support
+          </a>
+        </nav>
+        <div>© 2026 Pingpong Technologies Inc.</div>
+      </div>
+    </footer>
+  );
+}
+
 export function SignupForm({ className, ...props }: React.ComponentProps<"div">) {
-  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [generatedUsername] = useState(() => `pingpong-${crypto.randomUUID().slice(0, 8)}`);
   const { mutate: register, isPending: isLoading } = useRegister();
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -29,166 +418,47 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
       toast.error("Password must be at least 8 characters long");
       return;
     }
-    if (password !== confirmPassword) {
-      toast.error("Password does not match");
-      return;
-    }
-    register({ username, email, password });
+    register({ username: generatedUsername, email: email.trim(), password });
   };
 
-  const handleOAuthLogin = (provider: "google" | "apple" | "meta") => {
+  const handleGoogleSignup = () => {
     const baseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
-    window.location.href = `${baseUrl}/auth/${provider}`;
+    window.location.href = `${baseUrl}/auth/google`;
   };
 
   return (
     <div
       className={cn(
-        "flex flex-col gap-6 justify-center items-center min-h-screen w-full bg-linear-to-br from-slate-900 via-blue-950 to-indigo-950",
+        "flex min-h-screen w-full flex-col justify-between bg-[#f8f9ff] font-[DM_Sans] text-[#0b1c30] selection:bg-[#e2dfff] selection:text-[#0f0069]",
         className,
       )}
       {...props}
     >
-      <Card
-        className="overflow-hidden mt-8 mb-8 p-0 w-full max-w-4xl bg-slate-900/40
-       backdrop-blur-xl text-slate-100 border border-blue-800/30 
-       shadow-2xl shadow-blue-900/20 ring-1 ring-blue-400/40"
-      >
-        <CardContent className="grid p-0 md:grid-cols-2">
-          <form className="p-6 md:p-8" onSubmit={handleSubmit}>
-            <FieldGroup>
-              <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Create your account</h1>
-                <p className="text-muted-foreground text-sm text-balance">
-                  Enter your email below to create your account
-                </p>
-              </div>
-              <Field>
-                <FieldLabel htmlFor="username">Username</FieldLabel>
-                <Input
-                  id="username"
-                  type="text"
-                  placeholder="johndoe"
-                  required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <FieldDescription>
-                  We&apos;ll use this to contact you. We will not share your email with anyone else.
-                </FieldDescription>
-              </Field>
-              <Field>
-                <Field className="grid grid-cols-2 gap-4">
-                  <Field>
-                    <FieldLabel htmlFor="password">Password</FieldLabel>
-                    <Input
-                      id="password"
-                      type="password"
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="confirm-password">Confirm Password</FieldLabel>
-                    <Input
-                      id="confirm-password"
-                      type="password"
-                      required
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                    />
-                  </Field>
-                </Field>
-                <FieldDescription>Must be at least 8 characters long.</FieldDescription>
-              </Field>
-              <Field>
-                <Button
-                  type="submit"
-                  disabled={isLoading}
-                  className="cursor-pointer w-full bg-linear-to-r from-blue-600 to-indigo-600
-                   hover:from-blue-500 hover:to-indigo-500 text-white font-medium 
-                   shadow-lg shadow-blue-900/30 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                  {isLoading ? (
-                    <>
-                      <Spinner className="size-5 text-white" />
-                      <span className="text-white">Loading...</span>
-                    </>
-                  ) : (
-                    "Sign up"
-                  )}
-                </Button>
-              </Field>
-              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card" />
-
-              <Field className="grid grid-cols-3 gap-4">
-                <Button variant="outline" type="button" className="cursor-pointer bg-slate-800" onClick={() => handleOAuthLogin("apple")}>
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <path
-                      d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
-                      fill="currentColor"
-                    />
-                  </svg>
-                  <span className="sr-only">Sign up with Apple</span>
-                </Button>
-                <Button variant="outline" type="button" className="cursor-pointer bg-slate-800" onClick={() => handleOAuthLogin("google")}>
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <path
-                      d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                  <span className="sr-only">Sign up with Google</span>
-                </Button>
-                <Button variant="outline" type="button" className="cursor-pointer bg-slate-800" onClick={() => handleOAuthLogin("meta")}>
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <path
-                      d="M6.915 4.03c-1.968 0-3.683 1.28-4.871 3.113C.704 9.208 0 11.883 0 14.449c0 .706.07 1.369.21 1.973a6.624 6.624 0 0 0 .265.86 5.297 5.297 0 0 0 .371.761c.696 1.159 1.818 1.927 3.593 1.927 1.497 0 2.633-.671 3.965-2.444.76-1.012 1.144-1.626 2.663-4.32l.756-1.339.186-.325c.061.1.121.196.183.3l2.152 3.595c.724 1.21 1.665 2.556 2.47 3.314 1.046.987 1.992 1.22 3.06 1.22 1.075 0 1.876-.355 2.455-.843a3.743 3.743 0 0 0 .81-.973c.542-.939.861-2.127.861-3.745 0-2.72-.681-5.357-2.084-7.45-1.282-1.912-2.957-2.93-4.716-2.93-1.047 0-2.088.467-3.053 1.308-.652.57-1.257 1.29-1.82 2.05-.69-.875-1.335-1.547-1.958-2.056-1.182-.966-2.315-1.303-3.454-1.303zm10.16 2.053c1.147 0 2.188.758 2.992 1.999 1.132 1.748 1.647 4.195 1.647 6.4 0 1.548-.368 2.9-1.839 2.9-.58 0-1.027-.23-1.664-1.004-.496-.601-1.343-1.878-2.832-4.358l-.617-1.028a44.908 44.908 0 0 0-1.255-1.98c.07-.109.141-.224.211-.327 1.12-1.667 2.118-2.602 3.358-2.602zm-10.201.553c1.265 0 2.058.791 2.675 1.446.307.327.737.871 1.234 1.579l-1.02 1.566c-.757 1.163-1.882 3.017-2.837 4.338-1.191 1.649-1.81 1.817-2.486 1.817-.524 0-1.038-.237-1.383-.794-.263-.426-.464-1.13-.464-2.046 0-2.221.63-4.535 1.66-6.088.454-.687.964-1.226 1.533-1.533a2.264 2.264 0 0 1 1.088-.285z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                  <span className="sr-only">Sign up with Meta</span>
-                </Button>
-              </Field>
-              <div className="text-center text-sm text-slate-400 relative z-20 isolate">
-                Already have an account?{" "}
-                <Link
-                  to="/login"
-                  className="
-                    text-blue-400
-                    hover:text-cyan-400
-                    underline-offset-2
-                    hover:underline
-                    transition-colors
-                    duration-200
-                  "
-                >
-                  Login
-                </Link>
-              </div>
-            </FieldGroup>
-          </form>
-          <div className="bg-muted relative hidden md:block">
-            <img
-              src={RegisterPoster}
-              alt="Image"
-              className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-            />
+      <AuthHeader />
+      <main className="w-full flex-1 bg-[#f8f9ff] pt-16">
+        <div className="relative flex min-h-[calc(100vh-8rem)] w-full items-center justify-center overflow-hidden px-4 py-8 lg:py-16">
+          <div className="pointer-events-none absolute -top-32 -left-24 size-96 rounded-full bg-[#e2dfff] opacity-60 blur-3xl" />
+          <div className="pointer-events-none absolute top-1/2 -right-32 size-80 rounded-full bg-[#ffdad2] opacity-40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 left-1/3 size-72 rounded-full bg-[#6ffbbe] opacity-30 blur-3xl" />
+          <div className="relative mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            <div className="flex w-full justify-center lg:col-span-6 lg:justify-start">
+              <SignupCard
+                email={email}
+                isLoading={isLoading}
+                onEmailChange={setEmail}
+                onGoogleSignup={handleGoogleSignup}
+                onPasswordChange={setPassword}
+                onSubmit={handleSubmit}
+                onTogglePassword={() => setPasswordVisible((visible) => !visible)}
+                password={password}
+                passwordVisible={passwordVisible}
+              />
+            </div>
+            <ProductProof />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </main>
+      <AuthFooter />
     </div>
   );
 }
