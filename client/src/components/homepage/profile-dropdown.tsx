@@ -14,13 +14,14 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
 import { useAuthUser } from "@/hooks";
+import { openSentryFeedback } from "@/lib/sentry-feedback";
 import { useLogout } from "@/services/auth";
 
 const menuActions = [
   { label: "Settings and privacy", icon: Settings, href: "/homepage/settings" },
   { label: "Help and support", icon: CircleHelp, href: "/support" },
-  { label: "Incident report", icon: MessageSquareWarning, shortcut: "CTRL B" },
-  { label: "Display and accessibility", icon: MoonStar, hasSubmenu: true },
+  { label: "Incident report", icon: MessageSquareWarning, action: "feedback" },
+  { label: "Display and accessibility", icon: MoonStar, action: "display", hasSubmenu: true },
 ] as const;
 
 export const ProfileDropdown = () => {
@@ -51,8 +52,16 @@ export const ProfileDropdown = () => {
 
   const username = user?.username || "Pingpong member";
 
-  const handleMenuAction = (label: string) => {
+  const handleMenuAction = (action: "feedback" | "display", label: string) => {
     setIsOpen(false);
+
+    if (action === "feedback") {
+      void openSentryFeedback().then((opened) => {
+        if (!opened) toast.error("Incident reporting is unavailable right now.");
+      });
+      return;
+    }
+
     toast(`${label} is coming soon.`);
   };
 
@@ -140,7 +149,7 @@ export const ProfileDropdown = () => {
                 <button
                   className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium text-[#464555] transition-colors hover:bg-[#eff4ff] hover:text-[#0b1c30]"
                   key={item.label}
-                  onClick={() => handleMenuAction(item.label)}
+                  onClick={() => handleMenuAction(item.action, item.label)}
                   role="menuitem"
                   type="button"
                 >
@@ -149,11 +158,6 @@ export const ProfileDropdown = () => {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block">{item.label}</span>
-                    {"shortcut" in item && (
-                      <span className="mt-0.5 block text-[10px] font-semibold tracking-wide text-[#777587]">
-                        {item.shortcut}
-                      </span>
-                    )}
                   </span>
                   {"hasSubmenu" in item && item.hasSubmenu && (
                     <ChevronRight className="size-4 text-[#777587] transition-transform group-hover:translate-x-0.5" />

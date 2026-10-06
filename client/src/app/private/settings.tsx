@@ -14,6 +14,7 @@ import {
   LogOut,
   Mail,
   MessageCircleMore,
+  MessageSquareWarning,
   Mic2,
   PlugZap,
   ShieldCheck,
@@ -24,9 +25,11 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
 import { EditProfileDialog } from "@/components/profile";
+import { openSentryFeedback } from "@/lib/sentry-feedback";
 import { useDeleteAccount } from "@/services/account";
 import { useLogout } from "@/services/auth";
 import { useCurrentUserProfile } from "@/services/profile";
@@ -37,6 +40,7 @@ const navigation = [
   { id: "notifications", label: "Notifications & Audio", icon: BellRing },
   { id: "privacy", label: "Privacy & Messages", icon: LockKeyhole },
   { id: "connections", label: "Connected Apps", icon: PlugZap },
+  { id: "feedback", label: "Feedback & Reports", icon: MessageSquareWarning },
   { id: "legal", label: "Legal & Support", icon: BookOpenText },
 ] as const;
 
@@ -127,6 +131,12 @@ export const SettingsPage = () => {
     if (isDeletingAccount) return;
     setDeleteDialogOpen(false);
     setDeleteConfirmation("");
+  };
+
+  const handleOpenFeedback = () => {
+    void openSentryFeedback().then((opened) => {
+      if (!opened) toast.error("Feedback is unavailable right now. Please use the Support Center.");
+    });
   };
 
   return (
@@ -453,6 +463,53 @@ export const SettingsPage = () => {
                 >
                   <CircleHelp className="size-4" /> Get help
                 </Link>
+              </div>
+            </section>
+
+            <section
+              className="scroll-mt-4 overflow-hidden rounded-2xl bg-white shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05),0_2px_6px_-1px_rgba(15,23,42,0.02)]"
+              id="settings-feedback"
+            >
+              <div className="p-5 sm:p-6 lg:p-8">
+                <SectionHeading
+                  description="Tell us about a product issue, unexpected behavior, or an idea for improvement."
+                  icon={MessageSquareWarning}
+                  title="Feedback & Incident Reports"
+                />
+
+                <div className="mt-5 flex flex-col gap-5 rounded-2xl bg-[#eff4ff] p-5 sm:flex-row sm:items-center sm:justify-between lg:p-6">
+                  <div className="flex min-w-0 items-start gap-4">
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#3525cd] shadow-sm">
+                      <MessageCircleMore className="size-6" />
+                    </span>
+                    <div>
+                      <p className="text-[16px] font-bold text-[#0b1c30]">
+                        Send a report to Pingpong
+                      </p>
+                      <p className="mt-1 max-w-2xl text-[13px] leading-5 text-[#464555]">
+                        Include what you saw, what you expected, and the steps that led to it. Your
+                        report helps us diagnose problems and improve the experience.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#3525cd] px-5 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-[#3525cd]/20 transition-all hover:bg-[#4f46e5] active:scale-[0.98]"
+                    onClick={handleOpenFeedback}
+                    type="button"
+                  >
+                    <MessageSquareWarning className="size-4" /> Open feedback form
+                  </button>
+                </div>
+              </div>
+
+              <div className="border-t border-[#dce9ff] bg-[#f8f9ff] px-5 py-4 text-[11px] leading-5 text-[#777587] sm:px-6 lg:px-8">
+                Feedback is processed through Sentry and includes your message, the current page
+                URL, and ordinary technical request data. Name and email are optional, and
+                screenshot capture is disabled. See the{" "}
+                <Link className="font-semibold text-[#3525cd] hover:underline" to="/privacy-policy">
+                  Privacy Policy
+                </Link>
+                .
               </div>
             </section>
 

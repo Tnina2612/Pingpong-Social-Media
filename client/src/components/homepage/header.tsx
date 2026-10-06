@@ -40,7 +40,7 @@ export const HomePageHeader = () => {
                 className="w-full rounded-full bg-[#eff4ff] py-1.5 pr-14 pl-9 text-[13px] leading-[18px] text-[#0b1c30] outline-none placeholder:text-[#777587] focus:bg-white focus:ring-2 focus:ring-[#3525cd]/20"
               />
               <kbd className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded bg-white px-1.5 py-0.5 text-[11px] leading-[14px] font-semibold text-[#777587] shadow-sm">
-                ⌘K
+                ⌘ K
               </kbd>
             </label>
 

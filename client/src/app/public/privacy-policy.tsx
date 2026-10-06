@@ -251,6 +251,12 @@ export const PrivacyPolicy = () => {
                     cookies, HTTP headers and bodies, URL query values, generative-AI content,
                     database query data, and stack-frame local variables.
                   </p>
+                  <p>
+                    If you choose to submit the feedback form, Sentry receives the description you
+                    enter, the current page URL, ordinary technical request data, and any optional
+                    name or email address you provide. Pingpong disables screenshot capture in this
+                    form and does not automatically fill it with your Pingpong account details.
+                  </p>
                 </DataGroup>
               </div>
               <p>
@@ -269,6 +275,7 @@ export const PrivacyPolicy = () => {
                 "From your use of the Service, including social connections, content interactions, presence, and technical requests.",
                 "From other users when they interact with you, mention you, send you messages, add you to communities, or submit content that concerns you.",
                 "From automated analysis of posts, images, interests, interactions, and friendship relationships as described below.",
+                "From you when you choose to submit a feedback or incident report through the Sentry-powered form.",
               ])}
             </PolicySection>
 
@@ -280,6 +287,7 @@ export const PrivacyPolicy = () => {
                 "Screen posts for potentially toxic text or explicit imagery, categorize content, and apply moderation outcomes.",
                 "Send transactional verification and password-reset emails.",
                 "Apply permissions, membership checks, rate limits, fraud-abuse controls, error diagnosis, performance monitoring, troubleshooting, and service maintenance.",
+                "Receive and investigate feedback and incident reports that you choose to submit.",
                 "Comply with [CONFIRM APPLICABLE LEGAL OBLIGATIONS AND DOCUMENTED LEGAL-REQUEST PROCESS].",
               ])}
               <p>
@@ -337,7 +345,8 @@ export const PrivacyPolicy = () => {
                   <p>
                     Google supports optional sign-in, account email delivery, and remotely hosted
                     fonts. Cloudinary receives and hosts uploaded media. When configured, Sentry
-                    receives limited application-error and performance telemetry. The unidentified
+                    receives limited application-error and performance telemetry and processes
+                    feedback or incident reports that users choose to submit. The unidentified
                     production hosting, PostgreSQL, Redis, network, logging, and backup providers
                     may also process information on our behalf. [LIST ALL PRODUCTION PROCESSORS AND
                     THEIR PURPOSES].
@@ -386,7 +395,10 @@ export const PrivacyPolicy = () => {
                   ["Feed cache", "Up to 7 days unless invalidated earlier"],
                   ["Clustering graph state", "No code-defined expiry"],
                   ["Account, content, message, and log data", "[CONFIRM RETENTION SCHEDULE]"],
-                  ["Sentry error and performance telemetry", "[CONFIRM SENTRY RETENTION SETTINGS]"],
+                  [
+                    "Sentry error/performance telemetry and submitted feedback",
+                    "[CONFIRM SENTRY RETENTION SETTINGS]",
+                  ],
                   ["Backups and disaster-recovery copies", "[CONFIRM BACKUP RETENTION]"],
                 ].map(([label, value], index) => (
                   <div
@@ -434,11 +446,12 @@ export const PrivacyPolicy = () => {
               <p>
                 The audited Service does not include a third-party product-analytics, advertising,
                 session-replay, or cookie-consent SDK. When configured, it uses Sentry for error and
-                performance monitoring as described above. It also loads fonts from Google Fonts,
-                fallback avatars from DiceBear, fixed sample avatars from i.pravatar.cc, and any
-                external avatar URL chosen by a user. Those requests can disclose your IP address,
-                browser/request information, and the requested URL to the relevant provider;
-                DiceBear&apos;s URL seed can include the post author&apos;s username.
+                performance monitoring and user-initiated feedback as described above. It also loads
+                fonts from Google Fonts, fallback avatars from DiceBear, fixed sample avatars from
+                i.pravatar.cc, and any external avatar URL chosen by a user. Those requests can
+                disclose your IP address, browser/request information, and the requested URL to the
+                relevant provider; DiceBear&apos;s URL seed can include the post author&apos;s
+                username.
               </p>
               <p className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
                 <a
@@ -505,6 +518,7 @@ export const PrivacyPolicy = () => {
                 "Choose interests during onboarding; those interests are visible on your profile.",
                 "Grant or deny browser microphone, camera, and screen-capture permissions; mute, stop video or screen sharing, and leave a live room.",
                 "Mark notifications as read.",
+                "Choose whether to submit a feedback or incident report and whether to include an optional name or email address.",
                 "Log out to invalidate the stored refresh token, clear the refresh cookie, disconnect sockets, and clear Pingpong’s browser authentication state.",
                 "Permanently delete your account from Settings & Preferences after entering the displayed confirmation phrase.",
               ])}
