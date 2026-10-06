@@ -60,15 +60,15 @@ The code contains no age gate, date-of-birth field, parental-consent flow, targe
 | --- | --- | --- |
 | PostgreSQL via Prisma | Accounts, profiles, social graph, content, messages, notifications, permissions, bans, vectors, categories, inferred clusters | Most records have no automatic expiry. Retention and backup schedules are not in the repository (`server/prisma/schema.prisma:12-380`). |
 | Redis | OTPs, retry/cooldown keys, OAuth exchange codes, feed caches, ML streams, clustering state | OTP/attempt keys: five minutes; cooldown/OAuth keys: 60 seconds (`server/src/auth/auth.service.ts:84`, `server/src/auth/auth.service.ts:164-170`, `server/src/auth/auth.service.ts:195-215`, `server/src/auth/auth.service.ts:340-344`). Feed caches: seven days (`server/src/feed/feed.service.ts:7-11`, `server/src/feed/feed.service.ts:131-141`). Clustering graph state has no expiry (`server/ml-worker/cluster_users.py:89-99`). Redis Stream event trimming is not configured. |
-| Cloudinary | Uploaded images, audio, video, and files | Unused temporary attachments older than five minutes are deleted by a minute-by-minute cleanup task (`server/src/upload/cleanup.service.ts:14-47`). Post deletion attempts to delete associated Cloudinary media (`server/src/posts/posts.service.ts:168-204`). Other media retention is not defined. |
-| Browser | Access token and limited current-user object in local storage; refresh cookie; in-memory temporary credentials and media streams | Local storage persists until logout, application clearing, browser clearing, or replacement. Logout clears application auth state (`client/src/hooks/useAuthUser.ts:34-50`; `client/src/services/auth/logout.ts:12-21`). Live media state is stopped/cleared on leave (`client/src/utils/signaling.ts:213-249`). |
+| Cloudinary | Uploaded images, audio, video, and files | Unused temporary attachments older than five minutes are deleted by a minute-by-minute cleanup task (`server/src/upload/cleanup.service.ts:14-47`). Post deletion and account deletion attempt to delete identified associated Cloudinary media (`server/src/posts/posts.service.ts:168-204`; `server/src/users/users.service.ts:119-129`). Other media retention is not defined. |
+| Browser | Access token and limited current-user object in local storage; refresh cookie; in-memory temporary credentials and media streams | Local storage persists until logout, account deletion, application clearing, browser clearing, or replacement. Logout and successful account deletion clear application auth state (`client/src/hooks/useAuthUser.ts:34-50`; `client/src/services/auth/logout.ts:12-21`; `client/src/services/account.ts:22-27`). Live media state is stopped/cleared on leave (`client/src/utils/signaling.ts:213-249`). |
 
 Deletion behavior is uneven:
 
 - The post-deletion API removes the PostgreSQL post and attempts to delete all associated Cloudinary media (`server/src/posts/posts.service.ts:168-204`). The audited client does not expose this API.
 - Deleting a direct message retains the message row and metadata but sets `content` to null and marks it deleted (`server/src/direct-messages/direct-messages.service.ts:129-145`). The audited client has no delete mutation; it only listens for a deletion socket event (`client/src/app/private/direct-messages.tsx:101-126`).
 - Deleting a channel message marks it deleted but does not clear its content (`server/src/message/message.service.ts:289-322`). The audited client exposes no edit/delete mutation (`client/src/services/chat/message.ts:1-36`).
-- No account-deletion endpoint, self-service data export, OAuth unlink, consent dashboard, privacy-request workflow, or backup-deletion process was found (`server/src/users/users.controller.ts:1-79` contains only onboarding, read, and profile-update routes).
+- Account deletion is available to authenticated users through Settings and requires the exact phrase `DELETE @username` (`server/src/users/users.controller.ts:79-98`; `client/src/app/private/settings.tsx:530-680`). The database transaction deletes the user, their authored channel messages and memberships, cascaded social records, and empty owned communities; populated owned communities transfer to their longest-standing remaining member (`server/src/users/users.service.ts:23-117`). Identified Cloudinary media and related Redis keys are then removed on a best-effort basis (`server/src/users/users.service.ts:119-154`). No self-service data export, OAuth unlink, consent dashboard, privacy-request workflow, or backup-deletion process was found.
 
 ## 5. Third parties and direct browser disclosures
 
@@ -105,12 +105,13 @@ Implemented in the web client:
 - Edit username, biography, and avatar URL (`client/src/components/profile/edit-profile-dialog.tsx:12-124`).
 - Choose onboarding interests before proceeding (`client/src/components/homepage/onboarding-modal.tsx:59-105`), although the UI statement that they can later be changed in settings is unsupported because no settings control was found (`client/src/components/homepage/onboarding-modal.tsx:212-216`).
 - Log out, which invalidates the server refresh token, clears the cookie, disconnects sockets, clears query state, and clears browser auth state (`server/src/auth/auth.service.ts:153-162`; `client/src/services/auth/logout.ts:12-21`).
+- Permanently delete the account after exact-phrase confirmation. Successful deletion clears the refresh cookie, disconnects sockets, clears client query/auth state, and returns the user to the public landing page (`server/src/users/users.controller.ts:79-98`; `client/src/services/account.ts:10-34`; `client/src/app/private/settings.tsx:598-680`).
 - Grant or deny browser microphone, camera, and screen permissions, mute audio, stop video/screen share, and leave a live room (`client/src/utils/signaling.ts:64-73`, `client/src/utils/signaling.ts:151-249`).
 - Mark notifications read (`client/src/components/homepage/notifications-dropdown.tsx:29-48`).
 
 Backend capabilities without a corresponding audited web-client control include post deletion, message editing/deletion, DM editing/deletion, blocking/unblocking, channel deletion, and server deletion. They should not be described as available self-service web controls until surfaced and tested.
 
-Not implemented: account deletion, comprehensive content deletion, data export/download, privacy-request submission, consent withdrawal, cookie controls, analytics opt-out, personalization/profiling opt-out, interest-vector reset, automated-moderation appeal, Google-account unlink, retention preferences, or parental consent.
+Not implemented: comprehensive content-by-content deletion, data export/download, privacy-request submission, consent withdrawal, cookie controls, analytics opt-out, personalization/profiling opt-out, interest-vector reset, automated-moderation appeal, Google-account unlink, retention preferences, or parental consent.
 
 ## 8. Material facts that code cannot determine
 
@@ -134,7 +135,7 @@ These must be confirmed before publication; the policy uses bracketed placeholde
 - Remove or substantiate the unsupported encryption/compliance/recording claims identified above.
 - Fix the onboarding promise that users can change interests “anytime from settings,” or implement that control.
 - Decide whether channel-message deletion should erase content; it currently only flips a flag.
-- Provide account deletion, export, privacy-request, and automated-moderation appeal workflows if required by the launch jurisdictions, then update the policy.
+- Confirm that account deletion meets the launch jurisdictions' requirements, especially for backups, logs, legal holds, and third-party cleanup failures; provide export, privacy-request, and automated-moderation appeal workflows where required.
 - Review Cloudinary’s configuration: its published privacy notice states uploaded assets may be public by default. Confirm asset access controls and do not invite sensitive uploads without an appropriate design and contract.
 - Replace remote sample-avatar and font dependencies, proxy them, or retain their disclosure after validating vendor privacy/contract terms.
 - Have qualified privacy counsel review the policy, this evidence memo, vendor agreements, and actual production configuration before publication. This memo and draft are not legal advice.

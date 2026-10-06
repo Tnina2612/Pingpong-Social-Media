@@ -359,10 +359,13 @@ export const TermsOfService = () => {
               title="Suspension, termination, and deletion"
             >
               <p>
-                You may stop using the Service at any time. The Service does not currently provide a
-                self-service account-deletion control. To request account deletion, contact [PRIVACY
-                OR SUPPORT EMAIL]; the operator must confirm the request process and any legally
-                required retention before publishing these Terms.
+                You may stop using the Service at any time. You may also permanently delete your
+                account through Settings &amp; Preferences by completing the displayed confirmation
+                step. Deletion removes the active account and associated content handled by the
+                deletion service; communities you own may transfer to another member, and a
+                community with no remaining member may be deleted. The operator must still confirm
+                backup deletion, legal holds, and any legally required retention before publishing
+                these Terms.
               </p>
               <p>
                 We may restrict, suspend, or deactivate an account, reject or remove content, or

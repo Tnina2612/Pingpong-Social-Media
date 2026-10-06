@@ -1,13 +1,158 @@
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { AttachmentType, Prisma } from "@prisma/client";
 import Redis from "ioredis";
-import { PrismaService } from "src/prisma/prisma.service";
+import { CloudinaryService } from "../cloudinary/cloudinary.service";
+import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(
     @Inject("REDIS") private redis: Redis,
     private readonly prisma: PrismaService,
+    private readonly cloudinary: CloudinaryService,
   ) {}
+
+  private getResourceType(type: AttachmentType): "image" | "video" | "raw" {
+    if (type === AttachmentType.FILE) return "raw";
+    if (type === AttachmentType.VIDEO || type === AttachmentType.AUDIO) return "video";
+    return "image";
+  }
+
+  async deleteMe(userId: string, confirmation: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        ownedServers: {
+          select: {
+            id: true,
+            iconUrl: true,
+            members: {
+              where: { userId: { not: userId } },
+              orderBy: { joinedAt: "asc" },
+              take: 1,
+              select: { id: true, userId: true },
+            },
+          },
+        },
+        sentRequests: {
+          where: { status: "ACCEPTED" },
+          select: { receiverId: true },
+        },
+        receivedRequests: {
+          where: { status: "ACCEPTED" },
+          select: { requesterId: true },
+        },
+      },
+    });
+
+    if (!user) throw new NotFoundException("User not found");
+
+    const expectedConfirmation = `DELETE @${user.username}`;
+    if (confirmation.trim() !== expectedConfirmation) {
+      throw new BadRequestException(`Type "${expectedConfirmation}" to confirm account deletion`);
+    }
+
+    const serversToDelete = user.ownedServers.filter((server) => server.members.length === 0);
+    const serverIdsToDelete = serversToDelete.map((server) => server.id);
+    const iconUrls = serversToDelete
+      .map((server) => server.iconUrl)
+      .filter((url): url is string => Boolean(url));
+
+    const attachmentFilters: Prisma.AttachmentWhereInput[] = [
+      { post: { authorId: userId } },
+      { message: { sender: { userId } } },
+    ];
+    if (serverIdsToDelete.length > 0) {
+      attachmentFilters.push({ message: { channel: { serverId: { in: serverIdsToDelete } } } });
+      attachmentFilters.push({ channel: { serverId: { in: serverIdsToDelete } } });
+    }
+    if (iconUrls.length > 0) {
+      attachmentFilters.push({ url: { in: iconUrls } });
+    }
+
+    const attachments = await this.prisma.attachment.findMany({
+      where: { OR: attachmentFilters },
+      select: { id: true, publicId: true, type: true },
+    });
+
+    await this.prisma.$transaction(async (transaction) => {
+      for (const server of user.ownedServers) {
+        const successor = server.members[0];
+        if (!successor) {
+          await transaction.server.delete({ where: { id: server.id } });
+          continue;
+        }
+
+        await transaction.server.update({
+          where: { id: server.id },
+          data: { ownerId: successor.userId },
+        });
+
+        const administratorRole = await transaction.role.findFirst({
+          where: { serverId: server.id, name: "administrator" },
+          select: { id: true },
+        });
+        if (administratorRole) {
+          await transaction.member.update({
+            where: { id: successor.id },
+            data: { roles: { connect: { id: administratorRole.id } } },
+          });
+        }
+      }
+
+      if (attachments.length > 0) {
+        await transaction.attachment.deleteMany({
+          where: { id: { in: attachments.map((attachment) => attachment.id) } },
+        });
+      }
+
+      await transaction.message.deleteMany({ where: { sender: { userId } } });
+      await transaction.member.deleteMany({ where: { userId } });
+      await transaction.user.delete({ where: { id: userId } });
+    });
+
+    const cloudinaryResults = await Promise.allSettled(
+      attachments.map((attachment) =>
+        this.cloudinary.deleteFile(attachment.publicId, this.getResourceType(attachment.type)),
+      ),
+    );
+    const failedMediaDeletes = cloudinaryResults.filter((result) => result.status === "rejected");
+    if (failedMediaDeletes.length > 0) {
+      this.logger.warn(
+        `Account ${userId} was deleted, but ${failedMediaDeletes.length} media asset(s) could not be removed from Cloudinary`,
+      );
+    }
+
+    const friendIds = [
+      ...user.sentRequests.map((request) => request.receiverId),
+      ...user.receivedRequests.map((request) => request.requesterId),
+    ];
+    try {
+      const redisPipeline = this.redis.pipeline();
+      for (const key of [
+        `email:otp:${user.email}`,
+        `otp:verify:${user.email}`,
+        `otp:resend:${user.email}`,
+        `reset:otp:${user.email}`,
+        `reset:attempt:${user.email}`,
+        `reset:resend:${user.email}`,
+        `feed:${userId}:v1`,
+        ...friendIds.map((friendId) => `feed:${friendId}:v1`),
+      ]) {
+        redisPipeline.del(key);
+      }
+      await redisPipeline.exec();
+    } catch (error) {
+      this.logger.warn(`Account ${userId} was deleted, but related Redis keys were not cleared`);
+    }
+
+    return { message: "Account deleted successfully" };
+  }
 
   async triggerVectorInitialization(userId: string, topics: string[]) {
     if (topics.length < 3) {

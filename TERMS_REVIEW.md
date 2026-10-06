@@ -69,7 +69,7 @@ This document records the repository evidence used to prepare the in-product Ter
 - Post authors can delete their own posts, and the service attempts to delete attached media from Cloudinary before deleting the database post (`server/src/posts/posts.service.ts:168-204`).
 - Direct-message deletion sets `deleted` true and clears message content. Channel-message deletion sets `deleted` true but retains the stored content field (`server/src/direct-messages/direct-messages.service.ts:129-145`, `server/src/message/message.service.ts:289-321`). Comments have no delete route.
 - Server owners can delete a server; schema cascades remove its channels and related data (`server/src/server/server.service.ts:190-212`, `server/prisma/schema.prisma:201-225`).
-- There is no user-account deletion endpoint or self-service UI in the audited repository (`server/src/users/users.controller.ts:8-79`). The deletion-request contact and retention language in the draft are placeholders that must be operationalized before publication.
+- Authenticated users can permanently delete their account from Settings after entering the exact confirmation phrase `DELETE @username` (`server/src/users/users.controller.ts:79-98`, `client/src/app/private/settings.tsx:530-680`, `client/src/services/account.ts:10-34`). The service deletes the user and authored content covered by database cascades, explicitly deletes authored channel messages and memberships, transfers populated owned communities to their longest-standing remaining member, and deletes owned communities with no other members (`server/src/users/users.service.ts:23-117`). Identified Cloudinary attachments and related Redis keys are cleaned up after the database transaction on a best-effort basis (`server/src/users/users.service.ts:119-154`).
 
 ## 2. Material gaps and draft assumptions
 
@@ -83,17 +83,16 @@ The following cannot be established from the repository and must be confirmed be
 6. **Warranty and liability policy.** The draft uses a conventional as-is disclaimer but leaves the monetary cap as `[LIABILITY CAP]` for counsel and the business to approve.
 7. **Indemnification.** A narrow user-content/misuse indemnity is included as an assumption and should be checked for enforceability in each launch market.
 8. **Contacts and notice.** `[LEGAL NOTICE EMAIL]`, `[SUPPORT EMAIL]`, `[PRIVACY OR SUPPORT EMAIL]`, `[NOTICE METHOD]`, and a mailing address are unresolved.
-9. **Privacy documentation.** Existing UI mentions a Privacy Policy, but no privacy-policy page or text exists. A separate policy is required before those links can be made functional.
+9. **Privacy documentation.** An in-product Privacy Policy page and links now exist, but its bracketed operator, contact, jurisdiction, production-vendor, and retention details remain unresolved and must be completed before publication (`client/src/app/public/privacy-policy.tsx`; `PRIVACY_REVIEW.md`).
 10. **Moderation and appeals.** Automated rejection and admin/community enforcement exist, but no formal reporting, notice, appeal, reinstatement, or repeat-infringer process exists. The draft uses `[APPEALS POLICY OR PROCESS]` rather than inventing one.
-11. **Account deletion and retention.** There is no self-service account deletion flow or documented retention schedule. The draft states that limitation and uses a contact placeholder; product and legal teams must define an actual workflow.
+11. **Account deletion and retention.** Self-service account deletion is implemented, but no documented backup-retention schedule or deletion-propagation commitment exists. Product and legal teams must confirm how backups, logs, unidentified external media, legal holds, and failed third-party cleanup attempts are handled.
 12. **Pricing and refunds.** No paid service exists, so paid terms are intentionally omitted. Add them only when checkout, billing, cancellation, tax, and refund behavior are implemented and approved.
 
 ## 3. Publication checklist
 
 - Resolve every square-bracket placeholder in the page.
-- Implement and link a privacy policy; consider separate community guidelines and an IP complaint process.
-- Implement the support, legal-notice, deletion-request, and moderation-appeal channels promised in the final text.
+- Resolve and legally review the linked privacy policy; consider separate community guidelines and an IP complaint process.
+- Implement the support, legal-notice, data-export/privacy-request, and moderation-appeal channels promised in the final text; keep the implemented self-service account-deletion flow operational.
 - Decide whether the product will serve minors and build the corresponding age/consent controls.
 - Reconcile product marketing claims with production behavior, especially beta status, uptime/security claims, payments, and AI previews.
 - Have qualified counsel review the final Terms for every launch jurisdiction before publication.
-

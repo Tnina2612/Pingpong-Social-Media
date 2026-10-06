@@ -112,7 +112,7 @@ const helpTopics = [
     category: "Privacy & security",
     question: "Can I export or delete my account?",
     answer:
-      "Pingpong does not currently provide self-service account deletion or data export. A support or privacy-request workflow must be confirmed before publication; use the contact details on this page once the operator supplies them.",
+      "You can permanently delete your account from Settings & Preferences by opening the Danger Zone and entering the displayed confirmation phrase. Pingpong does not currently provide self-service data export; use the contact details on this page once the operator supplies them.",
     keywords: "delete account export download data privacy request rights",
   },
 ] as const;

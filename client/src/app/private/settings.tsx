@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   AtSign,
   BadgeCheck,
   BellRing,
@@ -17,12 +18,16 @@ import {
   PlugZap,
   ShieldCheck,
   SlidersHorizontal,
+  Trash2,
   UserRound,
+  UsersRound,
+  X,
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
 import { EditProfileDialog } from "@/components/profile";
+import { useDeleteAccount } from "@/services/account";
 import { useLogout } from "@/services/auth";
 import { useCurrentUserProfile } from "@/services/profile";
 
@@ -98,8 +103,11 @@ const SettingsLink = ({
 export const SettingsPage = () => {
   const { data: profile, isLoading: profileLoading } = useCurrentUserProfile();
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
+  const { mutate: deleteAccount, isPending: isDeletingAccount } = useDeleteAccount();
   const [activeSection, setActiveSection] = useState<NavigationId>("account");
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
 
   const goToSection = (id: NavigationId) => {
     setActiveSection(id);
@@ -113,6 +121,13 @@ export const SettingsPage = () => {
         new Date(profile.createdAt),
       )
     : null;
+  const expectedDeleteConfirmation = `DELETE @${profile?.username || "member"}`;
+
+  const closeDeleteDialog = () => {
+    if (isDeletingAccount) return;
+    setDeleteDialogOpen(false);
+    setDeleteConfirmation("");
+  };
 
   return (
     <div className="h-full overflow-y-auto overscroll-contain bg-[#f8f9ff] [scrollbar-color:#c7c4d8_transparent] [scrollbar-width:thin]">
@@ -477,8 +492,8 @@ export const SettingsPage = () => {
                 <div>
                   <p className="text-[14px] font-bold">Account data requests</p>
                   <p className="mt-1 text-[12px] leading-4 text-[#777587]">
-                    Self-service account deletion and data export are not currently available. See
-                    Support for the latest request guidance.
+                    You can permanently delete your account below. Data export is not currently
+                    self-service; see Support for request guidance.
                   </p>
                 </div>
                 <Link
@@ -511,12 +526,158 @@ export const SettingsPage = () => {
                 </button>
               </div>
             </section>
+
+            <section className="rounded-2xl bg-[#ffdad6]/35 p-5 shadow-[0_4px_20px_-2px_rgba(186,26,26,0.06)] sm:p-6 lg:p-8">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#ffdad6] text-[#ba1a1a]">
+                    <AlertTriangle className="size-5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold tracking-[0.08em] text-[#ba1a1a] uppercase">
+                      Critical action
+                    </p>
+                    <h2 className="text-[20px] leading-7 font-bold">Danger Zone</h2>
+                  </div>
+                </div>
+                <span className="w-fit rounded-full bg-[#ba1a1a]/10 px-2.5 py-1 text-[11px] font-semibold text-[#ba1a1a]">
+                  Irreversible
+                </span>
+              </div>
+
+              <div className="mt-6">
+                <h3 className="text-[15px] font-bold">Delete Pingpong Account</h3>
+                <p className="mt-2 text-[13px] leading-5 text-[#464555]">
+                  Permanently remove your account, profile, posts, comments, reactions, friendships,
+                  direct messages, and the channel messages you authored. This cannot be undone.
+                </p>
+              </div>
+
+              <div className="mt-5 rounded-xl bg-white/80 p-4 shadow-sm">
+                <p className="text-[11px] font-bold tracking-[0.06em] text-[#777587] uppercase">
+                  What happens when you delete your account
+                </p>
+                <ul className="mt-3 space-y-2.5 text-[12px] leading-5 text-[#464555]">
+                  <li className="flex items-start gap-2.5">
+                    <Trash2 className="mt-0.5 size-4 shrink-0 text-[#ba1a1a]" />
+                    <span>Your profile and authored social content are removed from Pingpong.</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <UsersRound className="mt-0.5 size-4 shrink-0 text-[#ba1a1a]" />
+                    <span>
+                      Communities you own transfer to the longest-standing remaining member;
+                      communities with no other members are deleted.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <LogOut className="mt-0.5 size-4 shrink-0 text-[#ba1a1a]" />
+                    <span>Your active Pingpong session ends immediately.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-5 flex justify-end">
+                <button
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#ba1a1a] px-5 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-[#ba1a1a]/20 transition-all hover:bg-[#93000a] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                  disabled={!profile}
+                  onClick={() => setDeleteDialogOpen(true)}
+                  type="button"
+                >
+                  <Trash2 className="size-4" /> Delete Account
+                </button>
+              </div>
+            </section>
           </main>
         </div>
       </div>
 
       {editProfileOpen && profile && (
         <EditProfileDialog onClose={() => setEditProfileOpen(false)} profile={profile} />
+      )}
+
+      {deleteDialogOpen && profile && (
+        <div
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#213145]/50 p-4 backdrop-blur-md"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeDeleteDialog();
+          }}
+        >
+          <form
+            aria-label="Confirm account deletion"
+            aria-modal="true"
+            className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
+            onSubmit={(event) => {
+              event.preventDefault();
+              deleteAccount(deleteConfirmation);
+            }}
+            role="dialog"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#ffdad6] text-[#ba1a1a]">
+                <Trash2 className="size-6" />
+              </span>
+              <button
+                aria-label="Close account deletion dialog"
+                className="rounded-full p-2 text-[#777587] transition-colors hover:bg-[#eff4ff] hover:text-[#0b1c30] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={isDeletingAccount}
+                onClick={closeDeleteDialog}
+                type="button"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <h2 className="mt-5 text-[22px] leading-8 font-bold">Confirm permanent deletion</h2>
+            <p className="mt-2 text-[14px] leading-[22px] text-[#464555]">
+              Type
+              <strong className="mx-1 rounded bg-[#ffdad6]/60 px-1.5 py-0.5 text-[#ba1a1a] select-all">
+                {expectedDeleteConfirmation}
+              </strong>
+              to verify this action.
+            </p>
+
+            <label className="mt-6 block" htmlFor="delete-account-confirmation">
+              <span className="mb-2 block text-[11px] font-bold tracking-[0.08em] text-[#777587] uppercase">
+                Verification phrase
+              </span>
+              <input
+                autoComplete="off"
+                className="w-full rounded-xl bg-[#eff4ff] px-4 py-3 text-[14px] outline-none placeholder:text-[#777587] focus:bg-white focus:ring-2 focus:ring-[#ba1a1a]/30"
+                disabled={isDeletingAccount}
+                id="delete-account-confirmation"
+                onChange={(event) => setDeleteConfirmation(event.target.value)}
+                placeholder="Type the phrase exactly"
+                spellCheck={false}
+                value={deleteConfirmation}
+              />
+            </label>
+
+            <div className="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                className="rounded-full px-5 py-2.5 text-[13px] font-semibold text-[#464555] transition-colors hover:bg-[#eff4ff] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={isDeletingAccount}
+                onClick={closeDeleteDialog}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#ba1a1a] px-5 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-[#ba1a1a]/20 transition-colors hover:bg-[#93000a] disabled:cursor-not-allowed disabled:bg-[#c7c4d8] disabled:shadow-none"
+                disabled={
+                  deleteConfirmation.trim() !== expectedDeleteConfirmation || isDeletingAccount
+                }
+                type="submit"
+              >
+                {isDeletingAccount ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Trash2 className="size-4" />
+                )}
+                {isDeletingAccount ? "Deleting account…" : "Permanently Delete"}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
     </div>
   );

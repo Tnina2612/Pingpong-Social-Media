@@ -387,8 +387,10 @@ export const PrivacyPolicy = () => {
                 through the API deletes its database record and attempts to delete its Cloudinary
                 attachments. Deleting a direct message clears its text but retains a deleted message
                 record and metadata. Deleting a channel message currently marks it deleted without
-                clearing its stored content. The web client does not currently expose these deletion
-                APIs or account deletion.
+                clearing its stored content. The account-deletion control removes the active user
+                record and associated relational data, removes channel messages authored through the
+                deleted memberships, transfers owned communities to a remaining member when
+                possible, and attempts to remove identified Cloudinary assets.
               </p>
               <p>
                 [CONFIRM HOW RETENTION, LEGAL HOLDS, BACKUPS, SERVICE-PROVIDER DELETION, AND DORMANT
@@ -479,13 +481,13 @@ export const PrivacyPolicy = () => {
                 "Grant or deny browser microphone, camera, and screen-capture permissions; mute, stop video or screen sharing, and leave a live room.",
                 "Mark notifications as read.",
                 "Log out to invalidate the stored refresh token, clear the refresh cookie, disconnect sockets, and clear Pingpong’s browser authentication state.",
+                "Permanently delete your account from Settings & Preferences after entering the displayed confirmation phrase.",
               ])}
               <p>
-                The current web interface does not provide account deletion, comprehensive content
-                deletion, data export, Google-account unlinking, a consent dashboard,
-                personalization opt-out, interest-vector reset, or moderation appeal. Browser or
-                operating-system settings can control device permissions and clear local storage or
-                cookies.
+                The current web interface does not provide data export, Google-account unlinking, a
+                consent dashboard, personalization opt-out, interest-vector reset, or moderation
+                appeal. Browser or operating-system settings can control device permissions and
+                clear local storage or cookies.
               </p>
             </PolicySection>
 
@@ -497,10 +499,11 @@ export const PrivacyPolicy = () => {
                 apply in every location.
               </p>
               <p>
-                The Service does not currently provide a self-service privacy-request workflow. To
-                exercise a right that applies to you, contact [PRIVACY EMAIL / REQUEST URL]. We will
-                [CONFIRM IDENTITY-VERIFICATION METHOD, AUTHORIZED-AGENT PROCESS, RESPONSE TIMES,
-                APPEAL PROCESS, AND NON-DISCRIMINATION COMMITMENT] before this Policy is published.
+                Apart from the self-service account-deletion control, the Service does not currently
+                provide a general privacy-request workflow. To exercise another right that applies
+                to you, contact [PRIVACY EMAIL / REQUEST URL]. We will [CONFIRM
+                IDENTITY-VERIFICATION METHOD, AUTHORIZED-AGENT PROCESS, RESPONSE TIMES, APPEAL
+                PROCESS, AND NON-DISCRIMINATION COMMITMENT] before this Policy is published.
               </p>
               <p>
                 [IF APPLICABLE, IDENTIFY THE RELEVANT DATA-PROTECTION AUTHORITY AND THE RIGHT TO

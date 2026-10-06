@@ -1,6 +1,6 @@
 import { MessageCircle, Plus, Search } from "lucide-react";
 import { useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import CreatePostModal from "./create-post-modal";
 import { NotificationsDropdown } from "./notifications-dropdown";
 import { ProfileDropdown } from "./profile-dropdown";
@@ -9,12 +9,10 @@ const navigation = [
   { label: "Feed", to: "/homepage", end: true },
   { label: "Communities", to: "/homepage/message" },
   { label: "Messages", to: "/homepage/messages" },
-  { label: "Explore", to: "/homepage#explore" },
   { label: "Settings", to: "/homepage/settings" },
 ];
 
 export const HomePageHeader = () => {
-  const location = useLocation();
   const [composerOpen, setComposerOpen] = useState(false);
 
   return (
@@ -53,19 +51,12 @@ export const HomePageHeader = () => {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) => {
-                    const isFocused =
-                      item.label === "Explore"
-                        ? location.pathname === "/homepage" && location.hash === "#explore"
-                        : isActive;
-
                     return `rounded-full px-3 py-1.5 text-[14px] leading-[22px] font-semibold transition-colors lg:px-4 ${
-                      isFocused
+                      isActive
                         ? "bg-[#4f46e5] text-[#dad7ff]"
                         : "text-[#464555] hover:bg-[#dce9ff] hover:text-[#0b1c30]"
                     } ${
-                      item.label === "Communities" ||
-                      item.label === "Explore" ||
-                      item.label === "Settings"
+                      item.label === "Communities" || item.label === "Settings"
                         ? "hidden md:block"
                         : ""
                     }`;

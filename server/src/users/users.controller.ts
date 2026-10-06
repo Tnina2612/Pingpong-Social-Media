@@ -1,8 +1,21 @@
 import { GetUser } from "@libs/common/decorators";
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Res,
+  UseGuards,
+} from "@nestjs/common";
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
+import type { Response } from "express";
 import { JwtAuthGuard } from "src/auth/guards";
-import { SetInitialInterestsDto, UpdateUserDto } from "./dto";
+import { DeleteAccountDto, SetInitialInterestsDto, UpdateUserDto } from "./dto";
 import { UsersService } from "./users.service";
 
 @ApiTags("users")
@@ -61,6 +74,27 @@ export class UsersController {
   @Patch("me")
   async updateMe(@GetUser("id") userID: string, @Body() dto: UpdateUserDto) {
     return this.userService.updateMe(userID, dto);
+  }
+
+  @ApiOperation({
+    summary: "Permanently delete the current user's account",
+    description:
+      "Deletes the authenticated user and their associated content. Owned communities transfer to another member when possible; empty owned communities are deleted.",
+  })
+  @ApiBody({ type: DeleteAccountDto })
+  @ApiResponse({ status: 200, description: "Account deleted successfully" })
+  @ApiResponse({ status: 400, description: "Confirmation phrase is invalid" })
+  @ApiResponse({ status: 401, description: "Unauthorized" })
+  @HttpCode(HttpStatus.OK)
+  @Delete("me")
+  async deleteMe(
+    @GetUser("id") userID: string,
+    @Body() dto: DeleteAccountDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.userService.deleteMe(userID, dto.confirmation);
+    response.clearCookie("refreshToken", { path: "/api/auth/refresh" });
+    return result;
   }
 
   @ApiOperation({ summary: "Get posts authored by a user" })

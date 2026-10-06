@@ -108,13 +108,13 @@ export const ProfileHeader = ({ profile, onEdit, variant = "owner" }: Props) => 
                 <History className="size-[18px]" />{" "}
                 <span className="hidden lg:inline">Activity Log</span>
               </button>
-              <button
-                type="button"
+              <Link
+                to="/homepage/settings"
                 aria-label="Profile settings"
-                className="rounded-full bg-[#dce9ff] p-2.5 hover:bg-[#d3e4fe]"
+                className="inline-flex rounded-full bg-[#dce9ff] p-2.5 hover:bg-[#d3e4fe]"
               >
                 <Settings className="size-5" />
-              </button>
+              </Link>
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
