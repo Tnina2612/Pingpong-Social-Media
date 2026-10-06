@@ -1,6 +1,6 @@
 import { RequirePermission } from "@libs/common/decorators";
 import { ServerPermission } from "@libs/common/enums";
-import { UseGuards } from "@nestjs/common";
+import { UseFilters, UseGuards } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import {
   ConnectedSocket,
@@ -10,11 +10,13 @@ import {
   WebSocketServer,
   WsException,
 } from "@nestjs/websockets";
+import { SentryGlobalFilter } from "@sentry/nestjs/setup";
 import { Server, Socket } from "socket.io";
 import { WsServerPermissionGuard } from "src/auth/guards";
 import { PrismaService } from "src/prisma/prisma.service";
 import type { WsJoinChannelPayload, WsLeaveChannelPayload } from "./interfaces";
 
+@UseFilters(new SentryGlobalFilter())
 @WebSocketGateway({
   cors: {
     origin: process.env.CLIENT_URL || "http://localhost:5173",

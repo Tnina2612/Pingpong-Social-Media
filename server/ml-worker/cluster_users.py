@@ -1,8 +1,17 @@
 import os
 import uuid
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(dotenv_path=Path(__file__).resolve().parent.parent / ".env")
+
+from sentry_config import init_sentry
+
+init_sentry()
+
 import networkx as nx
 from community import community_louvain
-from dotenv import load_dotenv
 from redis import Redis
 from sqlalchemy import create_engine, text
 import json
@@ -26,7 +35,14 @@ def _get_redis():
     """Lazy-load Redis connection on first use."""
     global _redis_conn
     if _redis_conn is None:
-        _redis_conn = Redis(host='localhost', port=6379)
+        redis_url = os.getenv("REDIS_URL")
+        if redis_url:
+            _redis_conn = Redis.from_url(redis_url)
+        else:
+            _redis_conn = Redis(
+                host=os.getenv("REDIS_HOST", "localhost"),
+                port=int(os.getenv("REDIS_PORT", "6379")),
+            )
     return _redis_conn
 
 def get_graph_hash():

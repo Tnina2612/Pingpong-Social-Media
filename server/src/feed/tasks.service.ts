@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import Redis from "ioredis";
+import { getSentryTraceFields } from "src/redis/sentry-trace";
 
 @Injectable()
 export class TasksService {
@@ -24,6 +25,7 @@ export class TasksService {
       event.type,
       "data",
       event.data,
+      ...getSentryTraceFields(),
     );
 
     console.log("[Redis Stream] TRIGGER_COMMUNITY_CLUSTERING event queued");
@@ -50,6 +52,7 @@ export class TasksService {
         event.type,
         "data",
         event.data,
+        ...getSentryTraceFields(),
       );
 
       console.log(

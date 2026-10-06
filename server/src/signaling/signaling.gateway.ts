@@ -1,4 +1,4 @@
-import { Logger } from "@nestjs/common";
+import { Logger, UseFilters } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import {
   ConnectedSocket,
@@ -8,10 +8,12 @@ import {
   WebSocketServer,
   WsException,
 } from "@nestjs/websockets";
+import { SentryGlobalFilter } from "@sentry/nestjs/setup";
 import { Server, Socket } from "socket.io";
 import { MediasoupService } from "src/mediasoup/mediasoup.service";
 import { PrismaService } from "src/prisma/prisma.service";
 
+@UseFilters(new SentryGlobalFilter())
 @WebSocketGateway({
   namespace: "/signaling",
   cors: {

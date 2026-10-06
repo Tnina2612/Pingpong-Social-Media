@@ -8,6 +8,7 @@ import {
 import Redis from "ioredis";
 import { FeedService } from "src/feed/feed.service";
 import { PrismaService } from "src/prisma/prisma.service";
+import { getSentryTraceFields } from "src/redis/sentry-trace";
 import { UploadService } from "src/upload/upload.service";
 import { CreatePostDto } from "./dto";
 import { PostResponseDto } from "./response";
@@ -60,6 +61,7 @@ export class PostsService {
       event.type,
       "data",
       event.data,
+      ...getSentryTraceFields(),
     );
 
     console.log(`[Redis Stream] PROCESS_NEW_POST event queued for post ${postId}`);

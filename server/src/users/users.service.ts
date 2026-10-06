@@ -3,6 +3,7 @@ import { AttachmentType, Prisma } from "@prisma/client";
 import Redis from "ioredis";
 import { CloudinaryService } from "../cloudinary/cloudinary.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { getSentryTraceFields } from "../redis/sentry-trace";
 
 @Injectable()
 export class UsersService {
@@ -181,6 +182,7 @@ export class UsersService {
       event.type,
       "data",
       event.data,
+      ...getSentryTraceFields(),
     );
 
     console.log(`[Redis] INIT_USER_VECTOR event queued for user ${userId}`);

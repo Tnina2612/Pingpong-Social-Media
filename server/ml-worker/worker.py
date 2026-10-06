@@ -1,14 +1,23 @@
-import os
 import json
-import uuid
+import os
+import time
 import urllib.request
-from redis import Redis
+import uuid
+from pathlib import Path
+
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
-from sentence_transformers import SentenceTransformer
-from transformers import pipeline
-from PIL import Image
+
+load_dotenv(dotenv_path=Path(__file__).resolve().parent.parent / ".env")
+
+from sentry_config import init_sentry
+
+init_sentry()
+
+import sentry_sdk
 import numpy as np
+from PIL import Image
+from redis import Redis
+from sqlalchemy import create_engine, text
 from cluster_users import run_community_detection
 
 STREAM_NAME = "ml-stream"
@@ -79,7 +88,7 @@ redis_conn = None
 
 def process_new_post(post_id: str, content: str, image_urls: list):
     """
-    This function is executed by the RQ worker every time NestJS pushes a job.
+    This function is executed by the Redis Streams worker for each new post event.
     It analyzes the post for safety. If safe, generates vectors and categorizes.
     """
     print(f"Processing Post: {post_id}")
@@ -341,6 +350,48 @@ def handle_event(event_type, data):
     else:
         print(f"[Warning] Unknown event type: {event_type}")
 
+def process_stream_message(msg_id, fields):
+    event_type = fields.get("type", "UNKNOWN")
+    transaction_name = f"{STREAM_NAME} {event_type}"
+
+    with sentry_sdk.new_scope() as scope:
+        scope.set_tag("messaging.operation.name", "process")
+        scope.set_tag("worker.event_type", event_type)
+
+        trace_headers = {
+            key: fields[key]
+            for key in ("sentry-trace", "baggage")
+            if fields.get(key)
+        }
+        if trace_headers:
+            continued_transaction = scope.continue_trace(
+                trace_headers,
+                op="queue.process",
+                name=transaction_name,
+            )
+            transaction_context = sentry_sdk.start_transaction(
+                transaction=continued_transaction,
+            )
+        else:
+            transaction_context = sentry_sdk.start_transaction(
+                op="queue.process",
+                name=transaction_name,
+            )
+
+        with transaction_context as transaction:
+            try:
+                data = json.loads(fields["data"])
+                print(f"[Event] {event_type} received")
+                handle_event(event_type, data)
+                redis_conn.xack(STREAM_NAME, GROUP_NAME, msg_id)
+                transaction.set_status("ok")
+                return True
+            except Exception as error:
+                transaction.set_status("internal_error")
+                sentry_sdk.capture_exception(error)
+                print(f"[Error] Failed processing message {msg_id}: {error}")
+                return False
+
 def start_stream_worker():
     print(f"[Worker] Starting Redis Stream consumer: {CONSUMER_NAME}")
 
@@ -356,23 +407,13 @@ def start_stream_worker():
 
             for stream, msgs in messages:
                 for msg_id, fields in msgs:
-                    try:
-                        # With decode_responses=True, keys and values are already strings
-                        event_type = fields["type"]
-                        data = json.loads(fields["data"])
-
-                        print(f"[Event] {event_type} received")
-
-                        handle_event(event_type, data)
-
-                        # Acknowledge message
-                        redis_conn.xack(STREAM_NAME, GROUP_NAME, msg_id)
-
-                    except Exception as e:
-                        print(f"[Error] Failed processing message {msg_id}: {e}")
+                    # With decode_responses=True, keys and values are already strings.
+                    process_stream_message(msg_id, fields)
 
         except Exception as e:
+            sentry_sdk.capture_exception(e)
             print(f"[Redis Error] {e}")
+            time.sleep(1)
 
 # 3. Start the Worker loop
 if __name__ == '__main__':
@@ -380,19 +421,25 @@ if __name__ == '__main__':
     
     try:
         print("[Init] Loading environment variables...")
-        load_dotenv(dotenv_path="../.env")
-        
+
         db_url = os.getenv("SQLALCHEMY_DB_URL")
         if not db_url:
-            print("[ERROR] SQLALCHEMY_DB_URL not set in .env file")
-            exit(1)
+            raise RuntimeError("SQLALCHEMY_DB_URL not set in .env file")
 
         print("[Init] Connecting to PostgreSQL database...")
         engine = create_engine(db_url)
         print("[Init] Database engine created successfully")
         
         print("[Init] Connecting to Redis...")
-        redis_conn = Redis(host='localhost', port=6379, decode_responses=True)
+        redis_url = os.getenv("REDIS_URL")
+        if redis_url:
+            redis_conn = Redis.from_url(redis_url, decode_responses=True)
+        else:
+            redis_conn = Redis(
+                host=os.getenv("REDIS_HOST", "localhost"),
+                port=int(os.getenv("REDIS_PORT", "6379")),
+                decode_responses=True,
+            )
         redis_conn.ping()
         print("[Init] Redis connection successful")
         
@@ -400,7 +447,10 @@ if __name__ == '__main__':
         start_stream_worker()
     except KeyboardInterrupt:
         print("\n[Worker] Shutting down gracefully...")
+        sentry_sdk.flush(timeout=2)
     except Exception as e:
+        sentry_sdk.capture_exception(e)
+        sentry_sdk.flush(timeout=2)
         print(f"[FATAL ERROR] {e}")
         import traceback
         traceback.print_exc()

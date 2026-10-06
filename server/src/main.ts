@@ -1,3 +1,4 @@
+import "./instrument";
 import { setupSwagger } from "@libs/swagger";
 import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";

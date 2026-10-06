@@ -1,4 +1,4 @@
-import { Logger } from "@nestjs/common";
+import { Logger, UseFilters } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import {
   OnGatewayConnection,
@@ -7,8 +7,10 @@ import {
   WebSocketServer,
   WsException,
 } from "@nestjs/websockets";
+import { SentryGlobalFilter } from "@sentry/nestjs/setup";
 import { Server, Socket } from "socket.io";
 
+@UseFilters(new SentryGlobalFilter())
 @WebSocketGateway({
   cors: {
     origin: process.env.CLIENT_URL || "http://localhost:5173",

@@ -38,6 +38,10 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - JWT_SECRET=your_super_secret_jwt_key
+      - SENTRY_NESTJS_DSN=${SENTRY_NESTJS_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-development}
+      - SENTRY_RELEASE=${SENTRY_RELEASE:-}
+      - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-1}
       # Add your Cloudinary API keys here
     ports:
       - "3000:3000"
@@ -59,8 +63,14 @@ services:
       dockerfile: ./ml-worker/Dockerfile
     container_name: pingpong_ml_worker
     environment:
-      - DATABASE_URL=postgresql://user:password@postgres:5432/pingpong
+      - SQLALCHEMY_DB_URL=postgresql://user:password@postgres:5432/pingpong
       - REDIS_URL=redis://redis:6379
+      - SENTRY_REDIS_WORKER_DSN=${SENTRY_REDIS_WORKER_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-development}
+      - SENTRY_RELEASE=${SENTRY_RELEASE:-}
+      - SENTRY_REDIS_WORKER_TRACES_SAMPLE_RATE=${SENTRY_REDIS_WORKER_TRACES_SAMPLE_RATE:-1}
+      - SENTRY_REDIS_WORKER_PROFILE_SESSION_SAMPLE_RATE=${SENTRY_REDIS_WORKER_PROFILE_SESSION_SAMPLE_RATE:-0}
+      - SENTRY_ENABLE_LOGS=${SENTRY_ENABLE_LOGS:-false}
     depends_on:
       - postgres
       - redis

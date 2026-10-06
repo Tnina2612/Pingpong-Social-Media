@@ -242,12 +242,14 @@ export const PrivacyPolicy = () => {
                     RETENTION].
                   </p>
                   <p>
-                    When Sentry is configured, the web app sends application errors, stack traces,
-                    route-navigation and request-performance timing, release and environment labels,
-                    and ordinary network metadata to Sentry for error diagnosis and performance
-                    monitoring. Pingpong&apos;s SDK configuration disables Sentry&apos;s automatic
-                    collection of inferred user identity, cookies, HTTP headers and bodies, URL
-                    query values, generative-AI content, and stack-frame local variables.
+                    When Sentry is configured, the browser app, API server, and Redis Streams worker
+                    send application errors, stack traces, operation and request-performance timing,
+                    release and environment labels, and ordinary network metadata to Sentry for
+                    error diagnosis and performance monitoring. Redis operation names and timing may
+                    be included, but queue payload collection is disabled. Pingpong&apos;s SDK
+                    configuration also disables automatic collection of inferred user identity,
+                    cookies, HTTP headers and bodies, URL query values, generative-AI content,
+                    database query data, and stack-frame local variables.
                   </p>
                 </DataGroup>
               </div>
@@ -372,9 +374,9 @@ export const PrivacyPolicy = () => {
                 are stored in PostgreSQL. Short-lived authentication records, feed caches,
                 background-job streams, and clustering state are stored in Redis. Uploaded media is
                 stored by Cloudinary. Access-token state is stored in your browser, and live-room
-                state is held in browser/server memory while in use. When configured, client error
-                and performance telemetry is stored by Sentry according to the operator&apos;s
-                Sentry project settings and service agreement.
+                state is held in browser/server memory while in use. When configured, browser,
+                server, and worker error and performance telemetry is stored by Sentry according to
+                the operator&apos;s Sentry project settings and service agreement.
               </p>
               <div className="overflow-hidden rounded-2xl border border-[#dce9ff]">
                 {[
@@ -430,7 +432,7 @@ export const PrivacyPolicy = () => {
                 </div>
               </div>
               <p>
-                The audited web app does not include a third-party product-analytics, advertising,
+                The audited Service does not include a third-party product-analytics, advertising,
                 session-replay, or cookie-consent SDK. When configured, it uses Sentry for error and
                 performance monitoring as described above. It also loads fonts from Google Fonts,
                 fallback avatars from DiceBear, fixed sample avatars from i.pravatar.cc, and any
