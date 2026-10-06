@@ -14,9 +14,11 @@ import {
 import { useMemo, useState } from "react";
 import fallbackAvatar from "@/assets/avatar.png";
 import CreatePostModal from "@/components/homepage/create-post-modal";
+import { PostSkeleton } from "@/components/homepage/post-skeleton";
 import {
   EditProfileDialog,
   ProfileHeader,
+  ProfilePageSkeleton,
   ProfilePost,
   ProfileSidebar,
 } from "@/components/profile";
@@ -48,11 +50,7 @@ export const ProfilePage = () => {
   }, [activeTab, posts]);
 
   if (profileLoading) {
-    return (
-      <div className="flex h-full items-center justify-center text-[14px] text-[#777587]">
-        Loading your profile...
-      </div>
-    );
+    return <ProfilePageSkeleton viewerBar />;
   }
 
   if (profileError || !profile) {
@@ -200,8 +198,15 @@ export const ProfilePage = () => {
             </section>
 
             {postsLoading && (
-              <div className="rounded-2xl bg-white p-8 text-center text-[14px] text-[#777587] shadow-sm">
-                Loading your pings...
+              <div
+                aria-busy="true"
+                aria-label="Loading your posts"
+                className="space-y-4"
+                role="status"
+              >
+                <span className="sr-only">Loading your posts…</span>
+                <PostSkeleton profile />
+                <PostSkeleton media={false} profile />
               </div>
             )}
 

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import fallbackAvatar from "@/assets/avatar.png";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthUser } from "@/hooks";
 import { useCreateComment, useGetCommentsByPost } from "@/services/homepage/comment";
 import { useLike } from "@/services/homepage/like";
@@ -209,8 +210,18 @@ export const PostModal = ({ post, onClose }: Props) => {
   const commentList = (
     <div className="space-y-2">
       {isLoading ? (
-        <div className="rounded-xl bg-[#eff4ff] px-3 py-5 text-center text-[13px] text-[#777587]">
-          Loading comments...
+        <div aria-label="Loading comments" className="space-y-3" role="status">
+          <span className="sr-only">Loading comments…</span>
+          {[0, 1, 2].map((item) => (
+            <div className="flex gap-3 rounded-xl bg-[#eff4ff] p-3" key={item}>
+              <Skeleton className="size-8 shrink-0 rounded-full bg-white" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3 w-28 bg-white" />
+                <Skeleton className="h-3 w-full bg-white" />
+                <Skeleton className="h-3 w-2/3 bg-white" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : comments.length === 0 ? (
         <div className="rounded-xl bg-[#eff4ff] px-3 py-5 text-center text-[13px] text-[#777587]">

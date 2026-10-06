@@ -1,6 +1,7 @@
 import { AudioLines, Headphones, Lock, Mic, MicOff, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import { useVoiceStore } from "@/hooks/useVoiceStore";
 import { useCreateChannel, useGetAllChannel } from "@/services/chat";
@@ -19,7 +20,7 @@ interface Props {
 }
 
 export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
-  const { data: channels = [] } = useGetAllChannel(serverId);
+  const { data: channels = [], isLoading } = useGetAllChannel(serverId);
   const { mutate: createChannel } = useCreateChannel();
   const [isCreating, setIsCreating] = useState(false);
   const [channelName, setChannelName] = useState("");
@@ -90,7 +91,13 @@ export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
       </div>
 
       <div className="mt-1 space-y-1">
-        {voiceChannels.length > 0 ? (
+        {isLoading ? (
+          <div aria-label="Loading voice rooms" className="space-y-2 px-2 py-1" role="status">
+            <span className="sr-only">Loading voice rooms…</span>
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        ) : voiceChannels.length > 0 ? (
           voiceChannels.map((channel, index) => {
             const liveParticipants = participantsByChannel[channel.id] || [];
             const members =

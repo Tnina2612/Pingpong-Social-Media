@@ -6,6 +6,7 @@ import {
   ConversationStage,
   NewMessageDialog,
 } from "@/components/direct-messages";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthUser } from "@/hooks";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import {
@@ -186,7 +187,7 @@ export const DirectMessagesPage = () => {
         participant={participant}
         currentUserId={user?.id || ""}
         messages={messages}
-        isLoading={messagesLoading}
+        isLoading={conversationsLoading || messagesLoading}
         isSending={isSending}
         isTyping={isTyping}
         onSend={handleSend}
@@ -194,7 +195,31 @@ export const DirectMessagesPage = () => {
         onToggleDetails={() => setDetailsOpen((open) => !open)}
         onCompose={() => setComposeOpen(true)}
       />
-      {detailsOpen && <ContactDetails participant={participant} messages={messages} />}
+      {detailsOpen &&
+        (conversationsLoading ? (
+          <aside
+            aria-label="Loading contact details"
+            className="hidden w-72 shrink-0 overflow-hidden rounded-2xl bg-white shadow-sm xl:block xl:w-80"
+          >
+            <Skeleton className="h-24 w-full rounded-none bg-[#c3c0ff]" />
+            <div className="-mt-10 flex flex-col items-center px-4">
+              <Skeleton className="size-20 rounded-full ring-4 ring-white" />
+              <Skeleton className="mt-3 h-5 w-32" />
+              <Skeleton className="mt-2 h-3 w-20" />
+              <Skeleton className="mt-4 h-3 w-full" />
+              <Skeleton className="mt-2 h-3 w-4/5" />
+              <div className="mt-5 grid w-full grid-cols-4 gap-2">
+                {[0, 1, 2, 3].map((item) => (
+                  <Skeleton className="h-14 rounded-xl" key={item} />
+                ))}
+              </div>
+              <Skeleton className="mt-5 h-24 w-full rounded-xl" />
+              <Skeleton className="mt-5 h-40 w-full rounded-xl" />
+            </div>
+          </aside>
+        ) : (
+          <ContactDetails participant={participant} messages={messages} />
+        ))}
       {composeOpen && (
         <NewMessageDialog onClose={() => setComposeOpen(false)} onSelect={handleSelectRecipient} />
       )}

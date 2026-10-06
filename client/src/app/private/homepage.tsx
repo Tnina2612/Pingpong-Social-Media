@@ -1,6 +1,13 @@
 import { ArrowUpDown, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
-import { CreatePost, LeftSidebar, Post, RightSidebar, SubLayout } from "@/components/homepage";
+import {
+  CreatePost,
+  LeftSidebar,
+  Post,
+  PostSkeleton,
+  RightSidebar,
+  SubLayout,
+} from "@/components/homepage";
 import { useGetAllPosts } from "@/services/homepage/post";
 import type { PostType } from "@/types";
 
@@ -111,8 +118,10 @@ export const HomePage = () => {
         <CreatePost />
 
         {isLoading && (
-          <div className="rounded-xl bg-white p-8 text-center text-[14px] text-[#777587] shadow-sm">
-            Loading posts...
+          <div aria-busy="true" aria-label="Loading posts" className="space-y-4" role="status">
+            <span className="sr-only">Loading posts…</span>
+            <PostSkeleton />
+            <PostSkeleton media={false} />
           </div>
         )}
 
@@ -135,8 +144,9 @@ export const HomePage = () => {
         {!isLoading && !isFetchNextPageError && <div ref={loadMoreRef} className="h-px shrink-0" />}
 
         {isFetchingNextPage && (
-          <div className="rounded-xl bg-white p-5 text-center text-[14px] text-[#777587] shadow-sm">
-            Loading more posts...
+          <div aria-label="Loading more posts" role="status">
+            <span className="sr-only">Loading more posts…</span>
+            <PostSkeleton media={false} />
           </div>
         )}
 

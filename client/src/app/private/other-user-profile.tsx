@@ -1,7 +1,13 @@
 import { Filter, Image, MessageSquareText, Mic, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { OtherUserProfileSidebar, ProfileHeader, ProfilePost } from "@/components/profile";
+import { PostSkeleton } from "@/components/homepage/post-skeleton";
+import {
+  OtherUserProfileSidebar,
+  ProfileHeader,
+  ProfilePageSkeleton,
+  ProfilePost,
+} from "@/components/profile";
 import { usePublicUserPosts, usePublicUserProfile } from "@/services/profile";
 
 const tabs = [
@@ -30,11 +36,7 @@ export const OtherUserProfilePage = () => {
   }, [activeTab, posts]);
 
   if (profileLoading) {
-    return (
-      <div className="flex h-full items-center justify-center text-[14px] text-[#777587]">
-        Loading profile...
-      </div>
-    );
+    return <ProfilePageSkeleton />;
   }
 
   if (profileError || !profile) {
@@ -97,8 +99,10 @@ export const OtherUserProfilePage = () => {
             </nav>
 
             {postsLoading && (
-              <div className="rounded-2xl bg-white p-8 text-center text-[14px] text-[#777587] shadow-sm">
-                Loading pings...
+              <div aria-busy="true" aria-label="Loading posts" className="space-y-4" role="status">
+                <span className="sr-only">Loading posts…</span>
+                <PostSkeleton profile />
+                <PostSkeleton media={false} profile />
               </div>
             )}
 

@@ -31,8 +31,8 @@ export const HomePageHeader = () => {
             </Link>
           </div>
 
-          <div className="flex max-w-2xl flex-1 items-center justify-center gap-3 lg:gap-6 xl:absolute xl:left-1/2 xl:w-full xl:-translate-x-1/2">
-            <label className="relative hidden min-w-0 max-w-sm flex-1 xl:block">
+          <div className="flex max-w-2xl flex-1 items-center justify-center gap-3 lg:gap-6 xl:absolute xl:left-1/2 xl:w-full xl:max-w-[740px] xl:-translate-x-1/2 2xl:max-w-4xl">
+            <label className="relative hidden min-w-[340px] flex-1 xl:block">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-[#777587]" />
               <input
                 type="search"
@@ -40,7 +40,7 @@ export const HomePageHeader = () => {
                 className="w-full rounded-full bg-[#eff4ff] py-1.5 pr-14 pl-9 text-[13px] leading-[18px] text-[#0b1c30] outline-none placeholder:text-[#777587] focus:bg-white focus:ring-2 focus:ring-[#3525cd]/20"
               />
               <kbd className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded bg-white px-1.5 py-0.5 text-[11px] leading-[14px] font-semibold text-[#777587] shadow-sm">
-                ⌘ K
+                Ctrl K
               </kbd>
             </label>
 

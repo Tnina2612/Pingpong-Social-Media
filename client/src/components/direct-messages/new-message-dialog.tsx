@@ -1,6 +1,7 @@
 import { Search, X } from "lucide-react";
 import { useState } from "react";
 import fallbackAvatar from "@/assets/avatar.png";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useDirectMessageRecipients } from "@/services/direct-messages";
 import type { DirectMessageUser } from "@/types/direct-message";
 
@@ -56,7 +57,18 @@ export const NewMessageDialog = ({ onClose, onSelect }: Props) => {
 
           <div className="mt-3 max-h-80 space-y-1 overflow-y-auto [scrollbar-color:#c7c4d8_transparent] [scrollbar-width:thin]">
             {isLoading && (
-              <p className="py-8 text-center text-[13px] text-[#777587]">Finding people...</p>
+              <div aria-label="Finding people" className="space-y-1" role="status">
+                <span className="sr-only">Finding people…</span>
+                {[0, 1, 2, 3].map((item) => (
+                  <div className="flex items-center gap-3 rounded-xl p-2.5" key={item}>
+                    <Skeleton className="size-10 shrink-0 rounded-full" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-48 max-w-full" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
             {!isLoading && recipients.length === 0 && (
               <p className="py-8 text-center text-[13px] text-[#777587]">No people found</p>

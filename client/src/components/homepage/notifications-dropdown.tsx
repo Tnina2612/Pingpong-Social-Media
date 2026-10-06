@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import { apiClient } from "@/lib";
 import { formatDate } from "@/utils";
@@ -10,7 +11,7 @@ export const NotificationsDropdown = () => {
   const socket = useSocketStore((s) => s.socket);
   const queryClient = useQueryClient();
 
-  const { data: notifications = [] } = useQuery({
+  const { data: notifications = [], isLoading: notificationsLoading } = useQuery({
     queryKey: ["notifications"],
     queryFn: async () => {
       const res = await apiClient.get("/notifications");
@@ -105,7 +106,21 @@ export const NotificationsDropdown = () => {
             )}
           </div>
           <div className="overflow-y-auto flex-1">
-            {notifications.length === 0 ? (
+            {notificationsLoading ? (
+              <div aria-label="Loading notifications" className="space-y-1 p-2" role="status">
+                <span className="sr-only">Loading notifications…</span>
+                {[0, 1, 2, 3].map((item) => (
+                  <div className="flex items-start gap-3 rounded-lg p-2" key={item}>
+                    <Skeleton className="size-10 shrink-0 rounded-full" />
+                    <div className="flex-1 space-y-2 pt-1">
+                      <Skeleton className="h-3 w-full" />
+                      <Skeleton className="h-3 w-3/4" />
+                      <Skeleton className="h-2.5 w-16" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : notifications.length === 0 ? (
               <div className="p-4 text-center text-sm text-[#777587]">No notifications yet.</div>
             ) : (
               notifications.map((notif: any) => (

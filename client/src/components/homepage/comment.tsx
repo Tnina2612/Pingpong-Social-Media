@@ -1,6 +1,7 @@
 import { ChevronDown, Heart } from "lucide-react";
 import { useState } from "react";
 import fallbackAvatar from "@/assets/avatar.png";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useGetReplies } from "@/services/homepage";
 import { useLike } from "@/services/homepage/like";
 import type { CommentType } from "@/types";
@@ -125,7 +126,18 @@ export const Comment = ({
       {isExpanded && (
         <div className="mt-2 space-y-2">
           {isLoading ? (
-            <div className="px-3 py-2 text-[12px] text-[#777587]">Loading replies...</div>
+            <div aria-label="Loading replies" className="space-y-2 px-3 py-2" role="status">
+              <span className="sr-only">Loading replies…</span>
+              {[0, 1].map((item) => (
+                <div className="flex gap-2" key={item}>
+                  <Skeleton className="size-7 shrink-0 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-3 w-24" />
+                    <Skeleton className="h-3 w-3/4" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : (
             replies.map((reply) => (
               <Comment

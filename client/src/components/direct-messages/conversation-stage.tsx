@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import fallbackAvatar from "@/assets/avatar.png";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { DirectMessage, DirectMessageUser } from "@/types/direct-message";
 
 interface Props {
@@ -33,6 +34,26 @@ const messageTime = (dateString: string) =>
   new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(
     new Date(dateString),
   );
+
+const MessageHistorySkeleton = () => (
+  <div aria-label="Loading messages" className="space-y-5" role="status">
+    <span className="sr-only">Loading messages…</span>
+    {["left", "right", "left", "right"].map((side, index) => (
+      <div
+        className={`flex items-end gap-2.5 ${side === "right" ? "justify-end" : ""}`}
+        key={`${side}-${index}`}
+      >
+        {side === "left" && <Skeleton className="size-7 shrink-0 rounded-full" />}
+        <div className={`space-y-2 ${side === "right" ? "flex flex-col items-end" : ""}`}>
+          <Skeleton className="h-3 w-24" />
+          <Skeleton
+            className={`h-16 rounded-2xl ${side === "right" ? "w-56 bg-[#c3c0ff]" : "w-64"}`}
+          />
+        </div>
+      </div>
+    ))}
+  </div>
+);
 
 const MessageRow = ({
   message,
@@ -156,6 +177,26 @@ export const ConversationStage = ({
     onTyping(false);
   };
 
+  if (!participant && isLoading) {
+    return (
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-sm">
+        <div className="flex h-16 items-center gap-3 border-b border-[#e5eeff] px-4">
+          <Skeleton className="size-10 rounded-full" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3 w-20" />
+          </div>
+        </div>
+        <div className="flex-1 p-5">
+          <MessageHistorySkeleton />
+        </div>
+        <div className="p-3">
+          <Skeleton className="h-20 w-full rounded-2xl" />
+        </div>
+      </main>
+    );
+  }
+
   if (!participant) {
     return (
       <main className="flex min-w-0 flex-1 items-center justify-center rounded-2xl bg-white shadow-sm">
@@ -256,9 +297,7 @@ export const ConversationStage = ({
           </span>
         </div>
 
-        {isLoading && (
-          <p className="py-8 text-center text-[13px] text-[#777587]">Loading messages...</p>
-        )}
+        {isLoading && <MessageHistorySkeleton />}
         {!isLoading && messages.length === 0 && (
           <p className="py-8 text-center text-[13px] text-[#777587]">
             This is the beginning of your conversation with {participant.username}.

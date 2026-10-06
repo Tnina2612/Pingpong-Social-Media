@@ -5,5 +5,6 @@ export * from "./header";
 export * from "./left-sidebar";
 export * from "./post";
 export * from "./post-modal";
+export * from "./post-skeleton";
 export * from "./right-sidebar";
 export * from "./sublayout";

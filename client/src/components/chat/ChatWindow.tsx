@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import { useGetMessages } from "@/services/chat";
 import type { Channel } from "@/types";
@@ -12,11 +13,12 @@ import { VideoGrid } from "./VideoGrid";
 
 interface Props {
   channel?: Channel | null;
+  loading?: boolean;
   onToggleMembers?: () => void;
 }
 
-export const ChatWindow = ({ channel, onToggleMembers }: Props) => {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useGetMessages(
+export const ChatWindow = ({ channel, loading = false, onToggleMembers }: Props) => {
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useGetMessages(
     channel?.id || "",
   );
   const messages = data?.pages ? data.pages.slice().reverse().flat() : [];
@@ -179,7 +181,38 @@ export const ChatWindow = ({ channel, onToggleMembers }: Props) => {
           </span>
         </div>
 
-        {messages.length > 0 ? (
+        {isFetchingNextPage && (
+          <div
+            className="flex items-center gap-3 px-2"
+            role="status"
+            aria-label="Loading older messages"
+          >
+            <Skeleton className="size-9 rounded-full" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-3 w-32" />
+              <Skeleton className="h-3 w-2/3" />
+            </div>
+          </div>
+        )}
+
+        {loading || isLoading ? (
+          <div aria-label="Loading channel messages" className="space-y-6" role="status">
+            <span className="sr-only">Loading channel messages…</span>
+            {[0, 1, 2, 3].map((item) => (
+              <div className="flex items-start gap-4" key={item}>
+                <Skeleton className="size-10 shrink-0 rounded-full" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex gap-2">
+                    <Skeleton className="h-4 w-28" />
+                    <Skeleton className="h-3 w-14" />
+                  </div>
+                  <Skeleton className="h-3 w-[82%]" />
+                  <Skeleton className="h-3 w-[60%]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : messages.length > 0 ? (
           messages.map((message) => (
             <MessageBubble
               key={message.id}

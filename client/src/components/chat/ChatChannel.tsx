@@ -1,5 +1,6 @@
 import { Hash, MessageSquare, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useChatStore } from "@/hooks/useChatStore";
 import { useCreateChannel, useGetAllChannel } from "@/services/chat";
 import type { Channel, CreateChannelProps } from "@/types";
@@ -12,7 +13,7 @@ interface Props {
 }
 
 export const ChatChannel = ({ serverId, onOpenChannel }: Props) => {
-  const { data: channels = [] } = useGetAllChannel(serverId);
+  const { data: channels = [], isLoading } = useGetAllChannel(serverId);
   const { mutate: createChannel } = useCreateChannel();
   const currChannel = useChatStore((state) => state.currChannel);
   const setCurrChannel = useChatStore((state) => state.setCurrChannel);
@@ -50,7 +51,14 @@ export const ChatChannel = ({ serverId, onOpenChannel }: Props) => {
 
   return (
     <ChannelGroup title="Text Channels">
-      {textChannels.length > 0 ? (
+      {isLoading ? (
+        <div aria-label="Loading text channels" className="space-y-2 px-2 py-1" role="status">
+          <span className="sr-only">Loading text channels…</span>
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-4 w-36" />
+        </div>
+      ) : textChannels.length > 0 ? (
         textChannels.map((channel, index) => (
           <ChannelItem
             key={channel.id}

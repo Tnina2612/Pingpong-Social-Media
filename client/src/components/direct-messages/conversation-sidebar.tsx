@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import fallbackAvatar from "@/assets/avatar.png";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { DirectConversation, DirectMessageUser } from "@/types/direct-message";
 
 interface Props {
@@ -131,9 +132,21 @@ export const ConversationSidebar = ({
 
       <div className="flex-1 space-y-1 overflow-y-auto px-2 py-2 [scrollbar-color:#c7c4d8_transparent] [scrollbar-width:thin]">
         {isLoading && (
-          <p className="px-3 py-6 text-center text-[13px] text-[#777587]">
-            Loading conversations...
-          </p>
+          <div aria-label="Loading conversations" className="space-y-1" role="status">
+            <span className="sr-only">Loading conversations…</span>
+            {[0, 1, 2, 3, 4, 5].map((item) => (
+              <div className="flex items-center gap-3 rounded-xl p-2.5" key={item}>
+                <Skeleton className="size-11 shrink-0 rounded-full" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex justify-between gap-3">
+                    <Skeleton className="h-4 w-28" />
+                    <Skeleton className="h-3 w-10" />
+                  </div>
+                  <Skeleton className="h-3 w-[85%]" />
+                </div>
+              </div>
+            ))}
+          </div>
         )}
         {!isLoading && filteredConversations.length === 0 && (
           <div className="px-3 py-6 text-center text-[13px] text-[#777587]">
