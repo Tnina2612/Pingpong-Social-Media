@@ -131,6 +131,14 @@ export const appRouter = createBrowserRouter([
         ErrorBoundary: ErrorPage,
       },
       {
+        path: "settings",
+        lazy: async () => {
+          const { SettingsPage } = await import("../app/private/settings");
+          return { Component: SettingsPage };
+        },
+        ErrorBoundary: ErrorPage,
+      },
+      {
         path: "profile/:userId",
         lazy: async () => {
           const { OtherUserProfilePage } = await import("../app/private/other-user-profile");

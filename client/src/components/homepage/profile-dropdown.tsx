@@ -17,7 +17,7 @@ import { useAuthUser } from "@/hooks";
 import { useLogout } from "@/services/auth";
 
 const menuActions = [
-  { label: "Settings and privacy", icon: Settings, hasSubmenu: true },
+  { label: "Settings and privacy", icon: Settings, href: "/homepage/settings" },
   { label: "Help and support", icon: CircleHelp, href: "/support" },
   { label: "Incident report", icon: MessageSquareWarning, shortcut: "CTRL B" },
   { label: "Display and accessibility", icon: MoonStar, hasSubmenu: true },

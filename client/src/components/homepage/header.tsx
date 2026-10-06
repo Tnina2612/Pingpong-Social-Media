@@ -10,6 +10,7 @@ const navigation = [
   { label: "Communities", to: "/homepage/message" },
   { label: "Messages", to: "/homepage/messages" },
   { label: "Explore", to: "/homepage#explore" },
+  { label: "Settings", to: "/homepage/settings" },
 ];
 
 export const HomePageHeader = () => {
@@ -62,7 +63,9 @@ export const HomePageHeader = () => {
                         ? "bg-[#4f46e5] text-[#dad7ff]"
                         : "text-[#464555] hover:bg-[#dce9ff] hover:text-[#0b1c30]"
                     } ${
-                      item.label === "Communities" || item.label === "Explore"
+                      item.label === "Communities" ||
+                      item.label === "Explore" ||
+                      item.label === "Settings"
                         ? "hidden md:block"
                         : ""
                     }`;
