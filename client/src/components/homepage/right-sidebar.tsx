@@ -1,4 +1,5 @@
 import { MessageCircle, MoreHorizontal, TrendingUp } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const activeFriends = [
   { name: "Sophie Vance", detail: "🔊 In Design Stage", image: 47, action: "Join", live: true },
@@ -195,7 +196,19 @@ export const RightSidebar = () => {
       </section>
 
       <footer className="px-2 pb-6 text-[11px] leading-5 font-semibold text-[#777587]">
-        <p>Privacy Policy　·　Terms of Service　·　Audio Safety</p>
+        <p>
+          <Link className="transition-colors hover:text-[#3525cd]" to="/privacy-policy">
+            Privacy Policy
+          </Link>
+          　·　
+          <Link className="transition-colors hover:text-[#3525cd]" to="/terms-of-service">
+            Terms of Service
+          </Link>
+          　·　
+          <Link className="transition-colors hover:text-[#3525cd]" to="/support">
+            Support
+          </Link>
+        </p>
         <p>·　© 2026 Pingpong</p>
       </footer>
     </aside>

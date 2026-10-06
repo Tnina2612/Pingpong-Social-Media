@@ -613,6 +613,42 @@ export const Home = () => {
         </section>
 
         <Features />
+
+        <footer className="w-full border-t border-[#dce9ff] border-b bg-white px-8 py-4">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-[13px] leading-5 text-[#464555] sm:flex-row">
+            <Link className="flex items-center gap-2 font-bold text-[#0b1c30]" to="/">
+              <span className="relative flex size-7 items-center justify-center rounded-lg bg-[#3525cd] text-white">
+                <MessageCircle className="size-4" />
+                <span className="absolute right-1.5 bottom-1.5 size-1 rounded-full bg-[#ffb4a3]" />
+              </span>
+              Pingpong
+            </Link>
+            <nav
+              aria-label="Legal and support"
+              className="flex flex-wrap items-center justify-center gap-6"
+            >
+              <Link className="font-semibold transition-colors hover:text-[#3525cd]" to="/support">
+                Support
+              </Link>
+              <Link
+                className="font-semibold transition-colors hover:text-[#3525cd]"
+                to="/privacy-policy"
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                className="font-semibold transition-colors hover:text-[#3525cd]"
+                to="/terms-of-service"
+              >
+                Terms of Service
+              </Link>
+              <Link className="font-semibold transition-colors hover:text-[#3525cd]" to="/signup">
+                Create account
+              </Link>
+            </nav>
+            <p>© 2026 Pingpong</p>
+          </div>
+        </footer>
       </div>
     </main>
   );

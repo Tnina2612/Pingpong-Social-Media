@@ -82,13 +82,13 @@ export function AuthHeader() {
             <span>EN</span>
             <ChevronDown className="size-4" />
           </button>
-          <a
+          <Link
             className="hidden items-center gap-1 text-[12px] leading-4 font-semibold tracking-[0.02em] text-[#464555] transition-colors hover:text-[#0b1c30] sm:flex"
-            href="#help"
+            to="/support"
           >
             <CircleHelp className="size-[18px]" />
             <span>Help</span>
-          </a>
+          </Link>
           <div className="flex size-8 items-center justify-center rounded-full bg-[#3525cd] text-white">
             <UserRound className="size-[18px]" />
           </div>
@@ -250,19 +250,19 @@ function SignupCard({
 
       <p className="mt-6 text-center text-[13px] leading-relaxed tracking-[0.005em] text-[#464555]">
         By clicking continue, you agree to our{" "}
-        <a
+        <Link
           className="text-[#0b1c30] underline transition-colors hover:text-[#3525cd]"
-          href="#terms"
+          to="/terms-of-service"
         >
           Terms of Service
-        </a>{" "}
+        </Link>{" "}
         and{" "}
-        <a
+        <Link
           className="text-[#0b1c30] underline transition-colors hover:text-[#3525cd]"
-          href="#privacy"
+          to="/privacy-policy"
         >
           Privacy Policy
-        </a>
+        </Link>
         .
       </p>
 
@@ -384,22 +384,22 @@ export function AuthFooter() {
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 text-[13px] leading-[18px] tracking-[0.005em] text-[#464555] sm:flex-row lg:px-12">
         <div className="flex items-center gap-2">
           <span className="size-2 animate-pulse rounded-full bg-[#006e4b]" />
-          <a className="transition-colors hover:text-[#0b1c30]" href="#status">
-            All Systems Operational
-          </a>
+          <Link className="transition-colors hover:text-[#0b1c30]" to="/support">
+            Support center
+          </Link>
         </div>
         <nav className="flex items-center gap-6" aria-label="Legal and support">
-          <a className="transition-colors hover:text-[#0b1c30]" href="#privacy">
+          <Link className="transition-colors hover:text-[#0b1c30]" to="/privacy-policy">
             Privacy Policy
-          </a>
-          <a className="transition-colors hover:text-[#0b1c30]" href="#terms">
+          </Link>
+          <Link className="transition-colors hover:text-[#0b1c30]" to="/terms-of-service">
             Terms of Service
-          </a>
-          <a className="transition-colors hover:text-[#0b1c30]" href="#support">
+          </Link>
+          <Link className="transition-colors hover:text-[#0b1c30]" to="/support">
             Support
-          </a>
+          </Link>
         </nav>
-        <div>© 2026 Pingpong Technologies Inc.</div>
+        <div>© 2026 Pingpong</div>
       </div>
     </footer>
   );

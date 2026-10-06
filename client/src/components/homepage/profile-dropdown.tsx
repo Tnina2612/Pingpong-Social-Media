@@ -18,7 +18,7 @@ import { useLogout } from "@/services/auth";
 
 const menuActions = [
   { label: "Settings and privacy", icon: Settings, hasSubmenu: true },
-  { label: "Help and support", icon: CircleHelp, hasSubmenu: true },
+  { label: "Help and support", icon: CircleHelp, href: "/support" },
   { label: "Incident report", icon: MessageSquareWarning, shortcut: "CTRL B" },
   { label: "Display and accessibility", icon: MoonStar, hasSubmenu: true },
 ] as const;
@@ -117,6 +117,24 @@ export const ProfileDropdown = () => {
           <div className="space-y-0.5">
             {menuActions.map((item) => {
               const ItemIcon = item.icon;
+
+              if ("href" in item) {
+                return (
+                  <Link
+                    className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13px] font-medium text-[#464555] transition-colors hover:bg-[#eff4ff] hover:text-[#0b1c30]"
+                    key={item.label}
+                    onClick={() => setIsOpen(false)}
+                    role="menuitem"
+                    to={item.href}
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#eff4ff] text-[#464555] transition-colors group-hover:bg-white group-hover:text-[#3525cd]">
+                      <ItemIcon className="size-[18px]" />
+                    </span>
+                    <span className="min-w-0 flex-1">{item.label}</span>
+                    <ChevronRight className="size-4 text-[#777587] transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                );
+              }
 
               return (
                 <button

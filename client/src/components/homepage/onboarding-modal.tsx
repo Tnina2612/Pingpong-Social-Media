@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuthUser } from "@/hooks";
 import { useOnboardInterests } from "@/services/homepage/onboard-interests";
 import { CATEGORIES, type InterestCategory } from "@/types/interests";
@@ -242,7 +242,7 @@ export default function OnboardingModal() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="font-semibold text-slate-500">Pingpong</span>
-            <span>© 2026 Pingpong Technologies Inc. All rights reserved.</span>
+            <span>© 2026 Pingpong. All rights reserved.</span>
           </div>
           <nav
             aria-label="Legal"
@@ -251,12 +251,15 @@ export default function OnboardingModal() {
             <a className="transition-colors hover:text-slate-700" href="#community-guidelines">
               Community Guidelines
             </a>
-            <a className="transition-colors hover:text-slate-700" href="#privacy-policy">
+            <Link className="transition-colors hover:text-slate-700" to="/privacy-policy">
               Privacy Policy
-            </a>
-            <a className="transition-colors hover:text-slate-700" href="#terms-of-service">
+            </Link>
+            <Link className="transition-colors hover:text-slate-700" to="/terms-of-service">
               Terms of Service
-            </a>
+            </Link>
+            <Link className="transition-colors hover:text-slate-700" to="/support">
+              Support
+            </Link>
           </nav>
         </div>
       </footer>

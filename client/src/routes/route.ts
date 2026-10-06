@@ -59,6 +59,30 @@ export const appRouter = createBrowserRouter([
     ErrorBoundary: ErrorPage,
   },
   {
+    path: "terms-of-service",
+    lazy: async () => {
+      const { TermsOfService } = await import("../app/public/terms-of-service");
+      return { Component: TermsOfService };
+    },
+    ErrorBoundary: ErrorPage,
+  },
+  {
+    path: "privacy-policy",
+    lazy: async () => {
+      const { PrivacyPolicy } = await import("../app/public/privacy-policy");
+      return { Component: PrivacyPolicy };
+    },
+    ErrorBoundary: ErrorPage,
+  },
+  {
+    path: "support",
+    lazy: async () => {
+      const { Support } = await import("../app/public/support");
+      return { Component: Support };
+    },
+    ErrorBoundary: ErrorPage,
+  },
+  {
     path: "reset-password",
     lazy: async () => {
       const { ResetPassword } = await import("../app/public/reset-password");
