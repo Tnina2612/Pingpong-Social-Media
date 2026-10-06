@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react";
 import { createBrowserRouter, redirect } from "react-router-dom";
 import { useAuthUser } from "@/hooks";
 import { ErrorPage } from "../errors/error-page";
@@ -33,7 +34,9 @@ const emailLoader = (path: string) => {
   return null;
 };
 
-export const appRouter = createBrowserRouter([
+const createSentryBrowserRouter = Sentry.wrapCreateBrowserRouter(createBrowserRouter);
+
+export const appRouter = createSentryBrowserRouter([
   {
     path: "",
     lazy: async () => {

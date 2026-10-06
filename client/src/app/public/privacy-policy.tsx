@@ -241,12 +241,22 @@ export const PrivacyPolicy = () => {
                     counts, timing data, and error details. [CONFIRM PRODUCTION LOG FIELDS AND
                     RETENTION].
                   </p>
+                  <p>
+                    When Sentry is configured, the web app sends application errors, stack traces,
+                    route-navigation and request-performance timing, release and environment labels,
+                    and ordinary network metadata to Sentry for error diagnosis and performance
+                    monitoring. Pingpong&apos;s SDK configuration disables Sentry&apos;s automatic
+                    collection of inferred user identity, cookies, HTTP headers and bodies, URL
+                    query values, generative-AI content, and stack-frame local variables.
+                  </p>
                 </DataGroup>
               </div>
               <p>
                 The audited Service does not collect payment-card or billing information and does
                 not contain an advertising, session-replay, or third-party product-analytics SDK.
-                Update this Policy before introducing any such feature.
+                Sentry error and performance monitoring is operational telemetry, not advertising or
+                product analytics. Update this Policy before introducing any such additional
+                feature.
               </p>
             </PolicySection>
 
@@ -267,7 +277,7 @@ export const PrivacyPolicy = () => {
                 "Personalize and rank feeds using interests, content similarity, connections, engagement, recency, media, and inferred communities.",
                 "Screen posts for potentially toxic text or explicit imagery, categorize content, and apply moderation outcomes.",
                 "Send transactional verification and password-reset emails.",
-                "Apply permissions, membership checks, rate limits, fraud-abuse controls, troubleshooting, and service maintenance.",
+                "Apply permissions, membership checks, rate limits, fraud-abuse controls, error diagnosis, performance monitoring, troubleshooting, and service maintenance.",
                 "Comply with [CONFIRM APPLICABLE LEGAL OBLIGATIONS AND DOCUMENTED LEGAL-REQUEST PROCESS].",
               ])}
               <p>
@@ -324,10 +334,11 @@ export const PrivacyPolicy = () => {
                 <DataGroup title="To service providers">
                   <p>
                     Google supports optional sign-in, account email delivery, and remotely hosted
-                    fonts. Cloudinary receives and hosts uploaded media. The unidentified production
-                    hosting, PostgreSQL, Redis, network, logging, and backup providers may also
-                    process information on our behalf. [LIST ALL PRODUCTION PROCESSORS AND THEIR
-                    PURPOSES].
+                    fonts. Cloudinary receives and hosts uploaded media. When configured, Sentry
+                    receives limited application-error and performance telemetry. The unidentified
+                    production hosting, PostgreSQL, Redis, network, logging, and backup providers
+                    may also process information on our behalf. [LIST ALL PRODUCTION PROCESSORS AND
+                    THEIR PURPOSES].
                   </p>
                 </DataGroup>
 
@@ -361,7 +372,9 @@ export const PrivacyPolicy = () => {
                 are stored in PostgreSQL. Short-lived authentication records, feed caches,
                 background-job streams, and clustering state are stored in Redis. Uploaded media is
                 stored by Cloudinary. Access-token state is stored in your browser, and live-room
-                state is held in browser/server memory while in use.
+                state is held in browser/server memory while in use. When configured, client error
+                and performance telemetry is stored by Sentry according to the operator&apos;s
+                Sentry project settings and service agreement.
               </p>
               <div className="overflow-hidden rounded-2xl border border-[#dce9ff]">
                 {[
@@ -371,6 +384,7 @@ export const PrivacyPolicy = () => {
                   ["Feed cache", "Up to 7 days unless invalidated earlier"],
                   ["Clustering graph state", "No code-defined expiry"],
                   ["Account, content, message, and log data", "[CONFIRM RETENTION SCHEDULE]"],
+                  ["Sentry error and performance telemetry", "[CONFIRM SENTRY RETENTION SETTINGS]"],
                   ["Backups and disaster-recovery copies", "[CONFIRM BACKUP RETENTION]"],
                 ].map(([label, value], index) => (
                   <div
@@ -416,12 +430,13 @@ export const PrivacyPolicy = () => {
                 </div>
               </div>
               <p>
-                The audited web app does not include a third-party analytics, advertising,
-                session-replay, or cookie-consent SDK. It does load fonts from Google Fonts. It also
-                loads fallback avatars from DiceBear, fixed sample avatars from i.pravatar.cc, and
-                any external avatar URL chosen by a user. Those requests can disclose your IP
-                address, browser/request information, and the requested URL to the relevant
-                provider; DiceBear&apos;s URL seed can include the post author&apos;s username.
+                The audited web app does not include a third-party product-analytics, advertising,
+                session-replay, or cookie-consent SDK. When configured, it uses Sentry for error and
+                performance monitoring as described above. It also loads fonts from Google Fonts,
+                fallback avatars from DiceBear, fixed sample avatars from i.pravatar.cc, and any
+                external avatar URL chosen by a user. Those requests can disclose your IP address,
+                browser/request information, and the requested URL to the relevant provider;
+                DiceBear&apos;s URL seed can include the post author&apos;s username.
               </p>
               <p className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
                 <a
@@ -447,6 +462,14 @@ export const PrivacyPolicy = () => {
                   target="_blank"
                 >
                   DiceBear privacy information <ArrowUpRight className="size-4" />
+                </a>
+                <a
+                  className="inline-flex items-center gap-1 font-semibold text-[#3525cd] hover:text-[#4f46e5]"
+                  href="https://sentry.io/privacy/"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  Sentry Privacy Notice <ArrowUpRight className="size-4" />
                 </a>
               </p>
             </PolicySection>
@@ -521,11 +544,11 @@ export const PrivacyPolicy = () => {
 
             <PolicySection id="transfers" number="13" title="International data transfers">
               <p>
-                Google and Cloudinary may process information in more than one country under their
-                own service arrangements. Pingpong&apos;s production hosting regions and transfer
-                safeguards are not specified in the repository. [IDENTIFY DATA-HOSTING COUNTRIES,
-                INTERNATIONAL RECIPIENTS, AND ANY STANDARD CONTRACTUAL CLAUSES, ADEQUACY DECISIONS,
-                CERTIFICATIONS, OR OTHER TRANSFER MECHANISMS.]
+                Google, Cloudinary, and Sentry may process information in more than one country
+                under their own service arrangements. Pingpong&apos;s production hosting regions and
+                transfer safeguards are not specified in the repository. [IDENTIFY DATA-HOSTING
+                COUNTRIES, INTERNATIONAL RECIPIENTS, AND ANY STANDARD CONTRACTUAL CLAUSES, ADEQUACY
+                DECISIONS, CERTIFICATIONS, OR OTHER TRANSFER MECHANISMS.]
               </p>
             </PolicySection>
 

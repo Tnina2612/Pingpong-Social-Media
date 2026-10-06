@@ -1,15 +1,18 @@
+import * as Sentry from "@sentry/react";
 import { AlertTriangle } from "lucide-react";
 import { useEffect } from "react";
 import toast from "react-hot-toast";
-import { Link, useRouteError } from "react-router-dom";
+import { isRouteErrorResponse, Link, useRouteError } from "react-router-dom";
 
 export const ErrorPage = () => {
   const error = useRouteError();
-  console.log(error);
 
   useEffect(() => {
+    if (!isRouteErrorResponse(error) || error.status >= 500) {
+      Sentry.captureException(error);
+    }
     toast.error("Failed to load the page. Please refresh or try again later.");
-  }, []);
+  }, [error]);
 
   return (
     <div className="fixed inset-0 min-h-screen flex flex-col items-center justify-center bg-gray-900 text-gray-100 px-6 w-screen">

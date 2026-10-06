@@ -299,8 +299,9 @@ export const TermsOfService = () => {
               <p>
                 If you choose Google sign-in, you interact with Google and your use of that Google
                 service is governed by Google&apos;s applicable terms and privacy policy. Uploaded
-                media is hosted and delivered using Cloudinary as a service provider. Other
-                infrastructure providers may also help us deliver the Service.
+                media is hosted and delivered using Cloudinary as a service provider. Sentry may
+                process limited error and performance telemetry to help us monitor and troubleshoot
+                the Service. Other infrastructure providers may also help us deliver the Service.
               </p>
               <p>
                 Third-party services are outside our control. We are not responsible for their
