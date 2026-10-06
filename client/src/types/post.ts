@@ -20,4 +20,5 @@ export interface PostType {
     likeCount: number;
     commentCount: number;
   };
+  feedSource?: "FRIEND" | "AI_VECTOR" | "CATEGORY_MATCH" | "COMMUNITY";
 }

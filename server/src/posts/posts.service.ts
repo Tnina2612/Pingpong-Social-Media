@@ -39,6 +39,7 @@ export class PostsService {
         likeCount: post.stats?.likeCount ?? post._count?.likes ?? 0,
         commentCount: post.stats?.commentCount ?? post._count?.comments ?? 0,
       },
+      feedSource: post._source,
     };
   }
 

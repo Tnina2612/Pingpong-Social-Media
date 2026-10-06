@@ -1,4 +1,5 @@
 import { ArrowUpDown, SlidersHorizontal } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
 import { CreatePost, LeftSidebar, Post, RightSidebar, SubLayout } from "@/components/homepage";
 import { useGetAllPosts } from "@/services/homepage/post";
 import type { PostType } from "@/types";
@@ -65,13 +66,47 @@ const FeedFilters = () => (
 );
 
 export const HomePage = () => {
-  const { data: posts = [], isLoading, error } = useGetAllPosts();
+  const {
+    data,
+    isLoading,
+    isError,
+    isFetchNextPageError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useGetAllPosts();
+  const feedRef = useRef<HTMLDivElement>(null);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  const posts = useMemo(() => {
+    const uniquePosts = new Map<string, PostType>();
+    for (const post of data?.pages.flat() ?? []) uniquePosts.set(post.id, post);
+    return Array.from(uniquePosts.values());
+  }, [data]);
+
+  useEffect(() => {
+    const root = feedRef.current;
+    const target = loadMoreRef.current;
+    if (!root || !target || !hasNextPage) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isFetchingNextPage) void fetchNextPage();
+      },
+      { root, rootMargin: "320px 0px" },
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   return (
     <SubLayout>
       <LeftSidebar />
 
-      <div className="flex h-full min-w-0 max-w-4xl flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-6 pr-1 [scrollbar-color:#c7c4d8_transparent] [scrollbar-width:thin]">
+      <div
+        ref={feedRef}
+        className="flex h-full min-w-0 max-w-4xl flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-6 pr-1 [scrollbar-color:#c7c4d8_transparent] [scrollbar-width:thin]"
+      >
         <FeedFilters />
         <CreatePost />
 
@@ -81,23 +116,45 @@ export const HomePage = () => {
           </div>
         )}
 
-        {error && (
+        {isError && posts.length === 0 && (
           <div className="rounded-xl bg-white p-8 text-center text-[14px] text-[#ba1a1a] shadow-sm">
             Error loading posts
           </div>
         )}
 
-        {!isLoading && !error && posts.length === 0 && (
+        {!isLoading && !isError && posts.length === 0 && (
           <div className="rounded-xl bg-white p-8 text-center text-[14px] text-[#777587] shadow-sm">
             No posts yet
           </div>
         )}
 
-        {!isLoading &&
-          !error &&
-          posts.map((post: PostType, index: number) => (
-            <Post key={post.id} post={post} featured={index === 0} />
-          ))}
+        {posts.map((post: PostType, index: number) => (
+          <Post key={post.id} post={post} featured={index === 0} />
+        ))}
+
+        {!isLoading && !isFetchNextPageError && <div ref={loadMoreRef} className="h-px shrink-0" />}
+
+        {isFetchingNextPage && (
+          <div className="rounded-xl bg-white p-5 text-center text-[14px] text-[#777587] shadow-sm">
+            Loading more posts...
+          </div>
+        )}
+
+        {isFetchNextPageError && (
+          <button
+            type="button"
+            onClick={() => void fetchNextPage()}
+            className="rounded-xl bg-white p-5 text-center text-[14px] font-semibold text-[#3525cd] shadow-sm"
+          >
+            Couldn&apos;t load more posts. Try again
+          </button>
+        )}
+
+        {!isLoading && !isError && !hasNextPage && posts.length > 0 && (
+          <p className="py-4 text-center text-[13px] font-medium text-[#777587]">
+            You&apos;re all caught up.
+          </p>
+        )}
       </div>
 
       <RightSidebar />

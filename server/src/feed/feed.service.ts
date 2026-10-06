@@ -1,10 +1,11 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import Redis from "ioredis";
-import { PrismaService } from "src/prisma/prisma.service";
+import { PrismaService } from "../prisma/prisma.service";
 import { FeedStrategy } from "./enums/feed-strategy.enum";
 
 @Injectable()
 export class FeedService {
+  private readonly FEED_PAGE_SIZE = 20;
   private readonly logger = new Logger(FeedService.name);
   private readonly FEED_CACHE_VERSION = "v1";
   private readonly FEED_CACHE_TTL = 60 * 60 * 24 * 7; // 7 days
@@ -246,7 +247,16 @@ export class FeedService {
         _confidence: confidenceMap.get(post.id) || 0,
       }));
 
-    return sortedPosts;
+    if (sortedPosts.length >= pageSize) return sortedPosts;
+
+    // A partially backfilled vector index should not disable useful interest-based
+    // recommendations. Fill the remaining recommendation candidates from categories.
+    const categoryPosts = await this.getCategoryBasedRecommendations(userId, page);
+    const vectorPostIds = new Set(sortedPosts.map((post) => post.id));
+    return [...sortedPosts, ...categoryPosts.filter((post) => !vectorPostIds.has(post.id))].slice(
+      0,
+      pageSize,
+    );
   }
 
   /**
@@ -281,6 +291,7 @@ export class FeedService {
         },
       },
       include: this.getPostIncludeStructure(),
+      orderBy: { createdAt: "desc" },
       skip,
       take: pageSize,
     });
@@ -423,6 +434,34 @@ export class FeedService {
     return sorted.map(({ _finalScore, ...cleanPost }) => cleanPost);
   }
 
+  private buildDiversifiedPage(
+    candidates: any[],
+    quotas: { recommendations: number; friends: number; community: number },
+  ) {
+    const ranked = this.scoreAndSort(candidates);
+    const selected = new Map<string, any>();
+
+    const take = (predicate: (post: any) => boolean, count: number) => {
+      for (const post of ranked) {
+        if (selected.size >= this.FEED_PAGE_SIZE || count <= 0) break;
+        if (!selected.has(post.id) && predicate(post)) {
+          selected.set(post.id, post);
+          count -= 1;
+        }
+      }
+    };
+
+    take(
+      (post) => post._source === "AI_VECTOR" || post._source === "CATEGORY_MATCH",
+      quotas.recommendations,
+    );
+    take((post) => post._source === "FRIEND", quotas.friends);
+    take((post) => post._source === "COMMUNITY", quotas.community);
+    take(() => true, this.FEED_PAGE_SIZE - selected.size);
+
+    return this.scoreAndSort(Array.from(selected.values())).slice(0, this.FEED_PAGE_SIZE);
+  }
+
   /**
    * FRIENDS_ONLY Strategy: Pure chronological feed without AI/community recommendations.
    * Baseline for A/B testing.
@@ -430,7 +469,7 @@ export class FeedService {
   async generateFriendsOnlyFeed(userId: string, page = 1): Promise<any[]> {
     const friendPosts = await this.getRedisFeed(userId, page);
     this.logger.log(`[A/B Test] Friends-only feed: ${friendPosts.length} posts`);
-    return friendPosts.slice(0, 20);
+    return friendPosts.slice(0, this.FEED_PAGE_SIZE);
   }
 
   /**
@@ -454,10 +493,7 @@ export class FeedService {
       `[A/B Test] AI-first feed: ${topAi.length} AI + ${topFriends.length} friends = ${rankedFeed.length} total`,
     );
 
-    // Paginate: return requested page (20 items per page)
-    const pageSize = 20;
-    const start = (page - 1) * pageSize;
-    return rankedFeed.slice(start, start + pageSize);
+    return rankedFeed.slice(0, this.FEED_PAGE_SIZE);
   }
 
   /**
@@ -483,10 +519,7 @@ export class FeedService {
       `[A/B Test] Community-first feed: ${topCommunity.length} community + ${topFriends.length} friends + ${topAi.length} AI`,
     );
 
-    // Paginate: return requested page (20 items per page)
-    const pageSize = 20;
-    const start = (page - 1) * pageSize;
-    return rankedFeed.slice(start, start + pageSize);
+    return rankedFeed.slice(0, this.FEED_PAGE_SIZE);
   }
 
   // MIXER FEED
@@ -498,16 +531,15 @@ export class FeedService {
       this.getCommunityTrending(userId, page),
     ]);
 
-    // 2. The Mixer
+    // 2. The Mixer. Reserve space for recommendations so social posts cannot
+    // completely crowd personalized results out of the first page.
     const allCandidates = [...friendPosts, ...aiRecommendedPosts, ...communityPosts];
 
-    // 3. The Scorer
-    const rankedFeed = this.scoreAndSort(allCandidates);
-
-    // 4. Pagination (Return requested page, 20 items per page)
-    const pageSize = 20;
-    const start = (page - 1) * pageSize;
-    return rankedFeed.slice(start, start + pageSize);
+    return this.buildDiversifiedPage(allCandidates, {
+      recommendations: 8,
+      friends: 8,
+      community: 4,
+    });
   }
 
   /**

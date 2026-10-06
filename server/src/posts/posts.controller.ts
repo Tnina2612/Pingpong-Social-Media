@@ -1,10 +1,22 @@
 import { GetUser } from "@libs/common/decorators";
-import { Body, Controller, Delete, Get, Param, Post, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  DefaultValuePipe,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiBody,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
@@ -23,7 +35,8 @@ export class PostsController {
   // GET /api/posts
   @ApiOperation({
     summary: "Get user feed",
-    description: "Retrieves posts from users that the authenticated user follows",
+    description:
+      "Retrieves a paginated personalized feed containing social, recommendation, and community posts",
   })
   @ApiResponse({
     status: 200,
@@ -34,9 +47,13 @@ export class PostsController {
     status: 401,
     description: "Unauthorized - invalid or missing token",
   })
+  @ApiQuery({ name: "page", required: false, type: Number, example: 1 })
   @Get()
-  async getFeed(@GetUser("id") id: string) {
-    return this.postService.getFeed(id);
+  async getFeed(
+    @GetUser("id") id: string,
+    @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
+  ) {
+    return this.postService.getFeed(id, Math.max(1, page));
   }
 
   // POST /api/posts

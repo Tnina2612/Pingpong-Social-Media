@@ -86,6 +86,14 @@ export const Post = ({ post, featured = false }: PostProps) => {
     post.author?.id === currentUserId
       ? "/homepage/profile"
       : `/homepage/profile/${post.author?.id || ""}`;
+  const recommendationLabel =
+    post.feedSource === "AI_VECTOR"
+      ? "Recommended for you"
+      : post.feedSource === "CATEGORY_MATCH"
+        ? "Based on your interests"
+        : post.feedSource === "COMMUNITY"
+          ? "Popular in your circle"
+          : null;
 
   const handleLikeClick = () => {
     const previousLike = isLike;
@@ -126,7 +134,9 @@ export const Post = ({ post, featured = false }: PostProps) => {
                 </span>
               </div>
               <div className="flex items-center gap-2 text-[11px] leading-[14px] font-semibold text-[#777587]">
-                <span>{featured ? "Product Designer" : "Pingpong member"}</span>
+                <span className={recommendationLabel ? "text-[#3525cd]" : undefined}>
+                  {recommendationLabel || (featured ? "Product Designer" : "Pingpong member")}
+                </span>
                 <span>·</span>
                 <span>{formatDate(post.createdAt)}</span>
               </div>

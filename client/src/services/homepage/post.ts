@@ -1,16 +1,18 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 import toast from "react-hot-toast";
 import { apiClient } from "@/lib";
 import type { CreatePostProps, PostType, ResponseMessage } from "@/types";
 
 export const useGetAllPosts = () => {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: ["getallposts"],
-    queryFn: async () => {
-      const res = await apiClient.get("posts");
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const res = await apiClient.get("posts", { params: { page: pageParam } });
       return res.data as PostType[];
     },
+    getNextPageParam: (lastPage, pages) => (lastPage.length === 0 ? undefined : pages.length + 1),
   });
 };
 

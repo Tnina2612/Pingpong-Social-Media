@@ -75,4 +75,12 @@ export class PostResponseDto {
   @Expose()
   @Type(() => PostStatsDto)
   stats: PostStatsDto;
+
+  @ApiProperty({
+    description: "How the post entered the personalized feed",
+    example: "AI_VECTOR",
+    required: false,
+  })
+  @Expose()
+  feedSource?: string;
 }
