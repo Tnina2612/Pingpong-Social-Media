@@ -59,11 +59,11 @@ npm run build    # Verify the client compiles via TypeScript and Vite
 
 ### Prisma Guidelines
 - Always run Prisma CLI commands from the `server/` directory.
-- Before running `npx prisma generate`, ensure the schema (`server/prisma/schema.prisma`) includes the output path: `output = "../node_modules/@prisma/client"`.
+- Before running `npx prisma generate`, ensure the schema (`server/prisma/schema.prisma`) includes the Prisma 7-safe output path: `output = "../node_modules/.prisma/client"`.
 - Use `npx prisma migrate dev --name <name>` for schema changes.
 
 ## 5. Helpful Reminders
 
 - Navigate to the appropriate folder (`client/` or `server/`) before installing NPM dependencies. Always verify dependencies in the local `package.json` before assuming a library is available.
-- For AI/ML background tasks, look into the `server/ml-worker/` directory (Python, Redis Streams).
+- For AI/ML background tasks, look into the `ml-worker/` directory (Python, Redis Streams).
 - WebSockets/WebRTC logic is handled via Socket.IO and Mediasoup gateways in the backend. Consult existing gateways before adding new real-time features.

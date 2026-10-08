@@ -1,8 +1,10 @@
 import axios from "axios";
 import { useAuthUser } from "@/hooks";
 
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api",
+  baseURL: apiBaseUrl,
   withCredentials: true,
 });
 
@@ -69,11 +71,7 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const res = await axios.post(
-          `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
-          {},
-          { withCredentials: true },
-        );
+        const res = await axios.post(`${apiBaseUrl}/auth/refresh`, {}, { withCredentials: true });
 
         const newAccessToken = res.data.accessToken;
 

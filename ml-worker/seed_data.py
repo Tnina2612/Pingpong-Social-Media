@@ -4,19 +4,18 @@ import csv
 import json
 import uuid
 from datetime import datetime
-from pathlib import Path
-from dotenv import load_dotenv
+from env_config import WORKER_DIR, load_worker_environment
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 # Load environment variables
-load_dotenv()
+load_worker_environment()
 
 # Database configuration
 DATABASE_URL = os.getenv("SQLALCHEMY_DB_URL", "postgresql://user:password@localhost:5432/db")
 
 # Paths
-SEED_DATA_DIR = Path(__file__).parent.parent / "seed-data"
+SEED_DATA_DIR = WORKER_DIR / "seed-data"
 USER_CSV = SEED_DATA_DIR / "public-User-selection.csv"
 
 # Initialize database engine

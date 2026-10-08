@@ -1,10 +1,9 @@
 import os
 import uuid
-from pathlib import Path
 
-from dotenv import load_dotenv
+from env_config import load_worker_environment
 
-load_dotenv(dotenv_path=Path(__file__).resolve().parent.parent / ".env")
+load_worker_environment()
 
 from sentry_config import init_sentry
 
@@ -24,7 +23,6 @@ def _get_engine():
     """Lazy-load database engine on first use."""
     global _engine
     if _engine is None:
-        load_dotenv(dotenv_path="../.env")
         db_url = os.getenv("SQLALCHEMY_DB_URL")
         if not db_url:
             raise RuntimeError("SQLALCHEMY_DB_URL not set in .env")

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+src/config/.env
+src/config/.env.*
+!src/config/.env.example
+npm-debug.log*
+design/

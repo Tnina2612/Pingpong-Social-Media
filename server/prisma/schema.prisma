@@ -6,12 +6,13 @@
 
 generator client {
   provider        = "prisma-client-js"
+  output          = "../node_modules/.prisma/client"
   previewFeatures = ["postgresqlExtensions"] // REQUIRED for pgvector
 }
 
 datasource db {
   provider   = "postgresql"
-  extensions = [prisma_postgres, pgvector(map: "vector")] // REQUIRED for pgvector
+  extensions = [pgvector(map: "vector")] // REQUIRED for pgvector
 }
 
 model User {

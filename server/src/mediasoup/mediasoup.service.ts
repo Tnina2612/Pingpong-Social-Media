@@ -20,7 +20,10 @@ export class MediasoupService {
   transports = new Map<string, any[]>(); // socketId -> transports[]
   consumers = new Map<string, any[]>(); // socketId -> consumers[]
   async init() {
-    this.worker = await mediasoup.createWorker();
+    this.worker = await mediasoup.createWorker({
+      rtcMinPort: Number(process.env.MEDIASOUP_MIN_PORT || 40000),
+      rtcMaxPort: Number(process.env.MEDIASOUP_MAX_PORT || 40100),
+    });
 
     this.router = await this.worker.createRouter({
       mediaCodecs: [

@@ -36,7 +36,7 @@ Built with scalability in mind, it features real-time messaging, WebRTC-based SF
 * **Real-time:** Socket.IO, Mediasoup (C++ WebRTC SFU)
 * **File Storage:** Cloudinary
 
-### Machine Learning Worker (`/server/ml-worker`)
+### Machine Learning Worker (`/ml-worker`)
 * **Core:** Python 3.10+, SQLAlchemy
 * **AI/ML:** `sentence-transformers` (all-MiniLM-L6-v2), `networkx` (Louvain community clustering)
 * **Task Queue:** Redis Streams
@@ -56,6 +56,24 @@ Built with scalability in mind, it features real-time messaging, WebRTC-based SF
 git clone https://github.com/yourusername/pingpong-social-media.git
 cd pingpong-social-media
 ```
+
+### Docker development setup
+
+Create the local environment files before starting the stack:
+
+```bash
+cp server/.env.example server/.env
+cp client/src/config/.env.example client/src/config/.env
+cp ml-worker/.env.example ml-worker/.env
+
+# Fill in the required JWT, Google OAuth, mail, and Cloudinary values.
+docker compose up --build
+```
+
+The stack exposes the client at `http://localhost:5173` and the API at
+`http://localhost:3000/api`. Database migrations run automatically before the
+backend starts. If WebRTC clients connect from another device, set
+`MEDIASOUP_ANNOUNCED_IP` in a root `.env` file to the Docker host's reachable IP.
 
 ### 2. Backend Setup
 ```bash
@@ -82,7 +100,7 @@ npm install
 
 # Setup environment variables
 cp src/config/.env.example src/config/.env
-# Verify VITE_API_URL and VITE_SOCKET_URL point to http://localhost:3000
+# Verify VITE_API_BASE_URL points to http://localhost:3000/api
 
 # Start the Vite development server
 npm run dev
@@ -91,7 +109,7 @@ npm run dev
 ### 4. ML Worker Setup (Optional but recommended for Feed functionality)
 ```bash
 # In a new terminal split
-cd server/ml-worker
+cd ml-worker
 
 # Create and activate a virtual environment
 python -m venv .venv
@@ -113,9 +131,9 @@ To test the platform with a bustling, realistic dataset, Pingpong comes with a t
 1. **Seed Crawled Data (Base Dataset):**
    Hydrates the database with 10,000+ real-world categorized posts.
    ```bash
-   cd server/ml-worker
+   cd ml-worker
    source .venv/bin/activate
-   # Ensure SQLALCHEMY_DB_URL is set in your server/.env with a direct postgres connection
+   # Ensure SQLALCHEMY_DB_URL is set in ml-worker/.env with a direct PostgreSQL connection
    python seed_data.py
    ```
 
@@ -146,7 +164,7 @@ pingpong-social-media/
 │   │   ├── mediasoup/      # WebRTC SFU Gateway
 │   │   ├── signaling/      # Real-time WebSockets
 │   │   └── feed/           # ML logic and vector search
-│   └── ml-worker/          # Python AI/ML microservice
+├── ml-worker/              # Python AI/ML microservice
 └── PROJECT_STATUS.md       # Detailed roadmap and completion matrices
 ```
 

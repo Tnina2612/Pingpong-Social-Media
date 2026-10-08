@@ -3,11 +3,10 @@ import os
 import time
 import urllib.request
 import uuid
-from pathlib import Path
 
-from dotenv import load_dotenv
+from env_config import load_worker_environment
 
-load_dotenv(dotenv_path=Path(__file__).resolve().parent.parent / ".env")
+load_worker_environment()
 
 from sentry_config import init_sentry
 

@@ -64,7 +64,7 @@ The Pingpong Social Media platform has transitioned from an early Alpha to a nea
 The database has been fully hydrated with a robust mix of real-world and synthetic data, establishing a highly realistic, bustling test environment.
 
 ### 4.1 Real Crawled Data
-- `server/ml-worker/seed_data.py` was successfully executed to seed **10,000+ real-world categorized posts** (crawled from Facebook) and baseline user personas.
+- `ml-worker/seed_data.py` was successfully executed to seed **10,000+ real-world categorized posts** (crawled from Facebook) and baseline user personas.
 
 ### 4.2 Synthetic Social Graph Enrichment
 - `server/prisma/seed-synthetic.ts` was subsequently executed to dynamically generate interactions on top of the real data without overwriting it.

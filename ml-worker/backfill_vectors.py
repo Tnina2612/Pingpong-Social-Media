@@ -1,13 +1,12 @@
 import argparse
 import json
 import os
-from pathlib import Path
 
-from dotenv import load_dotenv
+from env_config import load_worker_environment
 from sentence_transformers import SentenceTransformer
 from sqlalchemy import create_engine, text
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+load_worker_environment()
 
 database_url = os.getenv("SQLALCHEMY_DB_URL")
 if not database_url:
