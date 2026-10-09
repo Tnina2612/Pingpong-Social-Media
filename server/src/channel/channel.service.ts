@@ -114,7 +114,7 @@ export class ChannelService {
         throw new NotFoundException("Channel not found");
       }
 
-    const updatedChannel = await tx.channel.update({
+      const updatedChannel = await tx.channel.update({
         where: { id: channelId },
         data: {
           name: dto?.name ?? channel.name,

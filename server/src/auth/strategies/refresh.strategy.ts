@@ -10,7 +10,7 @@ export class RefreshStrategy extends PassportStrategy(Strategy, "jwt-refresh") {
       secretOrKey: config.get<string>("JWT_REFRESH_SECRET") || "",
     });
   }
-  
+
   validate(payload: { sub: string }) {
     return payload;
   }

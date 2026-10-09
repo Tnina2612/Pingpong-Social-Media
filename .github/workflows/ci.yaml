@@ -1,0 +1,181 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  quality:
+    name: Code quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install quality tools
+        run: npm ci
+
+      - name: Run Biome
+        run: npx --no-install biome check .
+
+      - name: Check shell script syntax
+        run: bash -n scripts/dev.sh scripts/prod.sh
+
+  server:
+    name: Server build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pingpong?schema=public
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Prisma schema
+        run: npx --no-install prisma validate
+
+      - name: Generate Prisma client
+        run: npx --no-install prisma generate
+
+      - name: Build server
+        run: npm run build
+
+      - name: Run server unit tests
+        run: npm test -- --runInBand
+
+  client:
+    name: Client build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    env:
+      VITE_API_BASE_URL: /api
+      VITE_SOCKET_BASE_URL: ""
+      VITE_SENTRY_DSN: ""
+      VITE_SENTRY_ENVIRONMENT: ci
+      VITE_SENTRY_RELEASE: ""
+      VITE_SENTRY_TRACES_SAMPLE_RATE: "0"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build client
+        run: npm run build
+
+  ml-worker:
+    name: ML worker syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Compile Python sources
+        run: python -m compileall -q ml-worker
+
+  compose:
+    name: Docker Compose configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Prepare development environment files
+        run: |
+          cp .env.development.example .env.development
+          cp server/.env.development.example server/.env.development
+          cp client/src/config/.env.development.example client/src/config/.env.development
+          cp ml-worker/.env.development.example ml-worker/.env.development
+
+      - name: Validate development Compose configuration
+        run: docker compose --env-file .env.development config --quiet
+
+      - name: Prepare production environment files
+        run: |
+          cp .env.production.example .env.production
+          cp server/.env.production.example server/.env.production
+          cp ml-worker/.env.production.example ml-worker/.env.production
+
+      - name: Validate production Compose configuration
+        run: docker compose --env-file .env.production --file docker-compose.prod.yml config --quiet
+
+  dockerfiles:
+    name: Dockerfile check (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: server
+            context: ./server
+          - service: client
+            context: ./client
+          - service: ml-worker
+            context: ./ml-worker
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Check Dockerfile
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          call: check

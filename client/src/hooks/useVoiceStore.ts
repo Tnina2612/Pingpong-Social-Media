@@ -111,7 +111,9 @@ export const useVoiceStore = create<VoiceState>((set) => ({
       const newStreams = { ...state.userStreams };
       const stream = newStreams[userId];
       if (stream) {
-        stream.getTracks().forEach((t) => t.stop());
+        stream.getTracks().forEach((track) => {
+          track.stop();
+        });
         delete newStreams[userId];
       }
       return { userStreams: newStreams };
@@ -120,7 +122,9 @@ export const useVoiceStore = create<VoiceState>((set) => ({
   clearStreams: () =>
     set((state) => {
       Object.values(state.userStreams).forEach((stream) => {
-        stream.getTracks().forEach((t) => t.stop());
+        stream.getTracks().forEach((track) => {
+          track.stop();
+        });
       });
       return { userStreams: {} };
     }),

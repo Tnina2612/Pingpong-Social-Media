@@ -3,11 +3,7 @@
   "root": true,
   "files": {
     "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!!**/*.html",
-      "!!**/dist"
-    ]
+    "includes": ["**", "!!**/*.html", "!!**/dist", "!!**/.venv"]
   },
   "formatter": {
     "enabled": true,
