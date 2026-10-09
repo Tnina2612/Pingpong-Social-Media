@@ -9,7 +9,7 @@ interface SocketStore {
   disconnect: () => void;
 }
 
-const SOCKET_BASE_URL = "http://localhost:3000";
+const SOCKET_BASE_URL = import.meta.env.VITE_SOCKET_BASE_URL || window.location.origin;
 
 export const useSocketStore = create<SocketStore>((set, get) => {
   return {

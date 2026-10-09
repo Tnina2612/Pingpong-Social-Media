@@ -1,11 +1,11 @@
+# Prefer ./scripts/dev.sh. For direct Compose usage, pass
+# --env-file .env.development so interpolation uses the development values.
 services:
   postgres:
     image: pgvector/pgvector:pg16
     container_name: pingpong_postgres
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
-      POSTGRES_DB: ${POSTGRES_DB:-pingpong}
+    env_file:
+      - ./.env.development
     ports:
       - "5432:5432"
     volumes:
@@ -35,21 +35,14 @@ services:
     build:
       context: ./server
       dockerfile: Dockerfile
+      target: development
+      args:
+        APP_UID: ${LOCAL_UID:-1000}
+        APP_GID: ${LOCAL_GID:-1000}
     container_name: pingpong_backend
     env_file:
-      - ./server/.env
-    environment:
-      NODE_ENV: development
-      SERVER_URL: http://localhost:3000
-      CLIENT_URL: http://localhost:5173
-      DATABASE_URL: postgresql://${POSTGRES_USER:-user}:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-pingpong}?schema=public
-      REDIS_URL: redis://redis:6379
-      REDIS_HOST: redis
-      REDIS_PORT: "6379"
-      MEDIASOUP_LISTEN_IP: 0.0.0.0
-      MEDIASOUP_ANNOUNCED_IP: ${MEDIASOUP_ANNOUNCED_IP:-127.0.0.1}
-      MEDIASOUP_MIN_PORT: "40000"
-      MEDIASOUP_MAX_PORT: "40100"
+      - ./server/.env.development
+      - ./server/.env.compose
     ports:
       - "3000:3000"
       - "40000-40100:40000-40100/udp"
@@ -61,8 +54,7 @@ services:
         condition: service_healthy
     volumes:
       - ./server:/app
-      - backend_node_modules:/app/node_modules
-    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+      - backend_node_modules_nonroot:/app/node_modules
     command: sh -c "npm run db:deploy && npm run start:dev:docker"
     healthcheck:
       test:
@@ -83,13 +75,14 @@ services:
     build:
       context: ./ml-worker
       dockerfile: Dockerfile
+      args:
+        APP_UID: ${LOCAL_UID:-1000}
+        APP_GID: ${LOCAL_GID:-1000}
     container_name: pingpong_ml_worker
     env_file:
-      - ./server/.env
-      - ./ml-worker/.env
-    environment:
-      SQLALCHEMY_DB_URL: postgresql://${POSTGRES_USER:-user}:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-pingpong}
-      REDIS_URL: redis://redis:6379
+      - ./server/.env.development
+      - ./ml-worker/.env.development
+      - ./ml-worker/.env.compose
     depends_on:
       backend:
         condition: service_healthy
@@ -99,7 +92,7 @@ services:
         condition: service_healthy
     volumes:
       - ./ml-worker:/app
-      - huggingface_cache:/root/.cache/huggingface
+      - huggingface_cache_nonroot:/home/app/.cache/huggingface
     command: python worker.py
     init: true
     restart: unless-stopped
@@ -108,9 +101,13 @@ services:
     build:
       context: ./client
       dockerfile: Dockerfile
+      target: development
+      args:
+        APP_UID: ${LOCAL_UID:-1000}
+        APP_GID: ${LOCAL_GID:-1000}
     container_name: pingpong_frontend
-    environment:
-      VITE_API_BASE_URL: http://localhost:3000/api
+    env_file:
+      - ./client/src/config/.env.development
     ports:
       - "5173:5173"
     depends_on:
@@ -118,7 +115,7 @@ services:
         condition: service_healthy
     volumes:
       - ./client:/app
-      - client_node_modules:/app/node_modules
+      - client_node_modules_nonroot:/app/node_modules
     command: npm run dev -- --host 0.0.0.0
     healthcheck:
       test:
@@ -138,6 +135,6 @@ services:
 volumes:
   postgres_data:
   redis_data:
-  backend_node_modules:
-  client_node_modules:
-  huggingface_cache:
+  backend_node_modules_nonroot:
+  client_node_modules_nonroot:
+  huggingface_cache_nonroot:

@@ -1,5 +1,10 @@
-import "dotenv/config";
 import * as Sentry from "@sentry/nestjs";
+import dotenv from "dotenv";
+
+const nodeEnvironment = process.env.NODE_ENV || "development";
+dotenv.config({
+  path: [`.env.${nodeEnvironment}.local`, `.env.${nodeEnvironment}`],
+});
 
 const dsn = process.env.SENTRY_NESTJS_DSN || process.env.SENTRY_DSN;
 

@@ -25,7 +25,7 @@ def _get_engine():
     if _engine is None:
         db_url = os.getenv("SQLALCHEMY_DB_URL")
         if not db_url:
-            raise RuntimeError("SQLALCHEMY_DB_URL not set in .env")
+            raise RuntimeError("SQLALCHEMY_DB_URL is not configured")
         _engine = create_engine(db_url)
     return _engine
 

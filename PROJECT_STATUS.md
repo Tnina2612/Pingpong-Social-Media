@@ -53,7 +53,7 @@ The Pingpong Social Media platform has transitioned from an early Alpha to a nea
 | :--- | :--- | :--- |
 | **Rate Limiting** | 🟢 Complete | `@nestjs/throttler` installed and configured globally in `AppModule` (60 req/60s). Stricter limits applied to auth controller (10 req/60s). OTP attempts capped via Redis. |
 | **Database Migrations** | 🟢 Complete | Baseline migration initialized with `pgvector`. Latest schema changes for Notifications, DMs, and Roles synchronized successfully. |
-| **Secrets Management** | 🟢 Complete | Hardcoded credentials and API keys have been removed from `.env.example` in favor of secure placeholder defaults. |
+| **Secrets Management** | 🟢 Complete | Hardcoded credentials and API keys have been removed from `.env.development.example` in favor of secure placeholder defaults. |
 | **Testing** | 🔴 Missing | Missing comprehensive E2E tests for WebSocket gateways and complex ML worker interactions. |
 | **Frontend CI/CD** | 🔴 Missing | No GitHub Actions or CI workflows configured yet. |
 
@@ -86,6 +86,6 @@ To reach 100% production readiness, focus on the following remaining tasks:
    - Integrate Stripe, MoMo, or VNPay into the backend to handle the stubbed `QuickPay.tsx` UI components.
 
 ### Final Polish
-1. **✅ Security & Secrets Cleanup:** Complete. `.env.example` has been secured and stripped of real credentials.
+1. **✅ Security & Secrets Cleanup:** Complete. `.env.development.example` has been secured and stripped of real credentials.
 2. **✅ ML Scheduled Jobs:** Complete. The Python worker community clustering (`cluster_users.py`) is successfully scheduled and emitting to Redis via NestJS `TasksService` (`@Cron(CronExpression.EVERY_WEEKEND)`).
 3. **Testing & CI:** Write integration test suites for core domains (Auth, Posts, Server Channels) and establish `.github/workflows/ci.yml`.

@@ -59,30 +59,52 @@ cd pingpong-social-media
 
 ### Docker development setup
 
-Create the local environment files before starting the stack:
+Run the development setup script. It creates only missing environment files, sets the Linux host UID/GID, validates Compose, and starts the stack:
 
 ```bash
-cp server/.env.example server/.env
-cp client/src/config/.env.example client/src/config/.env
-cp ml-worker/.env.example ml-worker/.env
+./scripts/dev.sh
 
-# Fill in the required JWT, Google OAuth, mail, and Cloudinary values.
-docker compose up --build
+# Start detached, or create/validate env files without starting containers:
+./scripts/dev.sh --detach
+./scripts/dev.sh --setup-only
 ```
 
-The stack exposes the client at `http://localhost:5173` and the API at
-`http://localhost:3000/api`. Database migrations run automatically before the
-backend starts. If WebRTC clients connect from another device, set
-`MEDIASOUP_ANNOUNCED_IP` in a root `.env` file to the Docker host's reachable IP.
+Review the generated files and fill in the required JWT, Google OAuth, mail, Cloudinary, and Sentry values. Existing application settings are preserved; on Linux, the script refreshes only the derived `LOCAL_UID` and `LOCAL_GID` values.
+
+The stack exposes the client at `http://localhost:5173` and the API at `http://localhost:3000/api`. Database migrations run automatically before the backend starts. If WebRTC clients connect from another device, set `MEDIASOUP_ANNOUNCED_IP` in the root `.env.development` file to the Docker host's reachable IP.
+
+Compose loads secrets and host-development defaults from each service's ignored `.env.development` file. It then loads the committed `.env.compose` file for the backend and ML worker. Those later files override only container-specific addresses such as `postgres` and `redis`; no duplicate `environment` block is needed in Compose.
+
+All application containers run as non-root users. Development images build those users with `LOCAL_UID` and `LOCAL_GID`, so files created through bind mounts remain owned by the host developer. The dependency and model-cache volumes use new `*_nonroot` names so root-owned volumes from older versions cannot cause permission errors; the Hugging Face models are downloaded once into the new cache.
+
+### Docker production setup
+
+The production stack builds the NestJS application, serves the Vite bundle with an unprivileged Nginx process, runs database migrations as a one-shot service, and does not expose PostgreSQL or Redis ports to the host.
+
+```bash
+./scripts/prod.sh
+
+# On the first run, replace every placeholder in the generated files, then rerun:
+./scripts/prod.sh
+
+# Validate without starting containers:
+./scripts/prod.sh --setup-only
+```
+
+The production script enforces mode `600` on its env files, never overwrites their contents, rejects placeholder credentials and example addresses, validates Compose, and starts the production stack in detached mode.
+
+The frontend is available on `CLIENT_PORT` (8080 by default). Nginx proxies `/api` and Socket.IO to the private backend service, so the browser does not need an internal Docker hostname. Public `VITE_*` values are embedded at image build time and are visible in the browser; never place secrets in them.
+
+The included production stack runs PostgreSQL and Redis in private containers. For managed infrastructure, replace `DATABASE_URL` and `REDIS_URL` in the service production env files and adapt the deployment manifest to omit the corresponding bundled services. `MEDIASOUP_ANNOUNCED_IP` must be changed to the deployment's publicly reachable address, and TCP/UDP ports 40000-40100 must be allowed by the host firewall.
 
 ### 2. Backend Setup
 ```bash
 cd server
 npm install
 
-# Setup environment variables
-cp .env.example .env
-# Edit .env with your PostgreSQL/Prisma database URL, Redis URL, and Cloudinary keys
+# Set up development environment variables
+cp .env.development.example .env.development
+# Edit .env.development with your database, Redis, and Cloudinary values
 
 # Push schema to database and generate Prisma Client
 npx prisma db push --accept-data-loss
@@ -98,8 +120,8 @@ npm run start:dev
 cd client
 npm install
 
-# Setup environment variables
-cp src/config/.env.example src/config/.env
+# Set up development environment variables
+cp src/config/.env.development.example src/config/.env.development
 # Verify VITE_API_BASE_URL points to http://localhost:3000/api
 
 # Start the Vite development server
@@ -133,7 +155,7 @@ To test the platform with a bustling, realistic dataset, Pingpong comes with a t
    ```bash
    cd ml-worker
    source .venv/bin/activate
-   # Ensure SQLALCHEMY_DB_URL is set in ml-worker/.env with a direct PostgreSQL connection
+   # Ensure SQLALCHEMY_DB_URL is set in ml-worker/.env.development
    python seed_data.py
    ```
 

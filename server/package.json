@@ -15,7 +15,7 @@
     "start:dev": "npm run redis:up && concurrently -c \"cyan,magenta\" -n \"nest,worker\" \"nest start --watch\" \"npm run worker:start\"",
     "start:dev:docker": "nest start --watch",
     "start:debug": "npm run redis:up && concurrently -c \"cyan,magenta\" -n \"nest,worker\" \"nest start --debug --watch\" \"npm run worker:start\"",
-    "start:prod": "node dist/main",
+    "start:prod": "node dist/src/main",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",

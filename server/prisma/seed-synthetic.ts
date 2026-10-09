@@ -10,7 +10,10 @@ import {
 import * as bcrypt from "bcrypt";
 import * as dotenv from "dotenv";
 
-dotenv.config();
+const nodeEnvironment = process.env.NODE_ENV || "development";
+dotenv.config({
+  path: [`.env.${nodeEnvironment}.local`, `.env.${nodeEnvironment}`],
+});
 
 const prisma = new PrismaClient({
   accelerateUrl: process.env.DATABASE_URL,

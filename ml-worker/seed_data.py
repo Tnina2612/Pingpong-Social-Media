@@ -214,7 +214,7 @@ def main():
         print("✓ Database connection successful\n")
     except Exception as e:
         print(f"✗ Database connection failed: {e}")
-        print("Make sure DATABASE_URL is set correctly in .env file")
+        print("Make sure SQLALCHEMY_DB_URL is set correctly in .env.development")
         return
     
     total_users = 0

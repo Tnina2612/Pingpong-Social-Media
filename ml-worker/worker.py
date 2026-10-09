@@ -423,7 +423,7 @@ if __name__ == '__main__':
 
         db_url = os.getenv("SQLALCHEMY_DB_URL")
         if not db_url:
-            raise RuntimeError("SQLALCHEMY_DB_URL not set in .env file")
+            raise RuntimeError("SQLALCHEMY_DB_URL is not configured")
 
         print("[Init] Connecting to PostgreSQL database...")
         engine = create_engine(db_url)

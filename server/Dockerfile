@@ -1,4 +1,16 @@
-FROM node:22-bookworm-slim
+FROM node:22-bookworm-slim AS runtime-base
+
+ARG APP_UID=10001
+ARG APP_GID=10001
+
+RUN groupmod --gid "${APP_GID}" node \
+    && usermod --uid "${APP_UID}" --gid "${APP_GID}" node \
+    && chown -R node:node /home/node
+
+WORKDIR /app
+RUN chown node:node /app
+
+FROM runtime-base AS build-base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -7,16 +19,48 @@ RUN apt-get update \
         python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
+FROM build-base AS dependencies
 
-COPY package.json package-lock.json ./
+COPY --chown=node:node package.json package-lock.json ./
+USER node
 RUN npm ci
 
-COPY . .
+COPY --chown=node:node . .
 RUN npx prisma generate
+
+FROM dependencies AS development
 
 EXPOSE 3000
 EXPOSE 40000-40100/udp
 EXPOSE 40000-40100/tcp
 
 CMD ["npm", "run", "start:dev:docker"]
+
+FROM dependencies AS build
+
+RUN npm run build
+
+# This target keeps the Prisma CLI for the one-shot production migration service.
+FROM build AS migration
+
+CMD ["npx", "prisma", "migrate", "deploy"]
+
+FROM build AS production-dependencies
+
+RUN npm prune --omit=dev
+
+FROM runtime-base AS production
+
+ENV NODE_ENV=production
+
+COPY --from=production-dependencies --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /app/package.json ./package.json
+
+USER node
+
+EXPOSE 3000
+EXPOSE 40000-40100/udp
+EXPOSE 40000-40100/tcp
+
+CMD ["node", "dist/src/main.js"]

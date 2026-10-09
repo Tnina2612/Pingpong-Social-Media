@@ -30,11 +30,13 @@ import { SignalingModule } from "./signaling/signaling.module";
 import { UploadModule } from "./upload/upload.module";
 import { UsersModule } from "./users/users.module";
 
+const nodeEnvironment = process.env.NODE_ENV || "development";
+
 @Module({
   imports: [
     SentryModule.forRoot(),
     ConfigModule.forRoot({
-      envFilePath: [".env", ".env.local"],
+      envFilePath: [`.env.${nodeEnvironment}.local`, `.env.${nodeEnvironment}`],
       isGlobal: true,
     }),
     // Global rate limiting: 60 requests per 60-second window per IP
