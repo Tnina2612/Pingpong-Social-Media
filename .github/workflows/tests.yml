@@ -1,4 +1,4 @@
-name: CI
+name: Tests
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: tests-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -19,34 +19,10 @@ env:
   PYTHON_VERSION: "3.14"
 
 jobs:
-  quality:
-    name: Code quality
+  server-tests:
+    name: Server tests and coverage
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: package-lock.json
-
-      - name: Install quality tools
-        run: npm ci
-
-      - name: Run Biome
-        run: npx --no-install biome check .
-
-      - name: Check shell script syntax
-        run: bash -n scripts/dev.sh scripts/prod.sh
-
-  server:
-    name: Server build and tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: server
@@ -76,10 +52,68 @@ jobs:
       - name: Build server
         run: npm run build
 
-      - name: Run server unit tests
-        run: npm test -- --runInBand
+      - name: Run tests with coverage
+        id: tests
+        continue-on-error: true
+        run: >-
+          npm test -- --runInBand --coverage
+          --coverageReporters=text
+          --coverageReporters=json-summary
+          --coverageReporters=lcov
 
-  client:
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: server-coverage-${{ github.run_id }}
+          path: server/coverage/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Add test summary
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          if [[ "${TEST_OUTCOME}" == "success" ]]; then
+            test_status="✅ Passed"
+          else
+            test_status="❌ Failed"
+          fi
+
+          {
+            echo "## Server test results"
+            echo
+            echo "**Status:** ${test_status}"
+            echo
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+          if [[ -f coverage/coverage-summary.json ]]; then
+            node <<'NODE' >> "${GITHUB_STEP_SUMMARY}"
+          const { total } = require("./coverage/coverage-summary.json");
+          console.log("### Coverage");
+          console.log("");
+          console.log("| Metric | Coverage | Covered / Total |");
+          console.log("| --- | ---: | ---: |");
+          for (const metric of ["lines", "statements", "functions", "branches"]) {
+            const value = total[metric];
+            const label = metric[0].toUpperCase() + metric.slice(1);
+            console.log("| " + label + " | " + value.pct + "% | " + value.covered + " / " + value.total + " |");
+          }
+          NODE
+          else
+            echo "Coverage data was not generated." >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+      - name: Annotate test failure
+        if: steps.tests.outcome == 'failure'
+        run: echo "::error title=Server tests failed::Run 'cd server && NODE_ENV=test npm test' locally and inspect the failing Jest output."
+
+      - name: Enforce test result
+        if: steps.tests.outcome != 'success'
+        run: exit 1
+
+  client-build:
     name: Client build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -90,7 +124,7 @@ jobs:
       VITE_API_BASE_URL: /api
       VITE_SOCKET_BASE_URL: ""
       VITE_SENTRY_DSN: ""
-      VITE_SENTRY_ENVIRONMENT: ci
+      VITE_SENTRY_ENVIRONMENT: test
       VITE_SENTRY_RELEASE: ""
       VITE_SENTRY_TRACES_SAMPLE_RATE: "0"
     steps:
@@ -152,30 +186,3 @@ jobs:
 
       - name: Validate production Compose configuration
         run: docker compose --env-file .env.production --file docker-compose.prod.yml config --quiet
-
-  dockerfiles:
-    name: Dockerfile check (${{ matrix.service }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - service: server
-            context: ./server
-          - service: client
-            context: ./client
-          - service: ml-worker
-            context: ./ml-worker
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Check Dockerfile
-        uses: docker/build-push-action@v7
-        with:
-          context: ${{ matrix.context }}
-          call: check

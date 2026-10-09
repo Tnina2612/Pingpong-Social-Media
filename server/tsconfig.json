@@ -26,6 +26,6 @@
       "utils": ["./utils/index"],
       "utils/*": ["./utils/*"]
     },
-    "types": ["node", "express", "multer"]
+    "types": ["node", "express", "multer", "jest"]
   }
 }

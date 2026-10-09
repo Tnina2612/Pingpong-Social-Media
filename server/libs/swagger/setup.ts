@@ -11,7 +11,7 @@ export function setupSwagger(
   // Generate the document (This handles all scanning internally)
   const document = SwaggerModule.createDocument(app, config, {
     ...options,
-    operationIdFactory: (controllerKey, methodKey, version) => {
+    operationIdFactory: (controllerKey, methodKey, _version) => {
       return `${controllerKey}_${methodKey}`;
     },
   });

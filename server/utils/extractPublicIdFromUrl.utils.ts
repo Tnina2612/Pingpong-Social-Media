@@ -3,7 +3,7 @@
  * Handles URLs with or without version numbers and nested folders.
  */
 export function extractPublicIdFromUrl(url: string): string | null {
-  if (!url || !url.includes("cloudinary.com")) {
+  if (!url?.includes("cloudinary.com")) {
     return null; // Not a valid Cloudinary URL
   }
 

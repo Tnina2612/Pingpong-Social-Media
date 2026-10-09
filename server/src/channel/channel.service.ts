@@ -16,7 +16,7 @@ export class ChannelService {
     };
   }
 
-  async create(userId: string, dto: CreateChannelDto) {
+  async create(_userId: string, dto: CreateChannelDto) {
     const server = await this.prisma.server.findUnique({
       where: {
         id: dto.serverId,
@@ -41,7 +41,7 @@ export class ChannelService {
     return this.mapToDto(channel);
   }
 
-  async findById(channelId: string, userId: string): Promise<ChannelResponseDto> {
+  async findById(channelId: string, _userId: string): Promise<ChannelResponseDto> {
     const channel = await this.prisma.channel.findUnique({
       where: { id: channelId },
       include: {
@@ -57,7 +57,7 @@ export class ChannelService {
     return this.mapToDto(channel);
   }
 
-  async findByServer(serverId: string, userId: string): Promise<ChannelResponseDto[]> {
+  async findByServer(serverId: string, _userId: string): Promise<ChannelResponseDto[]> {
     const server = await this.prisma.server.findUnique({
       where: {
         id: serverId,
@@ -79,7 +79,7 @@ export class ChannelService {
     return server.channels.map((channel) => this.mapToDto(channel));
   }
 
-  async delete(channelId: string, userId: string) {
+  async delete(channelId: string, _userId: string) {
     const channel = await this.prisma.channel.findUnique({
       where: { id: channelId },
       include: {
@@ -101,7 +101,7 @@ export class ChannelService {
 
   async update(
     channelId: string,
-    userId: string,
+    _userId: string,
     dto: UpdateChannelDto,
   ): Promise<ChannelResponseDto> {
     return this.prisma.$transaction(async (tx) => {

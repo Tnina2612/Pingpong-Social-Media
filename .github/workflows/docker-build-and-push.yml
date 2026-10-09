@@ -1,0 +1,96 @@
+name: Docker Build and Push
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: docker-publish-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-push:
+    name: Publish ${{ matrix.service }} image
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: server
+            image: pingpong-server
+            context: ./server
+            target: production
+          - service: client
+            image: pingpong-client
+            context: ./client
+            target: production
+          - service: ml-worker
+            image: pingpong-ml-worker
+            context: ./ml-worker
+            target: ""
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ secrets.DOCKER_USERNAME }}/${{ matrix.image }}
+          tags: |
+            type=ref,event=branch
+            type=raw,value={{branch}},enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=sha,format=short
+            type=raw,value=latest
+            type=raw,value=prod-{{date 'YYYYMMDD-HHmmss' tz='Asia/Ho_Chi_Minh'}}
+          labels: |
+            org.opencontainers.image.title=Pingpong ${{ matrix.service }}
+            org.opencontainers.image.description=Pingpong Social Media ${{ matrix.service }} production image
+
+      - name: Build and push production image
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=production-${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=production-${{ matrix.service }}
+
+      - name: Add published image summary
+        env:
+          IMAGE_NAME: ${{ secrets.DOCKER_USERNAME }}/${{ matrix.image }}
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          {
+            echo "## Published ${{ matrix.service }} image"
+            echo
+            printf '**Image:** `%s`\n\n' "${IMAGE_NAME}"
+            echo "**Platforms:** \`linux/amd64, linux/arm64\`"
+            echo
+            printf '**Digest:** `%s`\n\n' "${IMAGE_DIGEST}"
+            echo "### Tags"
+            while IFS= read -r tag; do
+              [[ -n "${tag}" ]] && printf -- '- `%s`\n' "${tag}"
+            done <<< "${IMAGE_TAGS}"
+          } >> "${GITHUB_STEP_SUMMARY}"
