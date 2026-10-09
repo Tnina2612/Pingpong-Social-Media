@@ -178,22 +178,14 @@ export class PostsService {
     if (post.authorId !== userId) throw new ForbiddenException("Not authorized");
 
     if (post.attachments && post.attachments.length > 0) {
-      for (const attachment of post.attachments) {
-        // Map database Enum to Cloudinary resource_type
-        let resourceType: "image" | "video" | "raw" = "image";
-        if (attachment.type === "FILE") resourceType = "raw";
-        if (attachment.type === "VIDEO" || attachment.type === "AUDIO") resourceType = "video";
-
-        // Delete using the exact publicId
-        await Promise.all(
-          post.attachments.map((att) => {
-            return this.uploadService.deleteAttachment({
-              publicId: att.publicId,
-              attachmentType: att.type,
-            });
+      await Promise.all(
+        post.attachments.map((attachment) =>
+          this.uploadService.deleteAttachment({
+            publicId: attachment.publicId,
+            attachmentType: attachment.type,
           }),
-        );
-      }
+        ),
+      );
     }
 
     await this.prisma.post.delete({

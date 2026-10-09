@@ -79,7 +79,7 @@ All application containers run as non-root users. Development images build those
 
 ### Docker production setup
 
-The production stack builds the NestJS application, serves the Vite bundle with an unprivileged Nginx process, runs database migrations as a one-shot service, and does not expose PostgreSQL or Redis ports to the host.
+The production stack pulls immutable application images published by GitHub Actions, serves the Vite bundle through Caddy and unprivileged Nginx, runs database migrations as a one-shot image, and does not expose PostgreSQL or Redis ports to the host. Caddy obtains and renews the public TLS certificate automatically.
 
 ```bash
 ./scripts/prod.sh
@@ -91,11 +91,13 @@ The production stack builds the NestJS application, serves the Vite bundle with 
 ./scripts/prod.sh --setup-only
 ```
 
-The production script enforces mode `600` on its env files, never overwrites their contents, rejects placeholder credentials and example addresses, validates Compose, and starts the production stack in detached mode.
+The production script enforces mode `600` on its env files, never overwrites their contents, rejects placeholder credentials and example addresses, requires an immutable `sha-*` image tag, validates Compose, pulls the release images, and starts the production stack in detached mode.
 
-The frontend is available on `CLIENT_PORT` (8080 by default). Nginx proxies `/api` and Socket.IO to the private backend service, so the browser does not need an internal Docker hostname. Public `VITE_*` values are embedded at image build time and are visible in the browser; never place secrets in them.
+Set `APP_DOMAIN` to a public DNS name whose A record points to the host's reserved public IP. Only Caddy publishes ports 80 and 443; Nginx proxies `/api` and Socket.IO to the private backend service. Public `VITE_*` values are embedded by the image workflow from GitHub repository variables and are visible in the browser; never place secrets in them.
 
 The included production stack runs PostgreSQL and Redis in private containers. For managed infrastructure, replace `DATABASE_URL` and `REDIS_URL` in the service production env files and adapt the deployment manifest to omit the corresponding bundled services. `MEDIASOUP_ANNOUNCED_IP` must be changed to the deployment's publicly reachable address, and TCP/UDP ports 40000-40100 must be allowed by the host firewall.
+
+See [the cloud VM deployment guide](docs/deployment.md) for AWS EC2 and Oracle Cloud Compute setup, DNS, firewall rules, release deployment, verification, backup, and rollback.
 
 ### 2. Backend Setup
 ```bash

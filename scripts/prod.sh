@@ -62,7 +62,7 @@ validate_production_environment() {
   local worker_env="${PROJECT_ROOT}/ml-worker/.env.production"
 
   if grep -Eiq \
-    '(replace_with|your_(email|application|cloud|api|google)|https://example\.com|203\.0\.113\.10)' \
+    '(replace_with|your_(dockerhub|email|application|cloud|api|google)|example\.com|sha-abcdef0|203\.0\.113\.10)' \
     "${root_env}" "${server_env}" "${worker_env}"; then
     echo "Production env files still contain template credentials or example addresses." >&2
     echo "Replace every required placeholder before deploying." >&2
@@ -72,6 +72,10 @@ validate_production_environment() {
   require_nonempty_value "${root_env}" "POSTGRES_USER"
   require_nonempty_value "${root_env}" "POSTGRES_PASSWORD"
   require_nonempty_value "${root_env}" "POSTGRES_DB"
+  require_nonempty_value "${root_env}" "DOCKER_USERNAME"
+  require_nonempty_value "${root_env}" "IMAGE_TAG"
+  require_nonempty_value "${root_env}" "APP_DOMAIN"
+  require_nonempty_value "${root_env}" "ACME_EMAIL"
   require_nonempty_value "${server_env}" "SERVER_URL"
   require_nonempty_value "${server_env}" "CLIENT_URL"
   require_nonempty_value "${server_env}" "DATABASE_URL"
@@ -80,6 +84,11 @@ validate_production_environment() {
   require_nonempty_value "${server_env}" "MEDIASOUP_ANNOUNCED_IP"
   require_nonempty_value "${worker_env}" "SQLALCHEMY_DB_URL"
   require_nonempty_value "${worker_env}" "REDIS_URL"
+
+  if ! grep -Eq '^IMAGE_TAG=sha-[0-9a-fA-F]{7,40}$' "${root_env}"; then
+    echo ".env.production IMAGE_TAG must be an immutable sha-* tag published by CI." >&2
+    return 1
+  fi
 }
 
 main() {
@@ -118,7 +127,8 @@ main() {
     return
   fi
 
-  exec "${compose_command[@]}" up --build --detach "$@"
+  "${compose_command[@]}" pull
+  exec "${compose_command[@]}" up --detach "$@"
 }
 
 main "$@"

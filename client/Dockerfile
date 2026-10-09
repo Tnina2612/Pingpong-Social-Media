@@ -1,4 +1,4 @@
-FROM node:22-alpine AS development
+FROM --platform=$BUILDPLATFORM node:22-alpine AS development
 
 ARG APP_UID=10001
 ARG APP_GID=10001

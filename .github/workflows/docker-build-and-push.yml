@@ -24,14 +24,28 @@ jobs:
             image: pingpong-server
             context: ./server
             target: production
+            build_args: ""
+          - service: migration
+            image: pingpong-migration
+            context: ./server
+            target: migration
+            build_args: ""
           - service: client
             image: pingpong-client
             context: ./client
             target: production
+            build_args: |
+              VITE_API_BASE_URL=/api
+              VITE_SOCKET_BASE_URL=
+              VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
+              VITE_SENTRY_ENVIRONMENT=production
+              VITE_SENTRY_RELEASE=sha-${{ github.sha }}
+              VITE_SENTRY_TRACES_SAMPLE_RATE=${{ vars.VITE_SENTRY_TRACES_SAMPLE_RATE || '0.1' }}
           - service: ml-worker
             image: pingpong-ml-worker
             context: ./ml-worker
             target: ""
+            build_args: ""
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -69,6 +83,7 @@ jobs:
         with:
           context: ${{ matrix.context }}
           target: ${{ matrix.target }}
+          build-args: ${{ matrix.build_args }}
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}

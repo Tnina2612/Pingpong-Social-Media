@@ -20,10 +20,7 @@ export class MediasoupService {
   transports = new Map<string, any[]>(); // socketId -> transports[]
   consumers = new Map<string, any[]>(); // socketId -> consumers[]
   async init() {
-    this.worker = await mediasoup.createWorker({
-      rtcMinPort: Number(process.env.MEDIASOUP_MIN_PORT || 40000),
-      rtcMaxPort: Number(process.env.MEDIASOUP_MAX_PORT || 40100),
-    });
+    this.worker = await mediasoup.createWorker();
 
     this.router = await this.worker.createRouter({
       mediaCodecs: [
@@ -80,13 +77,47 @@ export class MediasoupService {
 
   async createTransport() {
     const listenIp = process.env.MEDIASOUP_LISTEN_IP || "0.0.0.0";
-    const announcedIp = process.env.MEDIASOUP_ANNOUNCED_IP || undefined;
+    const announcedAddress = process.env.MEDIASOUP_ANNOUNCED_IP || undefined;
+    const minPort = Number(process.env.MEDIASOUP_MIN_PORT || 40000);
+    const maxPort = Number(process.env.MEDIASOUP_MAX_PORT || 40100);
+
+    if (
+      !Number.isInteger(minPort) ||
+      !Number.isInteger(maxPort) ||
+      minPort < 1 ||
+      maxPort > 65535 ||
+      minPort > maxPort
+    ) {
+      throw new Error("Invalid mediasoup port range");
+    }
+
+    if (
+      process.env.NODE_ENV === "production" &&
+      (listenIp === "0.0.0.0" || listenIp === "::") &&
+      !announcedAddress
+    ) {
+      throw new Error(
+        "MEDIASOUP_ANNOUNCED_IP is required in production when listening on a wildcard address",
+      );
+    }
+
+    const portRange = { min: minPort, max: maxPort };
 
     const transport = await this.router.createWebRtcTransport({
-      listenIps: [{ ip: listenIp, announcedIp }],
-      enableUdp: true,
-      enableTcp: true,
-      preferUdp: true,
+      listenInfos: [
+        {
+          protocol: "udp",
+          ip: listenIp,
+          announcedAddress,
+          portRange,
+        },
+        {
+          protocol: "tcp",
+          ip: listenIp,
+          announcedAddress,
+          portRange,
+        },
+      ],
     });
 
     return transport;
