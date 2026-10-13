@@ -48,12 +48,19 @@ export class PostsController {
     description: "Unauthorized - invalid or missing token",
   })
   @ApiQuery({ name: "page", required: false, type: Number, example: 1 })
+  @ApiQuery({
+    name: "sessionId",
+    required: false,
+    type: String,
+    description: "Stable identifier for one feed browsing session",
+  })
   @Get()
   async getFeed(
     @GetUser("id") id: string,
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query("sessionId") sessionId?: string,
   ) {
-    return this.postService.getFeed(id, Math.max(1, page));
+    return this.postService.getFeed(id, Math.max(1, page), sessionId);
   }
 
   // POST /api/posts

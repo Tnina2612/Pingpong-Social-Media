@@ -9,6 +9,10 @@ export class FeedService {
   private readonly logger = new Logger(FeedService.name);
   private readonly FEED_CACHE_VERSION = "v1";
   private readonly FEED_CACHE_TTL = 60 * 60 * 24 * 7; // 7 days
+  private readonly FEED_SESSION_TTL = 60 * 60 * 2; // Keep pagination stable for two hours
+  private readonly FEED_EXPOSURE_TTL = 60 * 60 * 24 * 7;
+  private readonly FEED_EXPOSURE_WINDOW = 60 * 60 * 6; // Prefer unseen posts for six hours
+  private readonly FEED_EXPOSURE_LIMIT = 2000;
   private readonly RECENT = 600;
 
   constructor(
@@ -365,7 +369,21 @@ export class FeedService {
   }
 
   // SCORING POSTS
-  private scoreAndSort(candidates: any[]) {
+  private getStableJitter(seed: string, postId: string): number {
+    let hash = 2166136261;
+    const value = `${seed}:${postId}`;
+
+    for (let index = 0; index < value.length; index += 1) {
+      hash ^= value.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+
+    // A small deterministic nudge changes ordering between sessions without
+    // allowing low-quality content to overwhelm relevance.
+    return ((hash >>> 0) / 0xffffffff - 0.5) * 12;
+  }
+
+  private scoreAndSort(candidates: any[], rankingSeed = "default") {
     // 1. Deduplication Map
     // If a post is in multiple sources, keep the higher priority tag
     const uniqueMap = new Map();
@@ -401,9 +419,16 @@ export class FeedService {
       if (source === "CATEGORY_MATCH") score += 12;
       if (source === "COMMUNITY") score += 10;
 
-      // Time Decay (Base 50 points, lose 2 points per hour of age)
-      const ageInHours = (Date.now() - post.createdAt.getTime()) / (1000 * 60 * 60);
+      // Rank newly published and meaningfully updated posts using their most
+      // recent activity time. Prisma values may be Date objects or serialized
+      // strings depending on the caller, so normalize both forms here.
+      const createdAt = new Date(post.createdAt).getTime();
+      const updatedAt = post.updatedAt ? new Date(post.updatedAt).getTime() : createdAt;
+      const activityAt = Math.max(createdAt, updatedAt);
+      const ageInHours = Math.max(0, (Date.now() - activityAt) / (1000 * 60 * 60));
       score += Math.max(0, 50 - ageInHours * 2);
+
+      if (updatedAt - createdAt > 60_000 && ageInHours < 24) score += 8;
 
       // Engagement Weight
       const likes = post._count?.likes || 0;
@@ -417,6 +442,8 @@ export class FeedService {
       if ((source === "AI_VECTOR" || source === "CATEGORY_MATCH") && confidence > 0) {
         score += confidence * 5; // Boost by up to +5 pts based on similarity/overlap
       }
+
+      score += this.getStableJitter(rankingSeed, post.id);
 
       return {
         ...post,
@@ -437,8 +464,9 @@ export class FeedService {
   private buildDiversifiedPage(
     candidates: any[],
     quotas: { recommendations: number; friends: number; community: number },
+    rankingSeed = "default",
   ) {
-    const ranked = this.scoreAndSort(candidates);
+    const ranked = this.scoreAndSort(candidates, rankingSeed);
     const selected = new Map<string, any>();
 
     const take = (predicate: (post: any) => boolean, count: number) => {
@@ -459,7 +487,94 @@ export class FeedService {
     take((post) => post._source === "COMMUNITY", quotas.community);
     take(() => true, this.FEED_PAGE_SIZE - selected.size);
 
-    return this.scoreAndSort(Array.from(selected.values())).slice(0, this.FEED_PAGE_SIZE);
+    return this.scoreAndSort(Array.from(selected.values()), rankingSeed).slice(
+      0,
+      this.FEED_PAGE_SIZE,
+    );
+  }
+
+  private normalizeSessionId(sessionId?: string): string | undefined {
+    const normalized = sessionId?.trim();
+    if (!normalized || !/^[a-zA-Z0-9_-]{8,128}$/.test(normalized)) return undefined;
+    return normalized;
+  }
+
+  private async getFeedHistory(userId: string, sessionId: string) {
+    const sessionKey = `feed:session:${userId}:${sessionId}`;
+    const exposureKey = `feed:exposed:${userId}:${this.FEED_CACHE_VERSION}`;
+    const exposureCutoff = Date.now() - this.FEED_EXPOSURE_WINDOW * 1000;
+
+    const [sessionPostIds, recentlyExposedPostIds] = await Promise.all([
+      this.redis.smembers(sessionKey),
+      this.redis.zrangebyscore(exposureKey, exposureCutoff, "+inf"),
+    ]);
+
+    return {
+      sessionKey,
+      exposureKey,
+      sessionPostIds: new Set(sessionPostIds),
+      recentlyExposedPostIds: new Set(recentlyExposedPostIds),
+    };
+  }
+
+  private async getCachedSessionPage(userId: string, sessionId: string, page: number) {
+    const pageKey = `feed:session-page:${userId}:${sessionId}:${page}`;
+    const cached = await this.redis.get(pageKey);
+    if (!cached) return { pageKey, posts: null };
+
+    try {
+      const entries = JSON.parse(cached) as Array<{
+        id: string;
+        source?: string;
+        confidence?: number;
+      }>;
+      const hydratedPosts = await this.hydratePosts(entries.map((entry) => entry.id));
+      if (hydratedPosts.length !== entries.length) return { pageKey, posts: null };
+
+      const postById = new Map(hydratedPosts.map((post) => [post.id, post] as const));
+      const posts = entries.map((entry) => ({
+        ...postById.get(entry.id),
+        _source: entry.source,
+        _confidence: entry.confidence,
+      }));
+
+      return { pageKey, posts };
+    } catch {
+      await this.redis.del(pageKey);
+      return { pageKey, posts: null };
+    }
+  }
+
+  private async trackFeedPage(
+    sessionKey: string,
+    exposureKey: string,
+    pageKey: string,
+    posts: any[],
+  ): Promise<void> {
+    if (posts.length === 0) return;
+
+    const now = Date.now();
+    const pipeline = this.redis.pipeline();
+    pipeline.sadd(sessionKey, ...posts.map((post) => post.id));
+    pipeline.expire(sessionKey, this.FEED_SESSION_TTL);
+    pipeline.set(
+      pageKey,
+      JSON.stringify(
+        posts.map((post) => ({
+          id: post.id,
+          source: post._source,
+          confidence: post._confidence,
+        })),
+      ),
+      "EX",
+      this.FEED_SESSION_TTL,
+    );
+
+    for (const post of posts) pipeline.zadd(exposureKey, now, post.id);
+    pipeline.zremrangebyscore(exposureKey, 0, now - this.FEED_EXPOSURE_TTL * 1000);
+    pipeline.zremrangebyrank(exposureKey, 0, -this.FEED_EXPOSURE_LIMIT - 1);
+    pipeline.expire(exposureKey, this.FEED_EXPOSURE_TTL);
+    await pipeline.exec();
   }
 
   /**
@@ -523,7 +638,16 @@ export class FeedService {
   }
 
   // MIXER FEED
-  async generateMixedFeed(userId: string, page = 1) {
+  async generateMixedFeed(userId: string, page = 1, sessionId?: string) {
+    const normalizedSessionId = this.normalizeSessionId(sessionId);
+    let sessionPageKey: string | undefined;
+
+    if (normalizedSessionId) {
+      const cachedPage = await this.getCachedSessionPage(userId, normalizedSessionId, page);
+      sessionPageKey = cachedPage.pageKey;
+      if (cachedPage.posts) return cachedPage.posts;
+    }
+
     // 1. Fetch Candidates (Simultaneous execution for performance)
     const [friendPosts, aiRecommendedPosts, communityPosts] = await Promise.all([
       this.getRedisFeed(userId, page),
@@ -535,11 +659,52 @@ export class FeedService {
     // completely crowd personalized results out of the first page.
     const allCandidates = [...friendPosts, ...aiRecommendedPosts, ...communityPosts];
 
-    return this.buildDiversifiedPage(allCandidates, {
-      recommendations: 8,
-      friends: 8,
-      community: 4,
-    });
+    if (!normalizedSessionId) {
+      return this.buildDiversifiedPage(allCandidates, {
+        recommendations: 8,
+        friends: 8,
+        community: 4,
+      });
+    }
+
+    const history = await this.getFeedHistory(userId, normalizedSessionId);
+    const availableCandidates = allCandidates.filter(
+      (post) => !history.sessionPostIds.has(post.id),
+    );
+    const freshCandidates = availableCandidates.filter(
+      (post) => !history.recentlyExposedPostIds.has(post.id),
+    );
+    const rankingSeed = `${normalizedSessionId}:${page}`;
+
+    // Prefer content the user has not recently seen. Only reuse relevant posts
+    // when the candidate pool cannot fill the page.
+    const feedPage = this.buildDiversifiedPage(
+      freshCandidates,
+      {
+        recommendations: 8,
+        friends: 8,
+        community: 4,
+      },
+      rankingSeed,
+    );
+
+    if (feedPage.length < this.FEED_PAGE_SIZE) {
+      const selectedIds = new Set(feedPage.map((post) => post.id));
+      const fallbackPosts = this.scoreAndSort(
+        availableCandidates.filter((post) => !selectedIds.has(post.id)),
+        rankingSeed,
+      ).slice(0, this.FEED_PAGE_SIZE - feedPage.length);
+      feedPage.push(...fallbackPosts);
+    }
+
+    await this.trackFeedPage(
+      history.sessionKey,
+      history.exposureKey,
+      sessionPageKey as string,
+      feedPage,
+    );
+
+    return feedPage;
   }
 
   /**

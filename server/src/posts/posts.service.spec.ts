@@ -158,7 +158,7 @@ describe("PostsService", () => {
 
     const [post] = await service.getFeed("user-1", 2);
 
-    expect(feedService.generateMixedFeed).toHaveBeenCalledWith("user-1", 2);
+    expect(feedService.generateMixedFeed).toHaveBeenCalledWith("user-1", 2, undefined);
     expect(post).toEqual(
       expect.objectContaining({
         id: "post-1",
@@ -167,6 +167,14 @@ describe("PostsService", () => {
         feedSource: "AI_VECTOR",
       }),
     );
+  });
+
+  it("forwards the feed session so pagination remains duplicate-free", async () => {
+    feedService.generateMixedFeed.mockResolvedValue([]);
+
+    await service.getFeed("user-1", 3, "session-12345678");
+
+    expect(feedService.generateMixedFeed).toHaveBeenCalledWith("user-1", 3, "session-12345678");
   });
 
   it("returns a mapped post by id", async () => {

@@ -142,8 +142,8 @@ export class PostsService {
     return { message: "Create post successfully" };
   }
 
-  async getFeed(currentUserId: string, page = 1): Promise<PostResponseDto[]> {
-    const posts = await this.feedService.generateMixedFeed(currentUserId, page);
+  async getFeed(currentUserId: string, page = 1, sessionId?: string): Promise<PostResponseDto[]> {
+    const posts = await this.feedService.generateMixedFeed(currentUserId, page, sessionId);
     return posts.map((post) => this.mapToDto(post));
   }
 

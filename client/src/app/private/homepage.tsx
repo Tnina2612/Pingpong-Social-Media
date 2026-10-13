@@ -1,4 +1,4 @@
-import { ArrowUpDown, SlidersHorizontal } from "lucide-react";
+import { RefreshCw, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import {
   CreatePost,
@@ -20,7 +20,13 @@ const topics = [
   "💻 Open Source",
 ];
 
-const FeedFilters = () => (
+const FeedFilters = ({
+  isRefreshing,
+  onRefresh,
+}: {
+  isRefreshing: boolean;
+  onRefresh: () => void;
+}) => (
   <section className="flex min-h-[89px] flex-col gap-1 rounded-xl bg-white p-2 shadow-sm">
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-1 rounded-full bg-[#eff4ff] p-1">
@@ -47,10 +53,13 @@ const FeedFilters = () => (
         </button>
         <button
           type="button"
-          title="Latest first"
-          className="rounded-full p-1.5 transition-colors hover:bg-[#dce9ff] hover:text-[#0b1c30]"
+          title="Refresh feed"
+          aria-label="Refresh feed"
+          disabled={isRefreshing}
+          onClick={onRefresh}
+          className="rounded-full p-1.5 transition-colors hover:bg-[#dce9ff] hover:text-[#0b1c30] disabled:cursor-wait disabled:opacity-60"
         >
-          <ArrowUpDown className="size-5" />
+          <RefreshCw className={`size-5 ${isRefreshing ? "animate-spin" : ""}`} />
         </button>
       </div>
     </div>
@@ -81,6 +90,8 @@ export const HomePage = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetching,
+    refreshFeed,
   } = useGetAllPosts();
   const feedRef = useRef<HTMLDivElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -89,6 +100,10 @@ export const HomePage = () => {
     for (const post of data?.pages.flat() ?? []) uniquePosts.set(post.id, post);
     return Array.from(uniquePosts.values());
   }, [data]);
+  const handleRefresh = () => {
+    feedRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+    refreshFeed();
+  };
 
   useEffect(() => {
     const root = feedRef.current;
@@ -114,7 +129,7 @@ export const HomePage = () => {
         ref={feedRef}
         className="flex h-full min-w-0 max-w-4xl flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-6 pr-1 [scrollbar-color:#c7c4d8_transparent] [scrollbar-width:thin]"
       >
-        <FeedFilters />
+        <FeedFilters isRefreshing={isFetching && !isFetchingNextPage} onRefresh={handleRefresh} />
         <CreatePost />
 
         {isLoading && (
