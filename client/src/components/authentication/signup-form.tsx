@@ -16,6 +16,7 @@ import {
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
+import { useStorageNotice } from "@/hooks/useStorageNotice";
 import { cn } from "@/lib/utils";
 import { useRegister } from "@/services/auth/register";
 import { Spinner } from "../ui/spinner";
@@ -379,6 +380,8 @@ export function ProductProof() {
 }
 
 export function AuthFooter() {
+  const openStorageDetails = useStorageNotice((state) => state.openDetails);
+
   return (
     <footer className="w-full bg-[#eff4ff] py-8">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 text-[13px] leading-[18px] tracking-[0.005em] text-[#464555] sm:flex-row lg:px-12">
@@ -388,13 +391,23 @@ export function AuthFooter() {
             Support center
           </Link>
         </div>
-        <nav className="flex items-center gap-6" aria-label="Legal and support">
+        <nav
+          className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
+          aria-label="Legal and support"
+        >
           <Link className="transition-colors hover:text-[#0b1c30]" to="/privacy-policy">
             Privacy Policy
           </Link>
           <Link className="transition-colors hover:text-[#0b1c30]" to="/terms-of-service">
             Terms of Service
           </Link>
+          <button
+            className="rounded-sm transition-colors outline-none hover:text-[#0b1c30] focus-visible:ring-2 focus-visible:ring-[#3525cd]/40"
+            onClick={openStorageDetails}
+            type="button"
+          >
+            Cookies
+          </button>
           <Link className="transition-colors hover:text-[#0b1c30]" to="/support">
             Support
           </Link>

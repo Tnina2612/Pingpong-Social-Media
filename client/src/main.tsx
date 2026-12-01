@@ -5,6 +5,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Toaster } from "react-hot-toast";
 import { RouterProvider } from "react-router-dom";
+import { StorageNotice } from "./components/privacy";
 import { appRouter } from "./routes/route";
 import "./index.css";
 
@@ -20,6 +21,7 @@ createRoot(document.getElementById("root")!, {
     <QueryClientProvider client={client}>
       <Toaster position="top-center" />
       <RouterProvider router={router} />
+      <StorageNotice />
     </QueryClientProvider>
   </StrictMode>,
 );

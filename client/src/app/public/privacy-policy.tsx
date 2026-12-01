@@ -7,8 +7,9 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { AuthFooter, AuthHeader } from "@/components/authentication/signup-form";
+import { useStorageNotice } from "@/hooks/useStorageNotice";
 
 const sections = [
   { id: "scope", label: "Scope" },
@@ -78,6 +79,15 @@ const policyList = (items: string[]) => (
 );
 
 export const PrivacyPolicy = () => {
+  const { hash } = useLocation();
+  const openStorageDetails = useStorageNotice((state) => state.openDetails);
+
+  useEffect(() => {
+    // Links such as the cookie notice's "/privacy-policy#cookies" arrive before this lazy
+    // route renders, so the browser cannot scroll to the section on its own.
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
+
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "Privacy Policy | Pingpong";
@@ -439,10 +449,25 @@ export const PrivacyPolicy = () => {
                     limited current-user object in browser local storage. The refresh cookie is
                     HTTP-only, strict-same-site, scoped to token refresh, and marked secure in
                     production. Local-storage data is accessible to scripts running on the same
-                    origin and persists until it is cleared or replaced.
+                    origin and persists until it is cleared or replaced. After you dismiss the
+                    cookie notice, Pingpong also stores a small local-storage value recording that
+                    you have seen the current version of the notice.
                   </p>
                 </div>
               </div>
+              <p>
+                All of this storage is strictly necessary to provide the Service you request.
+                Pingpong does not use functional, analytics, or marketing cookies, so the cookie
+                notice informs you rather than asking for consent. You can review it at any time
+                from the site footer or from Settings &amp; Preferences.
+              </p>
+              <button
+                className="inline-flex items-center gap-2 rounded-full bg-[#e5eeff] px-4 py-2 text-[13px] font-semibold text-[#3525cd] transition-colors outline-none hover:bg-[#d3e4fe] focus-visible:ring-2 focus-visible:ring-[#3525cd]/40"
+                onClick={openStorageDetails}
+                type="button"
+              >
+                <Cookie className="size-4" /> Review cookies &amp; browser storage
+              </button>
               <p>
                 The audited Service does not include a third-party product-analytics, advertising,
                 session-replay, or cookie-consent SDK. When configured, it uses Sentry for error and
@@ -520,6 +545,7 @@ export const PrivacyPolicy = () => {
                 "Mark notifications as read.",
                 "Choose whether to submit a feedback or incident report and whether to include an optional name or email address.",
                 "Log out to invalidate the stored refresh token, clear the refresh cookie, disconnect sockets, and clear Pingpong’s browser authentication state.",
+                "Review the cookies and browser storage Pingpong uses at any time from the site footer or Settings & Preferences.",
                 "Permanently delete your account from Settings & Preferences after entering the displayed confirmation phrase.",
               ])}
               <p>

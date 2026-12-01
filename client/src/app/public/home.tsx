@@ -23,6 +23,7 @@ import {
   Waves,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useStorageNotice } from "@/hooks/useStorageNotice";
 
 const colors = {
   primary: "#3525cd",
@@ -517,6 +518,8 @@ function Features() {
 }
 
 export const Home = () => {
+  const openStorageDetails = useStorageNotice((state) => state.openDetails);
+
   return (
     <main className="min-h-screen w-full bg-[#f8f9ff] p-5 font-[DM_Sans] text-[#0b1c30]">
       <div className="flex w-full flex-col">
@@ -642,6 +645,13 @@ export const Home = () => {
               >
                 Terms of Service
               </Link>
+              <button
+                className="rounded-sm font-semibold transition-colors outline-none hover:text-[#3525cd] focus-visible:ring-2 focus-visible:ring-[#3525cd]/40"
+                onClick={openStorageDetails}
+                type="button"
+              >
+                Cookies
+              </button>
               <Link className="font-semibold transition-colors hover:text-[#3525cd]" to="/signup">
                 Create account
               </Link>

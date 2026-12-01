@@ -6,6 +6,7 @@ import {
   BookOpenText,
   ChevronRight,
   CircleHelp,
+  Cookie,
   FileText,
   KeyRound,
   Link2,
@@ -29,6 +30,7 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
 import { EditProfileDialog } from "@/components/profile";
+import { useStorageNotice } from "@/hooks/useStorageNotice";
 import { openSentryFeedback } from "@/lib/sentry-feedback";
 import { useDeleteAccount } from "@/services/account";
 import { useLogout } from "@/services/auth";
@@ -69,10 +71,9 @@ const SectionHeading = ({ title, description, icon: Icon }: SectionHeadingProps)
 type SettingsLinkProps = {
   title: string;
   description: string;
-  to: string;
   icon: React.ComponentType<{ className?: string }>;
   tone?: "primary" | "green" | "coral";
-};
+} & ({ to: string; onClick?: never } | { onClick: () => void; to?: never });
 
 const toneClasses = {
   primary: "bg-[#e5eeff] text-[#3525cd]",
@@ -80,29 +81,46 @@ const toneClasses = {
   coral: "bg-[#fff0ec] text-[#ae3115]",
 };
 
+const settingsLinkClassName =
+  "group flex items-center gap-3 rounded-xl bg-[#eff4ff] p-3 text-left transition-colors hover:bg-[#e5eeff]";
+
 const SettingsLink = ({
   title,
   description,
   to,
+  onClick,
   icon: Icon,
   tone = "primary",
-}: SettingsLinkProps) => (
-  <Link
-    className="group flex items-center gap-3 rounded-xl bg-[#eff4ff] p-3 transition-colors hover:bg-[#e5eeff]"
-    to={to}
-  >
-    <span
-      className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${toneClasses[tone]}`}
-    >
-      <Icon className="size-5" />
-    </span>
-    <span className="min-w-0 flex-1">
-      <span className="block text-[14px] font-bold text-[#0b1c30]">{title}</span>
-      <span className="mt-0.5 block text-[12px] leading-4 text-[#777587]">{description}</span>
-    </span>
-    <ChevronRight className="size-4 shrink-0 text-[#777587] transition-transform group-hover:translate-x-0.5 group-hover:text-[#3525cd]" />
-  </Link>
-);
+}: SettingsLinkProps) => {
+  const content = (
+    <>
+      <span
+        className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${toneClasses[tone]}`}
+      >
+        <Icon className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] font-bold text-[#0b1c30]">{title}</span>
+        <span className="mt-0.5 block text-[12px] leading-4 text-[#777587]">{description}</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-[#777587] transition-transform group-hover:translate-x-0.5 group-hover:text-[#3525cd]" />
+    </>
+  );
+
+  if (to === undefined) {
+    return (
+      <button className={settingsLinkClassName} onClick={onClick} type="button">
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <Link className={settingsLinkClassName} to={to}>
+      {content}
+    </Link>
+  );
+};
 
 export const SettingsPage = () => {
   const { data: profile, isLoading: profileLoading } = useCurrentUserProfile();
@@ -112,6 +130,7 @@ export const SettingsPage = () => {
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const openStorageDetails = useStorageNotice((state) => state.openDetails);
 
   const goToSection = (id: NavigationId) => {
     setActiveSection(id);
@@ -418,7 +437,7 @@ export const SettingsPage = () => {
                 icon={LockKeyhole}
                 title="Privacy & Direct Messages"
               />
-              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <SettingsLink
                   description="Open your one-to-one conversations and message requests."
                   icon={MessageCircleMore}
@@ -431,6 +450,12 @@ export const SettingsPage = () => {
                   title="Privacy controls & policy"
                   tone="green"
                   to="/privacy-policy"
+                />
+                <SettingsLink
+                  description="Review the cookies and browser storage Pingpong uses."
+                  icon={Cookie}
+                  onClick={openStorageDetails}
+                  title="Cookies & browser storage"
                 />
               </div>
             </section>
