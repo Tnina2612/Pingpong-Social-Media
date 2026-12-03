@@ -5,10 +5,7 @@ import {
   Image,
   Lock,
   type LucideIcon,
-  Mic,
-  MoreHorizontal,
   Settings,
-  Smile,
   User,
   Users,
   X,
@@ -271,21 +268,6 @@ export default function CreatePostModal({ onClose }: Props) {
                     onChange={handleFileChange}
                     type="file"
                   />
-                  {[
-                    [User, "Tag people", "text-[#3525cd]"],
-                    [Smile, "Add a feeling", "text-[#ae7c00]"],
-                    [Mic, "Add audio", "text-[#ae3115]"],
-                    [MoreHorizontal, "More options", "text-[#464555]"],
-                  ].map(([Icon, label, color]) => (
-                    <button
-                      aria-label={label as string}
-                      className={`flex size-9 items-center justify-center rounded-full transition-colors hover:bg-[#eff4ff] ${color as string}`}
-                      key={label as string}
-                      type="button"
-                    >
-                      <Icon className="size-[18px]" />
-                    </button>
-                  ))}
                 </div>
               </div>
 

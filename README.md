@@ -46,103 +46,89 @@ Built with scalability in mind, it features real-time messaging, WebRTC-based SF
 ## 🚀 Getting Started
 
 ### Prerequisites
-* **Node.js** (v20+ recommended)
-* **Python** (v3.10+)
-* **PostgreSQL** (must have the `pgvector` extension enabled, or use Prisma Accelerate)
-* **Redis** (running locally on port 6379 or remotely)
+* **Docker Engine** with the **Compose v2** plugin (`docker compose`). The **buildx** plugin is recommended for faster cached builds but not required.
+* **Node.js 20+** and npm (to run the root scripts and for editor tooling)
 
-### 1. Clone the Repository
+### Quick start (one command)
+
 ```bash
 git clone https://github.com/yourusername/pingpong-social-media.git
 cd pingpong-social-media
-```
-
-### Docker development setup
-
-Run the development setup script. It creates only missing environment files, sets the Linux host UID/GID, validates Compose, and starts the stack:
-
-```bash
-./scripts/dev.sh
-
-# Start detached, or create/validate env files without starting containers:
-./scripts/dev.sh --detach
-./scripts/dev.sh --setup-only
-```
-
-Review the generated files and fill in the required JWT, Google OAuth, mail, Cloudinary, and Sentry values. Existing application settings are preserved; on Linux, the script refreshes only the derived `LOCAL_UID` and `LOCAL_GID` values.
-
-The stack exposes the client at `http://localhost:5173` and the API at `http://localhost:3000/api`. Database migrations run automatically before the backend starts. If WebRTC clients connect from another device, set `MEDIASOUP_ANNOUNCED_IP` in the root `.env.development` file to the Docker host's reachable IP.
-
-Compose loads secrets and host-development defaults from each service's ignored `.env.development` file. It then loads the committed `.env.compose` file for the backend and ML worker. Those later files override only container-specific addresses such as `postgres` and `redis`; no duplicate `environment` block is needed in Compose.
-
-All application containers run as non-root users. Development images build those users with `LOCAL_UID` and `LOCAL_GID`, so files created through bind mounts remain owned by the host developer. The dependency and model-cache volumes use new `*_nonroot` names so root-owned volumes from older versions cannot cause permission errors; the Hugging Face models are downloaded once into the new cache.
-
-### Docker production setup
-
-The production stack pulls immutable application images published by GitHub Actions, serves the Vite bundle through Caddy and unprivileged Nginx, runs database migrations as a one-shot image, and does not expose PostgreSQL or Redis ports to the host. Caddy obtains and renews the public TLS certificate automatically.
-
-```bash
-./scripts/prod.sh
-
-# On the first run, replace every placeholder in the generated files, then rerun:
-./scripts/prod.sh
-
-# Validate without starting containers:
-./scripts/prod.sh --setup-only
-```
-
-The production script enforces mode `600` on its env files, never overwrites their contents, rejects placeholder credentials and example addresses, requires an immutable `sha-*` image tag, validates Compose, pulls the release images, and starts the production stack in detached mode.
-
-Set `APP_DOMAIN` to a public DNS name whose A record points to the host's reserved public IP. Only Caddy publishes ports 80 and 443; Nginx proxies `/api` and Socket.IO to the private backend service. Public `VITE_*` values are embedded by the image workflow from GitHub repository variables and are visible in the browser; never place secrets in them.
-
-The included production stack runs PostgreSQL and Redis in private containers. For managed infrastructure, replace `DATABASE_URL` and `REDIS_URL` in the service production env files and adapt the deployment manifest to omit the corresponding bundled services. `MEDIASOUP_ANNOUNCED_IP` must be changed to the deployment's publicly reachable address, and TCP/UDP ports 40000-40100 must be allowed by the host firewall.
-
-See [the cloud VM deployment guide](docs/deployment.md) for AWS EC2 and Oracle Cloud Compute setup, DNS, firewall rules, release deployment, verification, backup, and rollback.
-
-### 2. Backend Setup
-```bash
-cd server
-npm install
-
-# Set up development environment variables
-cp .env.development.example .env.development
-# Edit .env.development with your database, Redis, and Cloudinary values
-
-# Push schema to database and generate Prisma Client
-npx prisma db push --accept-data-loss
-npx prisma generate
-
-# Start the NestJS backend
-npm run start:dev
-```
-
-### 3. Frontend Setup
-```bash
-# In a new terminal split
-cd client
-npm install
-
-# Set up development environment variables
-cp src/config/.env.development.example src/config/.env.development
-# Verify VITE_API_BASE_URL points to http://localhost:3000/api
-
-# Start the Vite development server
 npm run dev
 ```
 
-### 4. ML Worker Setup (Optional but recommended for Feed functionality)
+`npm run dev` runs [`scripts/dev.sh`](scripts/dev.sh), which:
+
+1. Creates any missing development env files from the committed `*.example` templates (existing files are never overwritten) and sets `LOCAL_UID`/`LOCAL_GID` on Linux.
+2. Validates the Compose configuration and warns about placeholder credentials.
+3. Repairs files and volumes left root-owned by older images, then builds and starts every service with Docker Compose.
+
+Services start in dependency order, enforced by health checks:
+
+| Order | Service | Address | Notes |
+| ---: | --- | --- | --- |
+| 1 | PostgreSQL (pgvector) | `localhost:5432` | Persistent `postgres_data` volume |
+| 1 | Redis | `localhost:6379` | Cache, OTP state, ML event stream |
+| 2 | API (NestJS) | `http://localhost:3000/api` | Applies migrations, then reports ready at `/api/health`; Swagger at `/api/docs` |
+| 3 | Web client (Vite) | `http://localhost:5173` | Hot reload |
+| 3 | ML worker (Python) | — | Consumes Redis Streams; downloads models on first start |
+
+Fill in the JWT, Google OAuth, mail, Cloudinary, and Sentry values in the generated `server/.env.development`, `client/src/config/.env.development`, and `ml-worker/.env.development` files. Source folders are bind-mounted, so code changes reload automatically. When `package-lock.json` changes (for example after a pull), the Node containers reinstall dependencies on their next start.
+
+If WebRTC clients connect from another device, set `MEDIASOUP_ANNOUNCED_IP` in the root `.env.development` file to the Docker host's reachable IP.
+
+### Everyday commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Build and start the whole stack in the foreground (Ctrl+C stops it) |
+| `npm run dev:detach` | Same, in the background |
+| `npm run dev:logs` / `npm run dev:ps` | Follow logs / show service status |
+| `npm run dev:stop` / `npm run dev:down` | Stop the containers / remove them (volumes are kept) |
+| `npm run db:migrate` | Create and apply a Prisma migration inside the API container |
+| `npm run db:backup -- --dev` | Write a verified database dump to `backups/` |
+| `npm run install:all` | Install root, server, and client dependencies on the host (editor tooling, local builds) |
+| `npm run check` | Lint, format check, server and client builds, and server tests |
+| `npm run prod:check` / `npm run prod` | Validate / start the production stack (see below) |
+
+### Docker production setup
+
+The production stack pulls immutable application images published by GitHub Actions, serves the Vite bundle through Caddy and unprivileged Nginx, runs database migrations as a one-shot image, and does not expose PostgreSQL or Redis ports to the host. Caddy obtains and renews the public TLS certificate automatically and adds HSTS; Nginx adds the Content-Security-Policy and other security headers.
+
 ```bash
-# In a new terminal split
+npm run prod:check   # create/validate the three .env.production files without starting anything
+npm run prod         # pull the release images and start the stack
+```
+
+The production script enforces mode `600` on its env files, never overwrites their contents, rejects placeholder credentials and example addresses, requires an immutable `sha-*` image tag, validates Compose, pulls the release images, and starts the production stack in detached mode. The API itself also refuses to start in production with missing, placeholder, or weak secrets.
+
+Set `APP_DOMAIN` to a public DNS name whose A record points to the host's reserved public IP. Only Caddy publishes ports 80 and 443; Nginx proxies `/api` and Socket.IO to the private backend service. Public `VITE_*` values are embedded by the image workflow from GitHub repository variables and are visible in the browser; never place secrets in them.
+
+See [the cloud VM deployment guide](docs/deployment.md) for AWS EC2 and Oracle Cloud setup, DNS, firewall rules, releases, verification, backups, and rollback, and [the production readiness audit](docs/production-readiness.md) for the launch checklist and known gaps.
+
+### Running services without Docker (optional)
+
+Start PostgreSQL (with `pgvector`) and Redis yourself, then:
+
+```bash
+# API
+cd server
+npm install
+cp .env.development.example .env.development   # point DATABASE_URL/REDIS_* at your services
+npx prisma migrate deploy
+npx prisma generate
+npm run start:dev:docker                        # NestJS in watch mode
+
+# Web client (new terminal)
+cd client
+npm install
+cp src/config/.env.development.example src/config/.env.development
+npm run dev
+
+# ML worker (new terminal)
 cd ml-worker
-
-# Create and activate a virtual environment
-python -m venv .venv
-source .venv/bin/activate  # Or .venv\Scripts\activate on Windows
-
-# Install dependencies
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# Start the Redis Stream consumer
 python worker.py
 ```
 
@@ -189,7 +175,9 @@ pingpong-social-media/
 │   │   ├── signaling/      # Real-time WebSockets
 │   │   └── feed/           # ML logic and vector search
 ├── ml-worker/              # Python AI/ML microservice
-└── PROJECT_STATUS.md       # Detailed roadmap and completion matrices
+├── deploy/                 # Caddy edge configuration
+├── scripts/                # dev/prod startup, database backup and restore
+└── docs/                   # Deployment guide, readiness audit, legal reviews
 ```
 
 ---

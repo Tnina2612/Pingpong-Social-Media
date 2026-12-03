@@ -2,10 +2,12 @@ import { useEffect } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { Spinner } from "@/components/ui/spinner";
+import { useDocumentTitle } from "@/hooks";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { apiClient } from "@/lib";
 
 export function OAuthCallback() {
+  useDocumentTitle("Signing you in");
   const navigate = useNavigate();
 
   useEffect(() => {

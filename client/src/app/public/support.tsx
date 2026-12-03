@@ -12,9 +12,10 @@ import {
   Upload,
   UserRound,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AuthFooter, AuthHeader } from "@/components/authentication/signup-form";
+import { useDocumentTitle } from "@/hooks";
 
 const helpTopics = [
   {
@@ -139,14 +140,7 @@ const categories = [
 export const Support = () => {
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = "Support | Pingpong";
-
-    return () => {
-      document.title = previousTitle;
-    };
-  }, []);
+  useDocumentTitle("Support");
 
   const filteredTopics = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();

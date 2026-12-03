@@ -1,5 +1,13 @@
-# Prefer ./scripts/dev.sh. For direct Compose usage, pass
+# Prefer `npm run dev` (scripts/dev.sh). For direct Compose usage, pass
 # --env-file .env.development so interpolation uses the development values.
+#
+# Startup order is enforced with health checks:
+#   postgres + redis (healthy) -> backend (migrations applied, /api/health ok)
+#   -> client and ml-worker.
+#
+# node_modules live in named volumes, which Docker fills from the image only once.
+# Each Node service compares package-lock.json with the checksum recorded at install
+# time and reinstalls inside the volume when they differ (for example after a pull).
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -55,19 +63,29 @@ services:
     volumes:
       - ./server:/app
       - backend_node_modules_nonroot:/app/node_modules
-    command: sh -c "npm run db:deploy && npm run start:dev:docker"
+    command:
+      - sh
+      - -c
+      - >-
+        (sha256sum -c node_modules/.package-lock.sha256 >/dev/null 2>&1 ||
+        (echo "package-lock.json changed; reinstalling dependencies..." &&
+        npm ci --no-audit --no-fund &&
+        sha256sum package-lock.json > node_modules/.package-lock.sha256)) &&
+        npx prisma generate &&
+        npm run db:deploy &&
+        npm run start:dev:docker
     healthcheck:
       test:
         [
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:3000/api').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+          "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
         ]
       interval: 10s
       timeout: 5s
-      retries: 12
-      start_period: 30s
+      retries: 30
+      start_period: 60s
     init: true
     restart: unless-stopped
 
@@ -116,7 +134,15 @@ services:
     volumes:
       - ./client:/app
       - client_node_modules_nonroot:/app/node_modules
-    command: npm run dev -- --host 0.0.0.0
+    command:
+      - sh
+      - -c
+      - >-
+        (sha256sum -c node_modules/.package-lock.sha256 >/dev/null 2>&1 ||
+        (echo "package-lock.json changed; reinstalling dependencies..." &&
+        npm ci --no-audit --no-fund &&
+        sha256sum package-lock.json > node_modules/.package-lock.sha256)) &&
+        npm run dev -- --host 0.0.0.0
     healthcheck:
       test:
         [

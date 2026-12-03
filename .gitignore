@@ -2,3 +2,6 @@
 .env
 .env.*
 !.env.*.example
+
+# Database dumps from scripts/backup-db.sh
+/backups/

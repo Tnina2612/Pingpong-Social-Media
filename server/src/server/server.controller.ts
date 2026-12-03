@@ -63,6 +63,17 @@ export class ServerController {
     return this.serverService.findOne(serverId, userId);
   }
 
+  // GET /api/servers/:serverId/members
+  @ApiOperation({ summary: "List the members of a server" })
+  @ApiParam({ name: "serverId", description: "Server ID" })
+  @ApiResponse({ status: 200, description: "Members retrieved successfully" })
+  @ApiResponse({ status: 401, description: "Unauthorized" })
+  @ApiResponse({ status: 403, description: "Not a member of this server" })
+  @Get(":serverId/members")
+  findMembers(@Param("serverId") serverId: string, @GetUser("id") userId: string) {
+    return this.serverService.findMembers(serverId, userId);
+  }
+
   // PATCH /api/servers/:serverId
   @ApiOperation({ summary: "Update a server" })
   @ApiParam({ name: "id", description: "Server ID" })

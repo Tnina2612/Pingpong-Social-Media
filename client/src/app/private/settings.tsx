@@ -30,6 +30,7 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
 import { EditProfileDialog } from "@/components/profile";
+import { useDocumentTitle } from "@/hooks";
 import { useStorageNotice } from "@/hooks/useStorageNotice";
 import { openSentryFeedback } from "@/lib/sentry-feedback";
 import { useDeleteAccount } from "@/services/account";
@@ -123,6 +124,7 @@ const SettingsLink = ({
 };
 
 export const SettingsPage = () => {
+  useDocumentTitle("Settings");
   const { data: profile, isLoading: profileLoading } = useCurrentUserProfile();
   const { mutate: logout, isPending: isLoggingOut } = useLogout();
   const { mutate: deleteAccount, isPending: isDeletingAccount } = useDeleteAccount();
@@ -244,7 +246,7 @@ export const SettingsPage = () => {
             </button>
           </aside>
 
-          <main className="flex min-w-0 flex-col gap-5">
+          <div className="flex min-w-0 flex-col gap-5">
             <section
               className="scroll-mt-4 rounded-2xl bg-white p-5 shadow-[0_4px_20px_-2px_rgba(15,23,42,0.05),0_2px_6px_-1px_rgba(15,23,42,0.02)] sm:p-6 lg:p-8"
               id="settings-account"
@@ -669,7 +671,7 @@ export const SettingsPage = () => {
                 </button>
               </div>
             </section>
-          </main>
+          </div>
         </div>
       </div>
 

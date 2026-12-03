@@ -2,7 +2,21 @@
 	email {$ACME_EMAIL}
 }
 
+# Optional: redirect a secondary hostname (for example www.) to the canonical domain.
+# Add an A record for it first, then uncomment and replace the hostname.
+# www.{$APP_DOMAIN} {
+# 	redir https://{$APP_DOMAIN}{uri} permanent
+# }
+
 {$APP_DOMAIN} {
 	encode zstd gzip
+
+	header {
+		# Browsers must use HTTPS for this host for one year. Add includeSubDomains (and
+		# later preload) only after confirming every subdomain serves HTTPS.
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
 	reverse_proxy client:8080
 }

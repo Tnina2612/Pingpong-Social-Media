@@ -1,4 +1,4 @@
-import { ArrowUp, Code2, Gift, Mic, Plus, Smile, X } from "lucide-react";
+import { ArrowUp, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCreateMessage } from "@/services/chat";
 import { useUploadMedia } from "@/services/homepage/upload";
@@ -14,7 +14,7 @@ interface Props {
 
 export const MessageInput = ({
   channelId,
-  channelName = "general-design",
+  channelName = "channel",
   replyMsg: externalReplyMsg,
   onReplyClear,
 }: Props) => {
@@ -124,7 +124,8 @@ export const MessageInput = ({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploadMediaPending}
-            title="Attach file"
+            aria-label="Attach a file"
+            title="Attach a file"
             className="rounded-full bg-[#e5eeff] p-1.5 text-[#464555] hover:bg-[#dce9ff]"
           >
             <Plus className="size-5" />
@@ -139,47 +140,19 @@ export const MessageInput = ({
               }
             }}
             disabled={createMessagePending}
+            aria-label={`Message #${channelName}`}
             placeholder={`Message #${channelName}`}
             className="w-full bg-transparent text-[14px] text-[#0b1c30] outline-none placeholder:text-[#777587]"
           />
         </div>
-        <div className="flex items-center justify-between px-1 pt-1">
-          <div className="flex items-center gap-1 text-[#464555]">
-            <button
-              type="button"
-              title="Insert GIF"
-              className="rounded-lg p-1.5 hover:bg-[#dce9ff]"
-            >
-              <Gift className="size-5" />
-            </button>
-            <button
-              type="button"
-              title="Emoji picker"
-              className="rounded-lg p-1.5 hover:bg-[#dce9ff]"
-            >
-              <Smile className="size-5" />
-            </button>
-            <button
-              type="button"
-              title="Code block"
-              className="rounded-lg p-1.5 hover:bg-[#dce9ff]"
-            >
-              <Code2 className="size-5" />
-            </button>
-            <button
-              type="button"
-              title="Voice memo"
-              className="rounded-lg p-1.5 hover:bg-[#dce9ff]"
-            >
-              <Mic className="size-5" />
-            </button>
-          </div>
+        <div className="flex items-center justify-end px-1 pt-1">
           <div className="flex items-center gap-2">
-            <span className="hidden text-[11px] text-[#777587] sm:inline">Return to send</span>
+            <span className="hidden text-[11px] text-[#777587] sm:inline">Enter to send</span>
             <button
               type="button"
               onClick={handleCreateMessage}
               disabled={createMessagePending || !channelId}
+              aria-label="Send message"
               className="flex size-8 items-center justify-center rounded-full bg-[#4f46e5] text-white shadow-sm transition-transform hover:scale-105 disabled:opacity-50"
             >
               <ArrowUp className="size-[18px]" />

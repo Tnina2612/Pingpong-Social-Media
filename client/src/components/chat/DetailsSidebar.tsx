@@ -1,104 +1,84 @@
-import type { FC } from "react";
+import { Crown } from "lucide-react";
+import { Link } from "react-router-dom";
+import fallbackAvatar from "@/assets/avatar.png";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAuthUser } from "@/hooks";
+import { useGetServerMembers } from "@/services/chat";
 
-interface MemberGroup {
-  label: string;
-  members: Array<{
-    name: string;
-    detail: string;
-    image: number;
-    verified?: boolean;
-    status: string;
-  }>;
+interface Props {
+  serverId: string;
 }
 
-const groups: MemberGroup[] = [
-  {
-    label: "Core Team • 2",
-    members: [
-      {
-        name: "Marcus Chen",
-        detail: "🚀 Shipping tokens",
-        image: 12,
-        verified: true,
-        status: "bg-[#005338]",
-      },
-      {
-        name: "Elena R.",
-        detail: "🎨 In Figma",
-        image: 47,
-        verified: true,
-        status: "bg-[#005338]",
-      },
-    ],
-  },
-  {
-    label: "Mentors • 4",
-    members: [
-      { name: "Sophia Lin", detail: "🎙️ In Voice Lounge", image: 32, status: "bg-[#005338]" },
-      { name: "Julien Vance", detail: "Deep focus", image: 14, status: "bg-[#fd6a49]" },
-      { name: "Amara Okafor", detail: "Mentoring hours open", image: 44, status: "bg-[#005338]" },
-      { name: "Tae-hyun Kim", detail: "Reviewing PR #104", image: 11, status: "bg-[#005338]" },
-    ],
-  },
-  {
-    label: "Online • 38",
-    members: [
-      { name: "Maya Patel", detail: "Listening to Synthwave", image: 25, status: "bg-[#005338]" },
-      { name: "Liam Connor", detail: "Idle 20m", image: 15, status: "bg-[#777587]" },
-      {
-        name: "Chloe Zhang",
-        detail: "Building Pingpong plugins",
-        image: 36,
-        status: "bg-[#005338]",
-      },
-    ],
-  },
-];
+export const DetailsSidebar = ({ serverId }: Props) => {
+  const currentUserId = useAuthUser((state) => state.user?.id);
+  const { data: members = [], isLoading } = useGetServerMembers(serverId);
 
-export const DetailsSidebar: FC = () => (
-  <aside
-    aria-label="Online community members"
-    className="hidden w-60 shrink-0 select-none flex-col space-y-4 overflow-y-auto bg-[#e5eeff] px-2 py-4 [scrollbar-width:none] xl:flex"
-  >
-    {groups.map((group) => (
-      <section key={group.label}>
-        <h2 className="px-2 py-1 text-[11px] leading-[14px] font-bold tracking-wider text-[#777587] uppercase">
-          {group.label}
-        </h2>
-        <div className="mt-1 space-y-1">
-          {group.members.map((member) => (
-            <button
-              type="button"
-              key={member.name}
-              className="group flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left transition-colors hover:bg-[#dce9ff]"
-            >
-              <span className="relative shrink-0">
-                <img
-                  src={`https://i.pravatar.cc/80?img=${member.image}`}
-                  alt=""
-                  className="size-8 rounded-full object-cover"
-                />
-                <span
-                  className={`absolute right-0 bottom-0 size-2.5 rounded-full ring-2 ring-[#e5eeff] ${member.status}`}
-                />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1">
-                  <span className="truncate text-[14px] font-bold text-[#0b1c30]">
-                    {member.name}
-                  </span>
-                  {member.verified && <span className="text-[12px] text-[#3525cd]">✓</span>}
-                </span>
-                <span
-                  className={`block truncate text-[11px] ${member.detail.includes("Voice") ? "text-[#ae3115]" : "text-[#464555]"}`}
-                >
-                  {member.detail}
-                </span>
-              </span>
-            </button>
+  return (
+    <aside
+      aria-label="Community members"
+      className="hidden w-60 shrink-0 select-none flex-col overflow-y-auto bg-[#e5eeff] px-2 py-4 [scrollbar-width:none] xl:flex"
+    >
+      <h2 className="px-2 py-1 text-[11px] leading-[14px] font-bold tracking-wider text-[#777587] uppercase">
+        Members{members.length > 0 ? ` • ${members.length}` : ""}
+      </h2>
+
+      {isLoading ? (
+        <div className="mt-2 space-y-2 px-1" role="status">
+          <span className="sr-only">Loading members…</span>
+          {[0, 1, 2, 3].map((item) => (
+            <div className="flex items-center gap-2.5 p-1.5" key={item}>
+              <Skeleton className="size-8 rounded-full bg-white/70" />
+              <Skeleton className="h-4 w-24 bg-white/70" />
+            </div>
           ))}
         </div>
-      </section>
-    ))}
-  </aside>
-);
+      ) : members.length === 0 ? (
+        <p className="px-2 py-3 text-[12px] text-[#777587]">
+          {serverId ? "No members to show." : "Select a community to see its members."}
+        </p>
+      ) : (
+        <ul className="mt-1 space-y-1">
+          {members.map((member) => {
+            const isSelf = member.user.id === currentUserId;
+            const topRole = member.roles[0];
+            return (
+              <li key={member.id}>
+                <Link
+                  className="group flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left transition-colors hover:bg-[#dce9ff]"
+                  to={isSelf ? "/homepage/profile" : `/homepage/profile/${member.user.id}`}
+                >
+                  <img
+                    alt=""
+                    className="size-8 shrink-0 rounded-full object-cover"
+                    src={member.user.avatar || fallbackAvatar}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1">
+                      <span className="truncate text-[14px] font-bold text-[#0b1c30]">
+                        {member.nickname || member.user.username}
+                      </span>
+                      {member.isOwner && (
+                        <Crown
+                          aria-label="Community owner"
+                          className="size-3.5 shrink-0 text-[#f5b942]"
+                        />
+                      )}
+                    </span>
+                    {(topRole || isSelf) && (
+                      <span
+                        className="block truncate text-[11px] text-[#464555]"
+                        style={topRole ? { color: topRole.color } : undefined}
+                      >
+                        {topRole?.name || "You"}
+                      </span>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </aside>
+  );
+};

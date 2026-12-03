@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   ContactDetails,
   ConversationSidebar,
@@ -7,7 +8,7 @@ import {
   NewMessageDialog,
 } from "@/components/direct-messages";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuthUser } from "@/hooks";
+import { useAuthUser, useDocumentTitle } from "@/hooks";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import {
   directMessageKeys,
@@ -15,9 +16,11 @@ import {
   useDirectMessages,
   useSendDirectMessage,
 } from "@/services/direct-messages";
+import { usePublicUserProfile } from "@/services/profile";
 import type { DirectMessage, DirectMessageUser } from "@/types/direct-message";
 
 export const DirectMessagesPage = () => {
+  useDocumentTitle("Messages");
   const { user, accessToken } = useAuthUser();
   const socket = useSocketStore((state) => state.socket);
   const connectSocket = useSocketStore((state) => state.connect);
@@ -29,6 +32,14 @@ export const DirectMessagesPage = () => {
   const [composeOpen, setComposeOpen] = useState(false);
   const [draftRecipient, setDraftRecipient] = useState<DirectMessageUser>();
   const typingTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Profiles and friend lists link here with ?userId= to open a conversation with that person.
+  const requestedUserId = searchParams.get("userId");
+  const { data: requestedProfile } = usePublicUserProfile(
+    requestedUserId && requestedUserId !== user?.id ? requestedUserId : undefined,
+  );
+  const [mobilePane, setMobilePane] = useState<"list" | "chat">(requestedUserId ? "chat" : "list");
+  const [connected, setConnected] = useState(Boolean(socket?.connected));
 
   const sortedConversations = useMemo(
     () =>
@@ -41,10 +52,60 @@ export const DirectMessagesPage = () => {
   );
 
   useEffect(() => {
-    if (!activeConversationId && !draftRecipient && sortedConversations.length > 0) {
+    if (
+      !requestedUserId &&
+      !activeConversationId &&
+      !draftRecipient &&
+      sortedConversations.length > 0
+    ) {
       setActiveConversationId(sortedConversations[0].id);
     }
-  }, [activeConversationId, draftRecipient, sortedConversations]);
+  }, [activeConversationId, draftRecipient, requestedUserId, sortedConversations]);
+
+  useEffect(() => {
+    if (!requestedUserId || conversationsLoading) return;
+    const existing = sortedConversations.find(
+      (conversation) =>
+        conversation.userOneId === requestedUserId || conversation.userTwoId === requestedUserId,
+    );
+    if (existing) {
+      setDraftRecipient(undefined);
+      setActiveConversationId(existing.id);
+    } else if (requestedProfile) {
+      setActiveConversationId(undefined);
+      setDraftRecipient({
+        id: requestedProfile.id,
+        username: requestedProfile.username,
+        avatar: requestedProfile.avatar,
+        bio: requestedProfile.bio,
+      });
+    } else {
+      return;
+    }
+    setMobilePane("chat");
+    setSearchParams({}, { replace: true });
+  }, [
+    conversationsLoading,
+    requestedProfile,
+    requestedUserId,
+    setSearchParams,
+    sortedConversations,
+  ]);
+
+  useEffect(() => {
+    if (!socket) {
+      setConnected(false);
+      return;
+    }
+    const update = () => setConnected(socket.connected);
+    update();
+    socket.on("connect", update);
+    socket.on("disconnect", update);
+    return () => {
+      socket.off("connect", update);
+      socket.off("disconnect", update);
+    };
+  }, [socket]);
 
   useEffect(() => {
     if (accessToken && !socket?.connected) connectSocket(accessToken);
@@ -157,6 +218,7 @@ export const DirectMessagesPage = () => {
   const handleSelectConversation = (conversationId: string) => {
     setDraftRecipient(undefined);
     setActiveConversationId(conversationId);
+    setMobilePane("chat");
   };
 
   const handleSelectRecipient = (recipient: DirectMessageUser) => {
@@ -169,6 +231,7 @@ export const DirectMessagesPage = () => {
     } else {
       setActiveConversationId(undefined);
       setDraftRecipient(recipient);
+      setMobilePane("chat");
     }
     setComposeOpen(false);
   };
@@ -182,6 +245,8 @@ export const DirectMessagesPage = () => {
         isLoading={conversationsLoading}
         onSelect={handleSelectConversation}
         onCompose={() => setComposeOpen(true)}
+        mobileVisible={mobilePane === "list"}
+        connected={connected}
       />
       <ConversationStage
         participant={participant}
@@ -194,6 +259,8 @@ export const DirectMessagesPage = () => {
         onTyping={handleTyping}
         onToggleDetails={() => setDetailsOpen((open) => !open)}
         onCompose={() => setComposeOpen(true)}
+        onBack={() => setMobilePane("list")}
+        mobileVisible={mobilePane === "chat"}
       />
       {detailsOpen &&
         (conversationsLoading ? (

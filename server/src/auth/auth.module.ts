@@ -17,8 +17,7 @@ import { RefreshStrategy } from "./strategies/refresh.strategy";
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: async (configService: ConfigService): Promise<JwtModuleOptions> => ({
-        secret:
-          configService.get<string>("JWT_ACCESS_SECRET") || "your-secret-key-change-in-production",
+        secret: configService.getOrThrow<string>("JWT_ACCESS_SECRET"),
         signOptions: {
           expiresIn: configService.get("JWT_ACCESS_EXPIRES_IN") || "7d",
         },

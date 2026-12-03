@@ -3,6 +3,7 @@ import { setupSwagger } from "@libs/swagger";
 import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
 import { AdminModule } from "./admin/admin.module";
@@ -23,10 +24,26 @@ export function swaggerCustomScript(endpoint: string, tagOrder?: string[]) {
   return [bootstrap.toString(), `bootstrap("${endpoint}", ${JSON.stringify(tagOrder)})`];
 }
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const configService = app.get(ConfigService);
+/**
+ * Express "trust proxy" setting. In production the API sits behind Caddy and Nginx, so the
+ * client address is two hops back in X-Forwarded-For. Without this, rate limiting would see
+ * every visitor as the proxy's address. Accepts a hop count, "true"/"false", or a list of
+ * trusted addresses/subnets.
+ */
+const parseTrustProxy = (value?: string): boolean | number | string => {
+  const normalized = value?.trim();
+  if (!normalized || normalized === "false") return false;
+  if (normalized === "true") return true;
+  return /^\d+$/.test(normalized) ? Number(normalized) : normalized;
+};
 
+async function bootstrap() {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const configService = app.get(ConfigService);
+  const nodeEnv = configService.get("NODE_ENV");
+
+  app.set("trust proxy", parseTrustProxy(configService.get<string>("TRUST_PROXY")));
+  app.disable("x-powered-by");
   app.setGlobalPrefix("api");
   app.enableCors({
     origin: configService.get("CLIENT_URL")?.split(","),
@@ -42,7 +59,19 @@ async function bootstrap() {
   app.useGlobalFilters(new PrismaExceptionFilter());
   app.use(cookieParser());
 
-  const apiEndpoint = configService.get("SERVER_URL");
+  // Interactive API docs are public by default only outside production.
+  const apiDocsEnabled =
+    nodeEnv !== "production" || configService.get<string>("ENABLE_API_DOCS") === "true";
+  if (apiDocsEnabled) setupApiDocs(app, configService.get<string>("SERVER_URL") ?? "/api");
+
+  if (nodeEnv === "production") {
+    app.enableShutdownHooks();
+  }
+
+  await app.listen(process.env.PORT ?? 3000);
+}
+
+function setupApiDocs(app: NestExpressApplication, apiEndpoint: string) {
   const config = new DocumentBuilder()
     .addServer(apiEndpoint)
     .setTitle("Pingpong v1 API Docs")
@@ -72,13 +101,6 @@ async function bootstrap() {
     customJsStr: swaggerCustomScript(apiEndpoint, tags),
     useGlobalPrefix: true,
   });
-
-  const nodeEnv = configService.get("NODE_ENV");
-
-  if (nodeEnv === "production") {
-    app.enableShutdownHooks();
-  }
-
-  await app.listen(process.env.PORT ?? 3000);
 }
+
 bootstrap();

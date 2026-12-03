@@ -1,4 +1,4 @@
-import { Hash, MicVocal, Pin, Search, Users } from "lucide-react";
+import { Hash, PanelLeft, Users } from "lucide-react";
 import type { FC } from "react";
 import type { ChannelHeaderProps } from "../../types/chat";
 
@@ -6,49 +6,43 @@ export const ChannelHeader: FC<ChannelHeaderProps> = ({
   channel,
   description,
   onToggleMembers,
+  onOpenChannels,
 }) => (
-  <header className="z-10 flex h-16 shrink-0 items-center justify-between bg-white px-6 shadow-sm">
-    <div className="flex min-w-0 items-center gap-4">
+  <header className="z-10 flex h-16 shrink-0 items-center justify-between gap-2 bg-white px-3 shadow-sm sm:px-6">
+    <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+      {onOpenChannels && (
+        <button
+          type="button"
+          onClick={onOpenChannels}
+          aria-label="Show channels"
+          className="rounded-full p-2 text-[#464555] transition-colors hover:bg-[#eff4ff] md:hidden"
+        >
+          <PanelLeft className="size-5" />
+        </button>
+      )}
       <div className="flex min-w-0 items-center gap-1.5">
-        <Hash className="size-[22px] shrink-0 text-[#777587]" />
+        <Hash aria-hidden="true" className="size-[22px] shrink-0 text-[#777587]" />
         <h2 className="truncate text-[20px] leading-7 font-bold text-[#0b1c30]">{channel}</h2>
       </div>
-      <span className="hidden h-4 w-px bg-[#c7c4d8]/50 md:block" />
-      <p className="hidden truncate text-[13px] leading-[18px] text-[#464555] lg:block">
-        {description}
-      </p>
+      {description && (
+        <>
+          <span className="hidden h-4 w-px bg-[#c7c4d8]/50 md:block" />
+          <p className="hidden truncate text-[13px] leading-[18px] text-[#464555] lg:block">
+            {description}
+          </p>
+        </>
+      )}
     </div>
-    <div className="flex shrink-0 items-center gap-1 text-[#464555]">
-      <button
-        type="button"
-        title="Voice room stage"
-        className="rounded-full p-2 transition-colors hover:bg-[#eff4ff]"
-      >
-        <MicVocal className="size-5" />
-      </button>
-      <button
-        type="button"
-        title="Pinned messages"
-        className="rounded-full p-2 transition-colors hover:bg-[#eff4ff]"
-      >
-        <Pin className="size-5" />
-      </button>
-      <label className="relative hidden sm:block">
-        <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-[#777587]" />
-        <input
-          type="search"
-          placeholder="Search in channel..."
-          className="w-40 rounded-full bg-[#eff4ff] py-1 pr-3 pl-8 text-[13px] text-[#0b1c30] outline-none placeholder:text-[#777587] focus:bg-[#e5eeff] xl:w-56"
-        />
-      </label>
+    {onToggleMembers && (
       <button
         type="button"
         onClick={onToggleMembers}
+        aria-label="Toggle member list"
         title="Toggle member list"
-        className="rounded-full p-2 transition-colors hover:bg-[#eff4ff]"
+        className="hidden shrink-0 rounded-full p-2 text-[#464555] transition-colors hover:bg-[#eff4ff] xl:block"
       >
         <Users className="size-5" />
       </button>
-    </div>
+    )}
   </header>
 );

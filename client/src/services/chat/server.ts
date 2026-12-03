@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
 import toast from "react-hot-toast";
 import { apiClient } from "@/lib";
-import type { CreateServerProps, ResponseMessage, ServerType } from "@/types";
+import type { CreateServerProps, ResponseMessage, ServerMember, ServerType } from "@/types";
 
 export const useGetAllServer = () => {
   return useQuery({
@@ -24,6 +24,13 @@ export const useGetServerById = (serverId: string, enabled: boolean) => {
     enabled,
   });
 };
+
+export const useGetServerMembers = (serverId: string) =>
+  useQuery({
+    queryKey: ["getservermembers", serverId],
+    queryFn: async () => (await apiClient.get<ServerMember[]>(`servers/${serverId}/members`)).data,
+    enabled: Boolean(serverId),
+  });
 
 export const useCreateServer = () => {
   const queryClient = useQueryClient();

@@ -87,3 +87,25 @@ export const useCreatePost = () => {
     },
   });
 };
+
+export const useDeletePost = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (postId: string) => {
+      const res = await apiClient.delete(`posts/${postId}`);
+      return res.data;
+    },
+    onSuccess: async () => {
+      toast.success("Post deleted");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["getallposts"] }),
+        queryClient.invalidateQueries({ queryKey: ["current-user-profile"] }),
+        queryClient.invalidateQueries({ queryKey: ["public-user-profile"] }),
+      ]);
+    },
+    onError: async (err: AxiosError) => {
+      const errorMessage = (err.response?.data as ResponseMessage)?.message || err.message;
+      toast.error(errorMessage);
+    },
+  });
+};

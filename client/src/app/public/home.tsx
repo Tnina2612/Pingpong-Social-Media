@@ -23,6 +23,8 @@ import {
   Waves,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { BrandMark } from "@/components/ui/brand-mark";
+import { useDocumentTitle } from "@/hooks";
 import { useStorageNotice } from "@/hooks/useStorageNotice";
 
 const colors = {
@@ -40,34 +42,34 @@ type Feature = {
   preview: "feed" | "channel" | "audio";
 };
 
-const metrics = [
-  ["250K+", "Daily Conversations", "Real-time sync exchanges", colors.primary],
-  ["12,000+", "Active Circles", "From tech to street culture", colors.secondary],
-  ["99.98%", "Uptime Reliability", "Global low-latency edge", colors.tertiary],
-  ["48ms", "Spatial Audio Latency", "Natural voice cadence", colors.ink],
+const highlights = [
+  ["For You", "Personalized feed", "Ranked by your interests and activity", colors.primary],
+  ["Channels", "Community servers", "Text and voice channels with roles", colors.secondary],
+  ["Live", "Voice & video rooms", "Screen sharing and active speakers", colors.tertiary],
+  ["Real-time", "Messages & alerts", "Direct messages and notifications", colors.ink],
 ] as const;
 
 const features: Feature[] = [
   {
-    title: "Infinite Feed, Zero Algorithmic Clutter",
+    title: "A Feed That Learns What You Like",
     description:
-      "Chronological feeds shaped by authentic creator circles. High-resolution multi-aspect galleries, nested conversational threads, and zero dark patterns.",
+      "Switch between a For You feed ranked by your interests and a Following feed from your circle. Share text, images, and video, then talk it through in threaded comments.",
     icon: GalleryVerticalEnd,
     accent: colors.primary,
     preview: "feed",
   },
   {
-    title: "Real-Time Spaces & Channel Trees",
+    title: "Community Servers & Channels",
     description:
-      "Discord-level community depth meets high-end web minimalism. Structured channels, instant reactions, search-indexed archives, and role hierarchies.",
+      "Create communities with text and voice channels, roles, and moderation tools. Messages, replies, and reactions arrive in real time.",
     icon: MessageCircle,
     accent: colors.secondary,
     preview: "channel",
   },
   {
-    title: "Spatial Voice & Video Hangouts",
+    title: "Voice & Video Rooms",
     description:
-      "Drop in and out effortlessly without calendar invites or awkward links. Enjoy 4K peer screen sharing, directional spatial audio, and seamless video stages.",
+      "Drop in without calendar invites or links. Talk, turn on your camera, share your screen, and always see who is speaking.",
     icon: Waves,
     accent: colors.tertiary,
     preview: "audio",
@@ -400,9 +402,13 @@ function StageSidebar() {
 
 function ProductPreview() {
   return (
+    // Illustrative product mock-up: hidden from assistive technology and keyboard focus
+    // because its controls are decorative.
     <div
+      aria-hidden="true"
       className="relative mt-16 w-full max-w-5xl rounded-3xl bg-[#eff4ff] p-3 shadow-2xl md:p-5 lg:h-[812px]"
       id="preview"
+      inert
     >
       <div className="relative flex min-h-[520px] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm md:flex-row lg:h-full">
         <WorkspaceSidebar />
@@ -422,14 +428,14 @@ function FeaturePreview({ type }: { type: Feature["preview"] }) {
             1
           </div>
           <span className="text-[16px] leading-6 font-semibold text-[#0b1c30]">
-            Chronological Dispatch
+            For You ranking
           </span>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#dce9ff]">
           <div className="h-full w-4/5 rounded-full bg-[#3525cd]" />
         </div>
         <span className="text-[11px] leading-[14px] font-semibold text-[#464555]">
-          100% human-driven curation stream
+          Tuned to the topics you choose
         </span>
       </div>
     );
@@ -443,11 +449,11 @@ function FeaturePreview({ type }: { type: Feature["preview"] }) {
             #engineering-vault
           </span>
           <span className="rounded-full bg-[#005338]/10 px-2 py-0.5 text-[11px] leading-[14px] font-bold text-[#005338]">
-            SYNCED
+            LIVE
           </span>
         </div>
         <div className="flex items-center gap-2 text-[13px] leading-[18px] text-[#464555]">
-          <Bolt className="size-4 text-[#fd6a49]" /> Ultra-fast keypress dispatch
+          <Bolt className="size-4 text-[#fd6a49]" /> Messages delivered in real time
         </div>
       </div>
     );
@@ -460,9 +466,9 @@ function FeaturePreview({ type }: { type: Feature["preview"] }) {
           <Volume2 className="size-[18px]" />
         </div>
         <div>
-          <div className="text-[16px] leading-6 font-semibold text-[#0b1c30]">Spatial Engine</div>
+          <div className="text-[16px] leading-6 font-semibold text-[#0b1c30]">Active speaker</div>
           <div className="text-[11px] leading-[14px] font-semibold text-[#005338]">
-            360° Headphone Mapping
+            Highlights who is talking
           </div>
         </div>
       </div>
@@ -473,7 +479,7 @@ function FeaturePreview({ type }: { type: Feature["preview"] }) {
 
 function Features() {
   return (
-    <section className="w-full bg-[#f8f9ff] px-8 py-20">
+    <section className="w-full scroll-mt-6 bg-[#f8f9ff] px-4 py-20 sm:px-8" id="features">
       <div className="mx-auto flex max-w-6xl flex-col gap-12">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -518,29 +524,31 @@ function Features() {
 }
 
 export const Home = () => {
+  useDocumentTitle();
   const openStorageDetails = useStorageNotice((state) => state.openDetails);
 
   return (
     <main className="min-h-screen w-full bg-[#f8f9ff] p-5 font-[DM_Sans] text-[#0b1c30]">
       <div className="flex w-full flex-col">
-        <div className="flex w-full items-center justify-center bg-[#eff4ff] px-8 py-2.5">
-          <div className="flex items-center gap-2 text-[12px] leading-4 font-semibold">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fd6a49] px-2.5 py-0.5 text-[11px] leading-[14px] text-white">
-              <span className="size-1.5 animate-ping rounded-full bg-[#f8f9ff]" /> v2.4 Released
-            </span>
-            <span className="text-[#464555]">
-              Spatial Audio 2.0 & Unified Canvas feeds are now live.
-            </span>
-            <a
-              className="inline-flex items-center gap-0.5 text-[16px] leading-6 font-semibold text-[#3525cd] transition-colors hover:text-[#4f46e5]"
-              href="#preview"
+        <header className="flex w-full items-center justify-between gap-2 rounded-2xl bg-white/70 px-3 py-3 shadow-sm backdrop-blur sm:gap-4 sm:px-6">
+          <BrandMark />
+          <nav aria-label="Account" className="flex items-center gap-1 sm:gap-2">
+            <Link
+              className="inline-flex min-h-10 items-center rounded-full px-3 text-[14px] font-semibold whitespace-nowrap text-[#464555] transition-colors hover:bg-[#eff4ff] hover:text-[#0b1c30] sm:px-4"
+              to="/login"
             >
-              Tour the update <ArrowRight className="size-3.5" />
-            </a>
-          </div>
-        </div>
+              Log in
+            </Link>
+            <Link
+              className="inline-flex min-h-10 items-center rounded-full bg-[#3525cd] px-3 text-[14px] font-semibold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-[#4f46e5] sm:px-4"
+              to="/signup"
+            >
+              Create account
+            </Link>
+          </nav>
+        </header>
 
-        <section className="relative w-full overflow-hidden px-8 pt-10 pb-24">
+        <section className="relative w-full overflow-hidden px-4 pt-10 pb-24 sm:px-8">
           <div className="landing-ambient pointer-events-none absolute top-12 left-1/2 -z-0 h-[340px] w-[720px] -translate-x-1/2 rounded-full bg-linear-to-r from-[#3525cd]/10 via-[#fd6a49]/15 to-[#4f46e5]/10 blur-3xl" />
           <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-[#e5eeff] px-4 py-1.5 shadow-sm">
@@ -557,7 +565,7 @@ export const Home = () => {
               </span>
             </div>
 
-            <h1 className="max-w-4xl text-[56px] leading-[64px] font-bold tracking-[-0.025em] text-[#0b1c30]">
+            <h1 className="max-w-4xl text-[40px] leading-[46px] font-bold tracking-[-0.025em] text-[#0b1c30] sm:text-[56px] sm:leading-[64px]">
               Find your people. <br />
               <span className="bg-linear-to-r from-[#3525cd] via-[#4f46e5] to-[#fd6a49] bg-clip-text text-transparent">
                 Keep the conversation moving.
@@ -578,17 +586,10 @@ export const Home = () => {
                 <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
               </Link>
               <a
-                className="flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-[16px] leading-6 font-semibold text-[#0b1c30] shadow-md transition-all hover:bg-[#eff4ff]"
-                href="#live-communities"
+                className="flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[16px] leading-6 font-semibold text-[#0b1c30] shadow-md transition-all hover:bg-[#eff4ff]"
+                href="#features"
               >
-                <span className="relative flex size-2.5">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#005338] opacity-80" />
-                  <span className="relative inline-flex size-2.5 rounded-full bg-[#005338]" />
-                </span>
-                Explore Live Communities
-                <span className="rounded-full bg-[#dce9ff] px-2 py-0.5 text-[11px] leading-[14px] font-semibold text-[#464555]">
-                  4,820 online
-                </span>
+                See what's inside
               </a>
             </div>
 
@@ -596,9 +597,9 @@ export const Home = () => {
           </div>
         </section>
 
-        <section className="w-full bg-[#eff4ff] px-8 py-12" id="live-communities">
+        <section className="w-full bg-[#eff4ff] px-4 py-12 sm:px-8">
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 text-center md:grid-cols-4">
-            {metrics.map(([value, title, note, color]) => (
+            {highlights.map(([value, title, note, color]) => (
               <div className="flex flex-col items-center" key={value}>
                 <div
                   className="text-[26px] leading-[34px] font-bold tracking-[-0.015em] md:text-[32px] md:leading-10"

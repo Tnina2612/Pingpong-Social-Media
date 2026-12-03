@@ -53,8 +53,10 @@ export interface OnlineUserProps {
 
 export interface ChannelHeaderProps {
   channel: string;
-  description: string;
+  description?: string;
   onToggleMembers?: () => void;
+  /** Opens the channel list drawer on small screens. */
+  onOpenChannels?: () => void;
 }
 
 export const statusClass: Record<UserStatus, string> = {

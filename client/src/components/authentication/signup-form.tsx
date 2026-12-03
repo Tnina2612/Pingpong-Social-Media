@@ -1,30 +1,28 @@
 import {
   ArrowRight,
-  ChevronDown,
   CircleHelp,
   Eye,
   EyeOff,
   Gauge,
-  Globe,
   LockKeyhole,
   Mail,
   Shield,
   ShieldCheck,
-  UserRound,
   Zap,
 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { BrandMark } from "@/components/ui/brand-mark";
 import { useStorageNotice } from "@/hooks/useStorageNotice";
 import { cn } from "@/lib/utils";
 import { useRegister } from "@/services/auth/register";
 import { Spinner } from "../ui/spinner";
 
-const stats = [
-  ["40k+", "Active teams daily"],
-  ["99.98%", "Uptime SLA"],
-  ["<15ms", "Global voice latency"],
+const highlights = [
+  ["Feed", "Ranked by your interests"],
+  ["Rooms", "Voice and video built in"],
+  ["Live", "Messages and notifications"],
 ] as const;
 
 export function GoogleIcon() {
@@ -50,50 +48,30 @@ export function GoogleIcon() {
   );
 }
 
-function Brand() {
-  return (
-    <Link className="group flex items-center gap-2" to="/">
-      <span className="flex h-8 w-8 items-center gap-0.5" aria-hidden="true">
-        <span className="relative h-2 w-2 shrink-0">
-          <span className="absolute left-0 size-2 rounded-full bg-[#4f46e5]" />
-          <span className="absolute left-1.5 size-2 rounded-full bg-[#fd6a49]" />
-          <span className="absolute top-0.5 left-[3px] size-1 rounded-full bg-white" />
-        </span>
-        <span className="ml-1 text-[4px] leading-none font-bold text-[#0b1c30]">Ping...</span>
-      </span>
-      <span className="text-[20px] leading-7 font-semibold tracking-[-0.01em] text-[#0b1c30] transition-colors group-hover:text-[#3525cd]">
-        Pingpong
-      </span>
-    </Link>
-  );
-}
-
 export function AuthHeader() {
+  const { pathname } = useLocation();
+  const isLoginPage = pathname === "/login";
+
   return (
     <header className="fixed top-0 z-50 w-full bg-[#f8f9ff]/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-12">
-        <Brand />
-        <div className="flex items-center gap-4">
-          <button
-            aria-label="Choose language"
-            className="flex cursor-pointer items-center gap-1 rounded-lg bg-[#eff4ff] px-2 py-1.5 text-[12px] leading-4 font-semibold tracking-[0.02em] text-[#464555] transition-colors hover:bg-[#e5eeff] hover:text-[#0b1c30]"
-            type="button"
-          >
-            <Globe className="size-[18px]" />
-            <span>EN</span>
-            <ChevronDown className="size-4" />
-          </button>
+        <BrandMark />
+        <nav aria-label="Account" className="flex items-center gap-2 sm:gap-4">
           <Link
-            className="hidden items-center gap-1 text-[12px] leading-4 font-semibold tracking-[0.02em] text-[#464555] transition-colors hover:text-[#0b1c30] sm:flex"
+            aria-label="Help and support"
+            className="flex min-h-10 items-center gap-1 rounded-full px-2 text-[13px] leading-4 font-semibold text-[#464555] transition-colors hover:text-[#0b1c30]"
             to="/support"
           >
-            <CircleHelp className="size-[18px]" />
-            <span>Help</span>
+            <CircleHelp aria-hidden="true" className="size-[18px]" />
+            <span className="hidden sm:inline">Help</span>
           </Link>
-          <div className="flex size-8 items-center justify-center rounded-full bg-[#3525cd] text-white">
-            <UserRound className="size-[18px]" />
-          </div>
-        </div>
+          <Link
+            className="inline-flex min-h-10 items-center rounded-full bg-[#3525cd] px-4 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-[#4f46e5]"
+            to={isLoginPage ? "/signup" : "/login"}
+          >
+            {isLoginPage ? "Create account" : "Log in"}
+          </Link>
+        </nav>
       </div>
     </header>
   );
@@ -311,12 +289,12 @@ export function ProductProof() {
                 Design Sync Room
               </p>
               <p className="text-[11px] leading-[14px] font-semibold tracking-[0.04em] text-[#464555]">
-                4 members active right now
+                Drop in without scheduling a call
               </p>
             </div>
           </div>
           <span className="rounded-full bg-[#e2dfff] px-2.5 py-1 text-[11px] leading-[14px] font-semibold tracking-[0.04em] text-[#3525cd]">
-            Live voice
+            Voice room
           </span>
         </div>
         <div className="flex h-6 items-center gap-1.5 rounded-lg bg-[#eff4ff] px-3 py-1">
@@ -338,13 +316,13 @@ export function ProductProof() {
             style={{ animationDelay: "200ms" }}
           />
           <span className="ml-auto text-[11px] leading-[14px] font-semibold tracking-[0.04em] text-[#464555]">
-            Spatial audio active
+            Active speaker detection
           </span>
         </div>
       </div>
 
       <div className="flex items-center gap-6 pt-2">
-        {stats.map(([value, label], index) => (
+        {highlights.map(([value, label], index) => (
           <div className="contents" key={value}>
             {index > 0 && <div className="h-8 w-px bg-[#c7c4d8]/40" />}
             <div>
@@ -362,17 +340,17 @@ export function ProductProof() {
       <div className="flex flex-wrap items-center gap-6 border-t border-[#c7c4d8]/40 pt-4 text-[11px] leading-[14px] font-semibold tracking-[0.04em] text-[#464555]">
         <div className="flex items-center gap-1.5">
           <ShieldCheck className="size-4 text-[#006e4b]" />
-          <span>256-bit SSL encryption</span>
+          <span>Encrypted in transit (HTTPS)</span>
         </div>
         <span className="size-1 rounded-full bg-[#c7c4d8]" />
         <div className="flex items-center gap-1.5">
           <Gauge className="size-4 text-[#3525cd]" />
-          <span>Instant workspace activation</span>
+          <span>Email-verified accounts</span>
         </div>
         <span className="size-1 rounded-full bg-[#c7c4d8]" />
         <div className="flex items-center gap-1.5">
           <Shield className="size-4 text-[#464555]" />
-          <span>GDPR & SOC-2 aligned</span>
+          <span>HTTP-only session cookies</span>
         </div>
       </div>
     </aside>

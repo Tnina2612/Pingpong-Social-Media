@@ -1,18 +1,13 @@
-import { AudioLines, Headphones, Lock, Mic, MicOff, Plus } from "lucide-react";
+import { AudioLines, Mic, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import fallbackAvatar from "@/assets/avatar.png";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import { useVoiceStore } from "@/hooks/useVoiceStore";
 import { useCreateChannel, useGetAllChannel } from "@/services/chat";
 import type { Channel, CreateChannelProps } from "@/types";
 import { joinVoice, leaveVoice } from "@/utils/signaling";
-
-const previewMembers = [
-  { id: "elena", username: "Elena R.", avatar: "https://i.pravatar.cc/64?img=47", speaking: true },
-  { id: "marcus", username: "Marcus Chen", avatar: "https://i.pravatar.cc/64?img=12" },
-  { id: "sophia", username: "Sophia Lin", avatar: "https://i.pravatar.cc/64?img=32", muted: true },
-];
 
 interface Props {
   serverId: string;
@@ -28,6 +23,9 @@ export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
   const participantsByChannel = useVoiceStore((state) => state.participantsByChannel);
   const activeSpeakers = useVoiceStore((state) => state.activeSpeaker);
   const voiceChannels = channels.filter((channel) => channel.type === "VOICE");
+  const activeRoomCount = voiceChannels.filter(
+    (channel) => (participantsByChannel[channel.id]?.length ?? 0) > 0,
+  ).length;
 
   const handleCreate = () => {
     if (!channelName.trim()) return;
@@ -77,11 +75,12 @@ export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
         </p>
         <span className="flex items-center gap-1.5">
           <span className="text-[11px] font-semibold text-[#006e4b] uppercase">
-            {voiceChannels.length > 0 ? "3 Active" : "No Active"}
+            {activeRoomCount > 0 ? `${activeRoomCount} active` : "None active"}
           </span>
           <button
             type="button"
             onClick={() => setIsCreating(true)}
+            aria-label="Create voice room"
             title="Create voice room"
             className="text-[#777587] transition-colors hover:text-[#0b1c30]"
           >
@@ -98,16 +97,15 @@ export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
             <Skeleton className="h-4 w-24" />
           </div>
         ) : voiceChannels.length > 0 ? (
-          voiceChannels.map((channel, index) => {
+          voiceChannels.map((channel) => {
             const liveParticipants = participantsByChannel[channel.id] || [];
-            const members =
-              liveParticipants.length > 0 ? liveParticipants : index === 0 ? previewMembers : [];
+            const members = liveParticipants;
             const speakingIds = activeSpeakers[channel.id] || [];
 
             return (
               <div
                 key={channel.id}
-                className={index === 0 ? "rounded-xl bg-[#eff4ff] p-1 shadow-sm" : ""}
+                className={members.length > 0 ? "rounded-xl bg-[#eff4ff] p-1 shadow-sm" : ""}
               >
                 <button
                   type="button"
@@ -118,7 +116,7 @@ export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
                     <Mic className="size-[18px] text-[#006e4b]" />
                     {channel.name}
                   </span>
-                  {index === 0 && (
+                  {members.length > 0 && (
                     <span className="rounded-full bg-[#6ffbbe] px-1.5 py-0.5 text-[11px] font-bold text-[#002113]">
                       LIVE
                     </span>
@@ -128,9 +126,7 @@ export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
                 {members.length > 0 && (
                   <div className="space-y-1 pt-1 pr-1 pb-1 pl-6">
                     {members.map((member) => {
-                      const speaking =
-                        "speaking" in member ? member.speaking : speakingIds.includes(member.id);
-                      const muted = "muted" in member && member.muted;
+                      const speaking = speakingIds.includes(member.id);
                       return (
                         <div
                           key={member.id}
@@ -141,7 +137,7 @@ export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
                           <span className="flex min-w-0 items-center gap-2">
                             <span className="relative">
                               <img
-                                src={member.avatar || "/default.png"}
+                                src={member.avatar || fallbackAvatar}
                                 alt=""
                                 className="size-5 rounded-full object-cover"
                               />
@@ -153,8 +149,6 @@ export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
                           </span>
                           {speaking ? (
                             <AudioLines className="size-3.5 text-[#006e4b]" />
-                          ) : muted ? (
-                            <MicOff className="size-3.5 text-[#777587]" />
                           ) : (
                             <Mic className="size-3.5 text-[#777587]" />
                           )}
@@ -202,17 +196,6 @@ export const AudioChannel = ({ serverId, onOpenChannel }: Props) => {
             </div>
           </div>
         )}
-
-        <button
-          type="button"
-          className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[14px] text-[#464555] transition-colors hover:bg-[#dce9ff]"
-        >
-          <span className="flex items-center gap-2">
-            <Headphones className="size-[18px] text-[#777587]" />
-            Focus & Work
-          </span>
-          <Lock className="size-4 text-[#777587]" />
-        </button>
       </div>
     </section>
   );

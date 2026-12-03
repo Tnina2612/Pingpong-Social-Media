@@ -98,3 +98,35 @@ describe("UsersService.deleteMe", () => {
     expect(pipeline.del).toHaveBeenCalledWith("feed:friend-2:v1");
   });
 });
+
+describe("UsersService.getMe", () => {
+  const prisma = {
+    user: { findUnique: jest.fn() },
+    friendship: { findMany: jest.fn() },
+  };
+  let service: UsersService;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    service = new UsersService({} as never, prisma as never, {} as never);
+  });
+
+  it("counts each community once, including communities the user owns", async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      id: "user-1",
+      username: "alex",
+      email: "alex@example.com",
+      avatar: null,
+      bio: null,
+      createdAt: new Date("2026-01-01"),
+      selectedCategories: ["music"],
+      // One owned server plus one joined server: two memberships.
+      _count: { posts: 3, memberships: 2, sentRequests: 1, receivedRequests: 1 },
+    });
+    prisma.friendship.findMany.mockResolvedValue([]);
+
+    const profile = await service.getMe("user-1");
+
+    expect(profile.stats).toEqual({ postCount: 3, friendCount: 2, communityCount: 2 });
+  });
+});

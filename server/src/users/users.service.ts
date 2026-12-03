@@ -203,7 +203,6 @@ export class UsersService {
           select: {
             posts: true,
             memberships: true,
-            ownedServers: true,
             sentRequests: { where: { status: "ACCEPTED" } },
             receivedRequests: { where: { status: "ACCEPTED" } },
           },
@@ -244,7 +243,8 @@ export class UsersService {
       stats: {
         postCount: user._count.posts,
         friendCount: totalFriends,
-        communityCount: user._count.memberships + user._count.ownedServers,
+        // Owners are also members of their servers, so memberships already include them.
+        communityCount: user._count.memberships,
       },
       topCollaborators,
     };

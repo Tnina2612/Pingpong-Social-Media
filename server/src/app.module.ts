@@ -11,9 +11,11 @@ import { AuthModule } from "./auth/auth.module";
 import { ChannelModule } from "./channel/channel.module";
 import { CloudinaryModule } from "./cloudinary/cloudinary.module";
 import { CommentsModule } from "./comments/comments.module";
+import { validateEnvironment } from "./config/environment.validation";
 import { DirectMessagesModule } from "./direct-messages/direct-messages.module";
 import { FeedModule } from "./feed/feed.module";
 import { FriendshipsModule } from "./friendships/friendships.module";
+import { HealthModule } from "./health/health.module";
 import { LikesModule } from "./likes/likes.module";
 import { MediasoupModule } from "./mediasoup/mediasoup.module";
 import { MediasoupService } from "./mediasoup/mediasoup.service";
@@ -38,6 +40,7 @@ const nodeEnvironment = process.env.NODE_ENV || "development";
     ConfigModule.forRoot({
       envFilePath: [`.env.${nodeEnvironment}.local`, `.env.${nodeEnvironment}`],
       isGlobal: true,
+      validate: validateEnvironment,
     }),
     // Global rate limiting: 60 requests per 60-second window per IP
     ThrottlerModule.forRoot([
@@ -47,6 +50,7 @@ const nodeEnvironment = process.env.NODE_ENV || "development";
       },
     ]),
     ScheduleModule.forRoot(),
+    HealthModule,
     SampleModule,
     AdminModule,
     AuthModule,

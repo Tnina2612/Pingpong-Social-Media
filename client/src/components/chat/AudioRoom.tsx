@@ -269,7 +269,7 @@ export const AudioRoom = ({ channel, serverId: _serverId, onLeave }: Props) => {
   if (!activeUser) return null;
 
   return (
-    <main className="relative flex min-w-0 flex-1 flex-col gap-3 overflow-hidden bg-[#f8f9ff] p-3 pb-[76px] lg:p-4 lg:pb-[76px]">
+    <section className="relative flex min-w-0 flex-1 flex-col gap-3 overflow-hidden bg-[#f8f9ff] p-3 pb-[76px] lg:p-4 lg:pb-[76px]">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e2dfff] text-[#3525cd]">
@@ -485,6 +485,6 @@ export const AudioRoom = ({ channel, serverId: _serverId, onLeave }: Props) => {
           <PhoneOff className="size-[18px]" /> <span className="hidden sm:inline">Leave</span>
         </button>
       </div>
-    </main>
+    </section>
   );
 };

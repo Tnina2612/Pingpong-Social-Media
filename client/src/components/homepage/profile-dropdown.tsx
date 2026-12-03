@@ -5,7 +5,6 @@ import {
   Loader2,
   LogOut,
   MessageSquareWarning,
-  MoonStar,
   Settings,
   UserRound,
 } from "lucide-react";
@@ -21,7 +20,6 @@ const menuActions = [
   { label: "Settings and privacy", icon: Settings, href: "/homepage/settings" },
   { label: "Help and support", icon: CircleHelp, href: "/support" },
   { label: "Incident report", icon: MessageSquareWarning, action: "feedback" },
-  { label: "Display and accessibility", icon: MoonStar, action: "display", hasSubmenu: true },
 ] as const;
 
 export const ProfileDropdown = () => {
@@ -159,9 +157,6 @@ export const ProfileDropdown = () => {
                   <span className="min-w-0 flex-1">
                     <span className="block">{item.label}</span>
                   </span>
-                  {"hasSubmenu" in item && item.hasSubmenu && (
-                    <ChevronRight className="size-4 text-[#777587] transition-transform group-hover:translate-x-0.5" />
-                  )}
                 </button>
               );
             })}

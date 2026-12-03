@@ -1,7 +1,7 @@
 import { PostSkeleton } from "@/components/homepage/post-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const ProfilePageSkeleton = ({ viewerBar = false }: { viewerBar?: boolean }) => (
+export const ProfilePageSkeleton = () => (
   <div
     aria-busy="true"
     aria-label="Loading profile"
@@ -9,12 +9,6 @@ export const ProfilePageSkeleton = ({ viewerBar = false }: { viewerBar?: boolean
     role="status"
   >
     <span className="sr-only">Loading profile…</span>
-    {viewerBar && (
-      <div className="flex h-11 items-center justify-between bg-[#dce9ff] px-5">
-        <Skeleton className="h-4 w-56 bg-white/70" />
-        <Skeleton className="h-7 w-36 rounded-full bg-white/80" />
-      </div>
-    )}
     <div className="mx-auto w-full max-w-[1400px] px-4 py-4 sm:px-5">
       <section className="mb-6 overflow-hidden rounded-2xl bg-white shadow-sm">
         <Skeleton className="h-48 w-full rounded-none sm:h-64 md:h-72" />
@@ -56,7 +50,7 @@ export const ProfilePageSkeleton = ({ viewerBar = false }: { viewerBar?: boolean
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-8">
           <div className="flex gap-2 overflow-hidden rounded-2xl bg-white p-2 shadow-sm">
-            {["w-36", "w-32", "w-36", "w-28"].map((width) => (
+            {["w-28", "w-24"].map((width) => (
               <Skeleton className={`h-9 shrink-0 rounded-xl ${width}`} key={width} />
             ))}
           </div>

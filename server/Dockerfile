@@ -23,7 +23,8 @@ FROM build-base AS dependencies
 
 COPY --chown=node:node package.json package-lock.json ./
 USER node
-RUN npm ci
+# The checksum lets docker-compose.yml detect a stale node_modules volume.
+RUN npm ci && sha256sum package-lock.json > node_modules/.package-lock.sha256
 
 COPY --chown=node:node . .
 RUN npx prisma generate

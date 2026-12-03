@@ -24,6 +24,9 @@ import { DeleteAttachmentDto } from "./dto";
 import { UploadResponseDto } from "./response";
 import { UploadService } from "./upload.service";
 
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_ATTACHMENTS = 10;
+
 @ApiTags("Media Uploading")
 @ApiBearerAuth()
 @Controller("upload")
@@ -66,14 +69,13 @@ export class UploadController {
     description: "Unauthorized - invalid or missing token",
   })
   @Post()
-  @UseInterceptors(FileInterceptor("file")) // 'file' is the field name in form-data
+  // Multer enforces the limit while streaming, so oversized uploads are rejected before they
+  // are fully buffered in memory. 'file' is the field name in form-data.
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 } }))
   async uploadAttachment(
     @UploadedFile(
       new ParseFilePipe({
-        validators: [
-          // Limit size to 10MB (adjust as needed)
-          new MaxFileSizeValidator({ maxSize: 10 * 1024 * 1024 }),
-        ],
+        validators: [new MaxFileSizeValidator({ maxSize: MAX_UPLOAD_BYTES })],
       }),
     )
     file: Express.Multer.File,
@@ -83,14 +85,19 @@ export class UploadController {
 
   //POST api/upload/attachments
   @Post("attachments")
-  @UseInterceptors(FilesInterceptor("files", 10))
+  @UseInterceptors(
+    FilesInterceptor("files", MAX_ATTACHMENTS, {
+      limits: { fileSize: MAX_UPLOAD_BYTES, files: MAX_ATTACHMENTS },
+    }),
+  )
   async uploadFiles(@UploadedFiles() files: Express.Multer.File[]) {
     return Promise.all(files.map((file) => this.uploadService.uploadAttachment(file)));
   }
   // DELETE /api/upload
   @ApiOperation({
     summary: "Delete media file",
-    description: "Deletes a previously uploaded file from Cloudinary using its public ID",
+    description:
+      "Deletes an upload that has not been attached to a post, message, or server yet, using its public ID",
   })
   @ApiBody({
     description: "Public ID of the file to delete",
@@ -106,7 +113,7 @@ export class UploadController {
   })
   @ApiResponse({
     status: 404,
-    description: "File not found",
+    description: "Upload not found or already attached",
   })
   @ApiResponse({
     status: 401,
@@ -114,6 +121,6 @@ export class UploadController {
   })
   @Delete()
   async deleteAttachment(@Body() dto: DeleteAttachmentDto) {
-    return this.uploadService.deleteAttachment(dto);
+    return this.uploadService.deleteTemporaryAttachment(dto);
   }
 }

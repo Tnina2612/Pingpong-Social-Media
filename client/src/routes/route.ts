@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/react";
 import { createBrowserRouter, redirect } from "react-router-dom";
 import { useAuthUser } from "@/hooks";
 import { ErrorPage } from "../errors/error-page";
+import { NotFoundPage } from "../errors/not-found-page";
 
 const requireAuthLoader = () => {
   const { accessToken } = useAuthUser.getState();
@@ -185,6 +186,12 @@ export const appRouter = createSentryBrowserRouter([
       const { OAuthCallback } = await import("../components/authentication/oauth-callback");
       return { Component: OAuthCallback };
     },
+    ErrorBoundary: ErrorPage,
+  },
+  {
+    // The error page already bundles the not-found screen, so it is not lazy-loaded.
+    path: "*",
+    Component: NotFoundPage,
     ErrorBoundary: ErrorPage,
   },
 ]);

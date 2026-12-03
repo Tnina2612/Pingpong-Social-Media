@@ -93,16 +93,15 @@ export class AuthService {
         email: dto.email,
       },
     });
-    if (!user) {
-      throw new ForbiddenException("Invalid credentials");
+    // Unknown emails and wrong passwords share one response so the endpoint cannot be used to
+    // discover which addresses have accounts. Activation status is revealed only after the
+    // password matches, which the client needs to route the user to OTP verification.
+    const match = user ? await bcrypt.compare(dto.password, user.password) : false;
+    if (!user || !match) {
+      throw new ForbiddenException("Invalid email or password");
     }
     if (!user.isActivated) {
       throw new ForbiddenException("Email is not activated");
-    }
-
-    const match = await bcrypt.compare(dto.password, user.password);
-    if (!match) {
-      throw new ForbiddenException("Password is incorrect");
     }
 
     const tokens = await this.signToken(user.id, user.email, user.role);

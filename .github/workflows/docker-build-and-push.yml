@@ -41,6 +41,7 @@ jobs:
               VITE_SENTRY_ENVIRONMENT=production
               VITE_SENTRY_RELEASE=sha-${{ github.sha }}
               VITE_SENTRY_TRACES_SAMPLE_RATE=${{ vars.VITE_SENTRY_TRACES_SAMPLE_RATE || '0.1' }}
+              VITE_PUBLIC_SITE_URL=${{ vars.VITE_PUBLIC_SITE_URL }}
           - service: ml-worker
             image: pingpong-ml-worker
             context: ./ml-worker

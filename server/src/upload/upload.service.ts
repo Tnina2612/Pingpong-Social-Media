@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from "@nestjs/common";
 import { AttachmentStatus, AttachmentType } from "@prisma/client";
 import { CloudinaryService } from "src/cloudinary/cloudinary.service";
 import { PrismaService } from "src/prisma/prisma.service";
@@ -47,6 +52,25 @@ export class UploadService {
     } catch (error) {
       throw new InternalServerErrorException("Failed to upload media");
     }
+  }
+
+  /**
+   * Deletes an upload that has not been attached to a post, message, or server yet.
+   * Attached media is removed only through its owner's post, message, or server deletion
+   * flows, so knowing a public ID (visible in media URLs) is not enough to delete it.
+   */
+  async deleteTemporaryAttachment(dto: DeleteAttachmentDto) {
+    const attachment = await this.prisma.attachment.findFirst({
+      where: { publicId: dto.publicId, status: AttachmentStatus.TEMP },
+    });
+    if (!attachment) throw new NotFoundException("Upload not found or already in use");
+
+    const result = await this.deleteAttachment({
+      publicId: attachment.publicId,
+      attachmentType: attachment.type,
+    });
+    await this.prisma.attachment.delete({ where: { id: attachment.id } });
+    return result;
   }
 
   async deleteAttachment(dto: DeleteAttachmentDto) {

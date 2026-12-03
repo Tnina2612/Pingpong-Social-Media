@@ -72,7 +72,11 @@ MEDIASOUP_MIN_PORT=40000
 MEDIASOUP_MAX_PORT=40100
 ```
 
-Set strong, independent JWT secrets and real database, Redis, Cloudinary, mail, OAuth, and Sentry credentials. Keep all `.env.production` files mode `600` and outside Git.
+Set strong, independent JWT secrets (for example `openssl rand -base64 48` for each) and real database, Redis, Cloudinary, mail, OAuth, and Sentry credentials. Keep all `.env.production` files mode `600` and outside Git. The API validates this configuration at startup and exits with a list of problems if a required value is missing, still a placeholder, or a JWT secret is shorter than 32 characters.
+
+Interactive API docs at `/api/docs` are off in production. Set `ENABLE_API_DOCS=true` only temporarily and only if you are comfortable exposing the API surface.
+
+`TRUST_PROXY` is set to `2` in `docker-compose.prod.yml` because requests pass through Caddy and then Nginx before reaching the API; rate limiting relies on it to see real client addresses. If you add another proxy or CDN in front of Caddy, increase it to `3` (or set it to that proxy's address ranges).
 
 For the bundled database, keep `DATABASE_URL` and `SQLALCHEMY_DB_URL` pointed at `postgres`, and Redis URLs pointed at `redis`. When moving to managed services, use TLS-enabled provider URLs and remove the unused local database or Redis service from a private deployment override.
 
@@ -83,7 +87,7 @@ Configure these GitHub repository secrets:
 - `DOCKER_USERNAME`
 - `DOCKER_PASSWORD` (prefer a scoped Docker Hub access token)
 
-Optionally configure the public repository variables `VITE_SENTRY_DSN` and `VITE_SENTRY_TRACES_SAMPLE_RATE`. Push to `main` or manually run **Docker Build and Push**. Wait for all four images—server, migration, client, and ML worker—to publish successfully, then copy the `sha-*` tag from the workflow summary into `.env.production`.
+Configure the public repository variable `VITE_PUBLIC_SITE_URL` (for example `https://pingpong.example.org`) so the client build includes canonical, social-sharing, and sitemap URLs, and optionally `VITE_SENTRY_DSN` and `VITE_SENTRY_TRACES_SAMPLE_RATE`. Push to `main` or manually run **Docker Build and Push**. Wait for all four images—server, migration, client, and ML worker—to publish successfully, then copy the `sha-*` tag from the workflow summary into `.env.production`.
 
 On the VM:
 
@@ -104,7 +108,7 @@ docker compose --env-file .env.production -f docker-compose.prod.yml logs migrat
 
 Verify all of these from outside the cloud network:
 
-1. `https://<APP_DOMAIN>` has a trusted certificate and HTTP redirects to HTTPS.
+1. `https://<APP_DOMAIN>` has a trusted certificate, HTTP redirects to HTTPS, and `https://<APP_DOMAIN>/api/health` returns `{"status":"ok",...}`.
 2. Registration, login, token refresh, OAuth callback, uploads, and API requests work.
 3. Socket.IO messages and notifications work through the HTTPS origin.
 4. Voice/video works between clients on different networks, including a mobile network. This validates the announced media address and UDP rules.
@@ -113,7 +117,15 @@ Verify all of these from outside the cloud network:
 
 ## 7. Back up and roll back
 
-Schedule encrypted PostgreSQL backups outside the VM and test a restore. Snapshot the persistent disk as a second layer, but do not treat an untested volume snapshot as the only database backup.
+`scripts/backup-db.sh` writes a verified, compressed `pg_dump` archive to `backups/` and deletes archives older than `BACKUP_RETENTION_DAYS` (default 14). Schedule it and copy the results off the VM, for example with cron and `rclone`:
+
+```cron
+15 3 * * * cd /srv/pingpong && ./scripts/backup-db.sh && rclone copy backups remote:pingpong-backups
+```
+
+Test restores regularly. `scripts/restore-db.sh <file>` stops the API and ML worker, restores the archive, and starts them again; it asks for confirmation (or `PINGPONG_CONFIRM_RESTORE=production` in non-interactive use). Snapshot the persistent disk as a second layer, but do not treat an untested volume snapshot as the only database backup.
+
+Add an external uptime check on `https://<APP_DOMAIN>/api/health` so you are alerted when the API, database, or Redis becomes unavailable. Container logs are rotated automatically (10 MB × 5 files per container).
 
 To roll back application code, set `IMAGE_TAG` to the previous successful `sha-*` release and run `./scripts/prod.sh` again. Database migrations must remain backward-compatible with the previous application during a rollback. Back up the database before destructive migrations.
 

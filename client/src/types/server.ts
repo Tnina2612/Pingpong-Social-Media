@@ -8,3 +8,12 @@ export interface ServerType {
   name: string;
   iconUrl?: string;
 }
+
+export interface ServerMember {
+  id: string;
+  nickname?: string | null;
+  joinedAt: string;
+  isOwner: boolean;
+  user: { id: string; username: string; avatar?: string | null };
+  roles: Array<{ id: string; name: string; color: string }>;
+}

@@ -1,18 +1,6 @@
-import {
-  CheckCheck,
-  Code2,
-  Image,
-  Info,
-  Mic,
-  Paperclip,
-  Phone,
-  Search,
-  Send,
-  Settings2,
-  Smile,
-  Video,
-} from "lucide-react";
+import { ArrowLeft, CheckCheck, Info, Send } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DirectMessage, DirectMessageUser } from "@/types/direct-message";
@@ -28,6 +16,10 @@ interface Props {
   onTyping: (typing: boolean) => void;
   onToggleDetails: () => void;
   onCompose: () => void;
+  /** Returns to the conversation list on small screens. */
+  onBack: () => void;
+  /** Below the lg breakpoint only one pane is shown at a time. */
+  mobileVisible: boolean;
 }
 
 const messageTime = (dateString: string) =>
@@ -98,42 +90,9 @@ const MessageRow = ({
             />
           )}
         </div>
-        {!message.deleted && message.content?.toLowerCase().includes("token values") && (
-          <div className="mt-1 w-80 rounded-2xl bg-white p-3.5 text-[#0b1c30] shadow-md">
-            <div className="-mx-3.5 -mt-3.5 mb-2 flex items-center justify-between rounded-t-2xl bg-[#eff4ff]/50 p-3 pb-2">
-              <span className="flex items-center gap-2 text-[16px] leading-6 font-bold">
-                <Settings2 className="size-[18px] text-[#3525cd]" /> Kinetic Physics v2.4
-              </span>
-              <span className="rounded bg-[#e5eeff] px-2 py-0.5 text-[11px] leading-[14px] font-semibold text-[#464555]">
-                Tokens
-              </span>
-            </div>
-            <div className="space-y-2 text-[13px] leading-[18px]">
-              {[
-                ["spring-stiffness", "340"],
-                ["spring-damping", "0.85"],
-                ["mass", "1.12"],
-              ].map(([name, value]) => (
-                <div
-                  key={name}
-                  className="flex items-center justify-between rounded bg-[#eff4ff] p-1.5 font-mono"
-                >
-                  <span className="text-[#464555]">{name}</span>
-                  <span className="font-semibold">{value}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 flex items-center justify-between pt-2 text-[11px] leading-[14px] text-[#464555]">
-              <span>Updated in Figma token studio</span>
-              <button type="button" className="font-semibold text-[#3525cd] hover:underline">
-                Inspect ↗
-              </button>
-            </div>
-          </div>
-        )}
         {isMine && (
           <span className="mr-1 flex items-center gap-1 text-[11px] leading-[14px] text-[#464555]">
-            Delivered <CheckCheck className="size-3.5 text-[#3525cd]" />
+            Sent <CheckCheck aria-hidden="true" className="size-3.5 text-[#3525cd]" />
           </span>
         )}
       </div>
@@ -152,6 +111,8 @@ export const ConversationStage = ({
   onTyping,
   onToggleDetails,
   onCompose,
+  onBack,
+  mobileVisible,
 }: Props) => {
   const [content, setContent] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
@@ -179,7 +140,9 @@ export const ConversationStage = ({
 
   if (!participant && isLoading) {
     return (
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-sm">
+      <section
+        className={`${mobileVisible ? "flex" : "hidden"} min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-sm lg:flex`}
+      >
         <div className="flex h-16 items-center gap-3 border-b border-[#e5eeff] px-4">
           <Skeleton className="size-10 rounded-full" />
           <div className="space-y-2">
@@ -193,20 +156,22 @@ export const ConversationStage = ({
         <div className="p-3">
           <Skeleton className="h-20 w-full rounded-2xl" />
         </div>
-      </main>
+      </section>
     );
   }
 
   if (!participant) {
     return (
-      <main className="flex min-w-0 flex-1 items-center justify-center rounded-2xl bg-white shadow-sm">
+      <section
+        className={`${mobileVisible ? "flex" : "hidden"} min-w-0 flex-1 items-center justify-center rounded-2xl bg-white shadow-sm lg:flex`}
+      >
         <div className="max-w-sm px-6 text-center">
           <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#e2dfff] text-[#3525cd]">
             <Send className="size-7" />
           </div>
           <h2 className="mt-4 text-[20px] leading-7 font-bold text-[#0b1c30]">Your messages</h2>
           <p className="mt-1 text-[14px] leading-[22px] text-[#777587]">
-            Select a conversation to continue pinging.
+            Select a conversation or start a new one.
           </p>
           <button
             type="button"
@@ -216,68 +181,50 @@ export const ConversationStage = ({
             Start a message
           </button>
         </div>
-      </main>
+      </section>
     );
   }
 
   const handle = `@${participant.username.toLowerCase().replace(/\s+/g, "_")}`;
 
   return (
-    <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-sm">
-      <div className="z-10 flex h-16 shrink-0 items-center justify-between bg-white/90 px-4 shadow-[0_1px_4px_rgba(0,0,0,0.02)] backdrop-blur-md">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="relative shrink-0">
+    <section
+      className={`${mobileVisible ? "flex" : "hidden"} relative min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-sm lg:flex`}
+    >
+      <div className="z-10 flex h-16 shrink-0 items-center justify-between bg-white/90 px-2 shadow-[0_1px_4px_rgba(0,0,0,0.02)] backdrop-blur-md sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to conversations"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#464555] transition-colors hover:bg-[#eff4ff] lg:hidden"
+          >
+            <ArrowLeft className="size-5" />
+          </button>
+          <Link
+            to={`/homepage/profile/${participant.id}`}
+            className="flex min-w-0 items-center gap-3 rounded-xl"
+          >
             <img
               src={participant.avatar || fallbackAvatar}
-              alt={participant.username}
-              className="size-10 rounded-full object-cover"
+              alt=""
+              className="size-10 shrink-0 rounded-full object-cover"
             />
-            <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-[#4edea3] ring-2 ring-white" />
-          </span>
-          <span className="flex min-w-0 flex-col">
-            <span className="flex items-center gap-2">
+            <span className="flex min-w-0 flex-col">
               <h2 className="truncate text-[16px] leading-6 font-bold text-[#0b1c30]">
                 {participant.username}
               </h2>
-              <span className="rounded bg-[#eff4ff] px-1.5 py-0.5 text-[11px] leading-[14px] text-[#777587]">
-                {handle}
-              </span>
+              <span className="truncate text-[12px] leading-4 text-[#777587]">{handle}</span>
             </span>
-            <span className="flex items-center gap-1.5 truncate text-[13px] leading-[18px] text-[#464555]">
-              <span className="size-1.5 rounded-full bg-[#4edea3]" /> Active now
-            </span>
-          </span>
+          </Link>
         </div>
 
         <div className="flex items-center gap-1 text-[#464555]">
           <button
             type="button"
-            aria-label={`Start audio call with ${participant.username}`}
-            className="flex rounded-full p-2 transition-colors hover:bg-[#eff4ff] hover:text-[#3525cd]"
-          >
-            <Phone className="size-5" />
-          </button>
-          <button
-            type="button"
-            aria-label={`Start video call with ${participant.username}`}
-            className="flex items-center gap-1.5 rounded-full bg-[#e5eeff] px-3 py-1.5 text-[12px] leading-4 font-semibold text-[#0b1c30] shadow-sm transition-colors hover:bg-[#3525cd] hover:text-white"
-          >
-            <Video className="size-[18px]" />
-            <span className="hidden sm:inline">Ping Call</span>
-          </button>
-          <span className="mx-1 h-4 w-px bg-[#dce9ff]" />
-          <button
-            type="button"
-            aria-label="Search inside message history"
-            className="flex rounded-full p-2 transition-colors hover:bg-[#eff4ff] hover:text-[#0b1c30]"
-          >
-            <Search className="size-5" />
-          </button>
-          <button
-            type="button"
             onClick={onToggleDetails}
-            aria-label="Toggle user details panel"
-            className="flex rounded-full p-2 transition-colors hover:bg-[#eff4ff] hover:text-[#0b1c30]"
+            aria-label="Toggle contact details"
+            className="hidden rounded-full p-2 transition-colors hover:bg-[#eff4ff] hover:text-[#0b1c30] xl:flex"
           >
             <Info className="size-5" />
           </button>
@@ -288,15 +235,6 @@ export const ConversationStage = ({
         ref={historyRef}
         className="flex-1 space-y-4 overflow-y-auto p-4 [scrollbar-color:#c7c4d8_transparent] [scrollbar-width:thin]"
       >
-        <div className="my-2 flex items-center justify-center">
-          <span className="rounded-full bg-[#eff4ff] px-3 py-1 text-[11px] leading-[14px] font-medium text-[#464555] shadow-sm">
-            Today,{" "}
-            {new Intl.DateTimeFormat(undefined, { month: "long", day: "numeric" }).format(
-              new Date(),
-            )}
-          </span>
-        </div>
-
         {isLoading && <MessageHistorySkeleton />}
         {!isLoading && messages.length === 0 && (
           <p className="py-8 text-center text-[13px] text-[#777587]">
@@ -347,35 +285,15 @@ export const ConversationStage = ({
                 send();
               }
             }}
-            placeholder={`Message ${handle}... (Press Enter to send)`}
+            aria-label={`Message ${participant.username}`}
+            placeholder={`Message ${handle}...`}
             className="w-full resize-none bg-transparent px-2 pt-1 text-[14px] leading-[22px] text-[#0b1c30] outline-none placeholder:text-[#777587]"
           />
           <div className="flex items-center justify-between pt-1">
-            <div className="flex items-center gap-1 text-[#464555]">
-              {[
-                [Paperclip, "Add file attachment"],
-                [Image, "Upload photo or image"],
-                [Code2, "Insert code block"],
-                [Mic, "Record voice note"],
-                [Smile, "Add emoji reaction"],
-              ].map(([Icon, label]) => (
-                <button
-                  type="button"
-                  key={label as string}
-                  aria-label={label as string}
-                  className="rounded-lg p-1.5 transition-colors hover:bg-[#e5eeff] hover:text-[#0b1c30]"
-                >
-                  <Icon className="size-[19px]" />
-                </button>
-              ))}
-              <button
-                type="button"
-                aria-label="Insert GIF animation"
-                className="rounded bg-[#e5eeff] px-2 py-0.5 text-[11px] leading-[14px] font-bold hover:text-[#0b1c30]"
-              >
-                GIF
-              </button>
-            </div>
+            <p className="px-2 text-[11px] leading-[14px] text-[#777587]">
+              <kbd className="font-semibold">Enter</kbd> to send ·{" "}
+              <kbd className="font-semibold">Shift + Enter</kbd> for a new line
+            </p>
             <button
               type="button"
               onClick={send}
@@ -389,6 +307,6 @@ export const ConversationStage = ({
           </div>
         </div>
       </div>
-    </main>
+    </section>
   );
 };

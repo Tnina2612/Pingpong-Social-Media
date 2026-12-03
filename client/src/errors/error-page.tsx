@@ -1,34 +1,56 @@
 import * as Sentry from "@sentry/react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useEffect } from "react";
-import toast from "react-hot-toast";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router-dom";
+import { useDocumentTitle } from "@/hooks";
+import { NotFoundContent } from "./not-found-page";
+import { primaryActionClass, StatusPage, secondaryActionClass } from "./status-page";
+
+// Browsers report a missing lazy-loaded chunk this way, typically after a new deployment
+// replaced the files referenced by an already-open tab.
+const isStaleChunkError = (error: unknown) =>
+  error instanceof Error &&
+  /dynamically imported module|Importing a module script failed|Loading chunk/i.test(error.message);
 
 export const ErrorPage = () => {
   const error = useRouteError();
+  const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+  const isStaleChunk = isStaleChunkError(error);
+  useDocumentTitle(isNotFound ? "Page not found" : "Something went wrong");
 
   useEffect(() => {
+    if (isNotFound || isStaleChunk) return;
     if (!isRouteErrorResponse(error) || error.status >= 500) {
       Sentry.captureException(error);
     }
-    toast.error("Failed to load the page. Please refresh or try again later.");
-  }, [error]);
+  }, [error, isNotFound, isStaleChunk]);
+
+  if (isNotFound) return <NotFoundContent />;
 
   return (
-    <div className="fixed inset-0 min-h-screen flex flex-col items-center justify-center bg-gray-900 text-gray-100 px-6 w-screen">
-      <div className="p-6 bg-red-500/10 rounded-full mb-6">
-        <AlertTriangle className="w-20 h-20 text-red-400" />
-      </div>
-
-      <h1 className="text-4xl font-bold text-red-400 mb-2">Oops!</h1>
-
-      <p className="text-lg text-gray-300 mb-6">Something went wrong while loading the page.</p>
-      <Link
-        to="/"
-        className="px-4 py-2 bg-red-500/20 text-red-300 border border-red-400 rounded-lg hover:bg-red-500/30 transition "
-      >
-        Come back home
-      </Link>
-    </div>
+    <StatusPage
+      actions={
+        <>
+          <button
+            className={primaryActionClass}
+            onClick={() => window.location.reload()}
+            type="button"
+          >
+            <RefreshCw aria-hidden="true" className="size-4" /> Reload page
+          </button>
+          <Link className={secondaryActionClass} to="/">
+            Go to the home page
+          </Link>
+        </>
+      }
+      description={
+        isStaleChunk
+          ? "A new version of Pingpong was released while this tab was open. Reload to continue."
+          : "This page failed to load. Reloading usually fixes it; if it keeps happening, contact support."
+      }
+      eyebrow={isStaleChunk ? "Update available" : "Unexpected error"}
+      icon={isStaleChunk ? RefreshCw : AlertTriangle}
+      title={isStaleChunk ? "Pingpong has been updated" : "Something went wrong"}
+    />
   );
 };

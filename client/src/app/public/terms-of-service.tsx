@@ -1,7 +1,7 @@
 import { ArrowUpRight, CheckCircle2, CircleAlert, MessageCircle } from "lucide-react";
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { AuthFooter, AuthHeader } from "@/components/authentication/signup-form";
+import { useDocumentTitle } from "@/hooks";
 
 const sections = [
   { id: "acceptance", label: "Acceptance" },
@@ -54,14 +54,7 @@ function TermsSection({
 }
 
 export const TermsOfService = () => {
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = "Terms of Service | Pingpong";
-
-    return () => {
-      document.title = previousTitle;
-    };
-  }, []);
+  useDocumentTitle("Terms of Service");
 
   return (
     <div className="min-h-screen bg-[#f8f9ff] font-[DM_Sans] text-[#0b1c30] selection:bg-[#e2dfff] selection:text-[#0f0069]">

@@ -112,8 +112,8 @@ export const cookielessServices: CookielessService[] = [
     purpose: "Hosts and delivers uploaded images and videos.",
   },
   {
-    name: "DiceBear & i.pravatar.cc",
-    purpose: "Provide fallback and sample profile pictures.",
+    name: "DiceBear",
+    purpose: "Provides fallback profile pictures for posts by people without an avatar.",
   },
 ];
 

@@ -9,6 +9,7 @@ import {
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AuthFooter, AuthHeader } from "@/components/authentication/signup-form";
+import { useDocumentTitle } from "@/hooks";
 import { useStorageNotice } from "@/hooks/useStorageNotice";
 
 const sections = [
@@ -88,14 +89,7 @@ export const PrivacyPolicy = () => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash]);
 
-  useEffect(() => {
-    const previousTitle = document.title;
-    document.title = "Privacy Policy | Pingpong";
-
-    return () => {
-      document.title = previousTitle;
-    };
-  }, []);
+  useDocumentTitle("Privacy Policy");
 
   return (
     <div className="min-h-screen bg-[#f8f9ff] font-[DM_Sans] text-[#0b1c30] selection:bg-[#e2dfff] selection:text-[#0f0069]">
@@ -366,9 +360,8 @@ export const PrivacyPolicy = () => {
                 <DataGroup title="At your direction or through external content">
                   <p>
                     If you use an external avatar URL, viewers&apos; browsers contact that host.
-                    Pingpong also requests fallback or sample avatars from DiceBear and
-                    i.pravatar.cc, as described below. Your browser sends ordinary request metadata
-                    to those hosts.
+                    Pingpong also requests fallback avatars from DiceBear, as described below. Your
+                    browser sends ordinary request metadata to those hosts.
                   </p>
                 </DataGroup>
               </div>
@@ -472,11 +465,10 @@ export const PrivacyPolicy = () => {
                 The audited Service does not include a third-party product-analytics, advertising,
                 session-replay, or cookie-consent SDK. When configured, it uses Sentry for error and
                 performance monitoring and user-initiated feedback as described above. It also loads
-                fonts from Google Fonts, fallback avatars from DiceBear, fixed sample avatars from
-                i.pravatar.cc, and any external avatar URL chosen by a user. Those requests can
-                disclose your IP address, browser/request information, and the requested URL to the
-                relevant provider; DiceBear&apos;s URL seed can include the post author&apos;s
-                username.
+                fonts from Google Fonts, fallback avatars from DiceBear, and any external avatar URL
+                chosen by a user. Those requests can disclose your IP address, browser/request
+                information, and the requested URL to the relevant provider; DiceBear&apos;s URL
+                seed can include the post author&apos;s username.
               </p>
               <p className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
                 <a

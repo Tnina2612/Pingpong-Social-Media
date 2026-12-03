@@ -1,4 +1,4 @@
-import { Filter, Image, MessageSquareText, Mic, Users } from "lucide-react";
+import { Image, MessageSquareText } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { PostSkeleton } from "@/components/homepage/post-skeleton";
@@ -8,13 +8,12 @@ import {
   ProfilePageSkeleton,
   ProfilePost,
 } from "@/components/profile";
+import { useDocumentTitle } from "@/hooks";
 import { usePublicUserPosts, usePublicUserProfile } from "@/services/profile";
 
 const tabs = [
-  { label: "Pings & Posts", icon: MessageSquareText },
-  { label: "Audio Replays", icon: Mic },
-  { label: "Media & Demos", icon: Image },
-  { label: "Communities", icon: Users },
+  { label: "Posts", icon: MessageSquareText },
+  { label: "Media", icon: Image },
 ];
 
 export const OtherUserProfilePage = () => {
@@ -25,14 +24,14 @@ export const OtherUserProfilePage = () => {
     error: profileError,
   } = usePublicUserProfile(userId);
   const { data: posts = [], isLoading: postsLoading } = usePublicUserPosts(userId);
-  const [activeTab, setActiveTab] = useState("Pings & Posts");
+  const [activeTab, setActiveTab] = useState("Posts");
+  useDocumentTitle(profile ? `${profile.username}'s profile` : "Profile");
 
   const visiblePosts = useMemo(() => {
-    if (activeTab === "Media & Demos") {
+    if (activeTab === "Media") {
       return posts.filter((post) => post.attachments && post.attachments.length > 0);
     }
-    if (activeTab === "Pings & Posts") return posts;
-    return [];
+    return posts;
   }, [activeTab, posts]);
 
   if (profileLoading) {
@@ -54,20 +53,22 @@ export const OtherUserProfilePage = () => {
 
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           <div className="flex flex-col gap-4 lg:col-span-8">
-            <nav className="flex items-center justify-between overflow-x-auto rounded-2xl bg-white p-1.5 shadow-sm [scrollbar-width:none]">
+            <div
+              aria-label="Profile content"
+              className="flex items-center overflow-x-auto rounded-2xl bg-white p-1.5 shadow-sm [scrollbar-width:none]"
+              role="tablist"
+            >
               <div className="flex min-w-max items-center gap-1">
                 {tabs.map(({ label, icon: Icon }) => {
                   const selected = activeTab === label;
                   const count =
-                    label === "Pings & Posts"
+                    label === "Posts"
                       ? posts.length
-                      : label === "Media & Demos"
-                        ? posts.filter((post) => post.attachments?.length).length
-                        : label === "Communities"
-                          ? profile.stats.communityCount
-                          : undefined;
+                      : posts.filter((post) => post.attachments?.length).length;
                   return (
                     <button
+                      aria-selected={selected}
+                      role="tab"
                       type="button"
                       key={label}
                       onClick={() => setActiveTab(label)}
@@ -77,26 +78,17 @@ export const OtherUserProfilePage = () => {
                           : "text-[#464555] hover:bg-[#dce9ff] hover:text-[#0b1c30]"
                       }`}
                     >
-                      <Icon className="size-[18px]" /> {label}
-                      {count !== undefined && (
-                        <span
-                          className={`rounded-full px-1.5 py-0.5 text-[11px] ${selected ? "bg-white/20" : "bg-[#d3e4fe]"}`}
-                        >
-                          {count}
-                        </span>
-                      )}
+                      <Icon aria-hidden="true" className="size-[18px]" /> {label}
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[11px] ${selected ? "bg-white/20" : "bg-[#d3e4fe]"}`}
+                      >
+                        {count}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-              <button
-                type="button"
-                title="Filter profile stream"
-                className="mr-2 hidden rounded-lg p-1.5 text-[#464555] hover:bg-[#dce9ff] sm:block"
-              >
-                <Filter className="size-5" />
-              </button>
-            </nav>
+            </div>
 
             {postsLoading && (
               <div aria-busy="true" aria-label="Loading posts" className="space-y-4" role="status">
@@ -111,17 +103,14 @@ export const OtherUserProfilePage = () => {
                 <MessageSquareText className="mx-auto size-8 text-[#c7c4d8]" />
                 <h2 className="mt-3 text-[16px] font-bold">Nothing public here yet</h2>
                 <p className="mt-1 text-[13px] text-[#777587]">
-                  {activeTab === "Pings & Posts"
-                    ? `${profile.username} hasn't shared a public ping yet.`
-                    : `${profile.username}'s ${activeTab.toLowerCase()} will appear here.`}
+                  {activeTab === "Posts"
+                    ? `${profile.username} hasn't shared a post yet.`
+                    : `Posts with photos or videos from ${profile.username} will appear here.`}
                 </p>
               </div>
             )}
 
-            {!postsLoading &&
-              visiblePosts.map((post, index) => (
-                <ProfilePost key={post.id} post={post} pinned={index === 0} />
-              ))}
+            {!postsLoading && visiblePosts.map((post) => <ProfilePost key={post.id} post={post} />)}
           </div>
 
           <OtherUserProfileSidebar profile={profile} />

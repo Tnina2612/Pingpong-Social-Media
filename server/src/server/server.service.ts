@@ -140,6 +140,37 @@ export class ServerService {
     return this.mapToDto(server);
   }
 
+  async findMembers(serverId: string, userId: string) {
+    const membership = await this.prisma.member.findUnique({
+      where: { userId_serverId: { userId, serverId } },
+      select: { id: true },
+    });
+    if (!membership) {
+      throw new ForbiddenException("Server does not exist or you are not a member of this server");
+    }
+
+    const members = await this.prisma.member.findMany({
+      where: { serverId },
+      orderBy: { joinedAt: "asc" },
+      select: {
+        id: true,
+        nickname: true,
+        joinedAt: true,
+        user: { select: { id: true, username: true, avatar: true } },
+        roles: {
+          orderBy: { position: "desc" },
+          select: { id: true, name: true, color: true },
+        },
+        server: { select: { ownerId: true } },
+      },
+    });
+
+    return members.map(({ server, ...member }) => ({
+      ...member,
+      isOwner: server.ownerId === member.user.id,
+    }));
+  }
+
   async update(serverId: string, userId: string, dto: UpdateServerDto): Promise<ServerResponseDto> {
     return this.prisma.$transaction(async (tx) => {
       const server = await tx.server.findUnique({
