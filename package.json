@@ -18,6 +18,7 @@
     "prod:check": "bash scripts/prod.sh --setup-only",
     "db:backup": "bash scripts/backup-db.sh",
     "db:restore": "bash scripts/restore-db.sh",
+    "bench": "bash scripts/bench/run.sh",
     "lint": "biome lint . --error-on-warnings",
     "lint:fix": "biome lint --write .",
     "format:check": "biome format .",

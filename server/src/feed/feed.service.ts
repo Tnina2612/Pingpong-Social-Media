@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import Redis from "ioredis";
+import { withPostEngagement } from "../posts/post-engagement";
 import { PrismaService } from "../prisma/prisma.service";
 import { FeedStrategy } from "./enums/feed-strategy.enum";
 
@@ -55,12 +56,14 @@ export class FeedService {
     console.log(`[Cache] Invalidated feed cache for ${friendIds.length} users`);
   }
 
-  // Centralized hydration to ensure identical data structures.
-  private async hydratePosts(postIds: string[]) {
-    return this.prisma.post.findMany({
+  // Centralized hydration to ensure identical data structures. Engagement counts and the
+  // viewer's like state are loaded for these posts only (see withPostEngagement).
+  private async hydratePosts(postIds: string[], viewerId: string) {
+    const posts = await this.prisma.post.findMany({
       where: { id: { in: postIds }, status: "PUBLISHED" },
       include: this.getPostIncludeStructure(),
     });
+    return withPostEngagement(this.prisma, posts, viewerId);
   }
 
   private getPostIncludeStructure() {
@@ -68,7 +71,6 @@ export class FeedService {
       author: { select: { id: true, username: true, avatar: true } },
       attachments: true,
       categories: { select: { id: true, name: true } },
-      _count: { select: { likes: true, comments: true } },
     };
   }
 
@@ -167,7 +169,7 @@ export class FeedService {
 
     if (postIds.length === 0) return [];
 
-    const posts = await this.hydratePosts(postIds);
+    const posts = await this.hydratePosts(postIds, userId);
 
     // Re-order to match Redis chronological sorting and tag source with confidence
     const postById = new Map(posts.map((post) => [post.id, post] as const));
@@ -235,7 +237,7 @@ export class FeedService {
       recommendations.map((r) => [r.id, Math.max(0, Math.min(1, 1 - r.distance))]),
     );
 
-    const posts = await this.hydratePosts(postIds);
+    const posts = await this.hydratePosts(postIds, userId);
     console.log(
       `[AI Recommendations] Retrieved ${posts.length} posts for user ${userId} (query: ${queryTime}ms)`,
     );
@@ -283,7 +285,7 @@ export class FeedService {
     const pageSize = 50;
     const skip = (page - 1) * pageSize;
     const startTime = Date.now();
-    const matchingPosts = await this.prisma.post.findMany({
+    const categoryPosts = await this.prisma.post.findMany({
       where: {
         status: "PUBLISHED",
         authorId: { not: userId },
@@ -299,6 +301,7 @@ export class FeedService {
       skip,
       take: pageSize,
     });
+    const matchingPosts = await withPostEngagement(this.prisma, categoryPosts, userId);
 
     const queryTime = Date.now() - startTime;
 
@@ -342,24 +345,37 @@ export class FeedService {
 
     if (!user?.communityId) return [];
 
-    // Find the most liked recent posts within their Louvain cluster with pagination
+    // Find the most liked recent posts within their Louvain cluster with pagination. Likes are
+    // counted only for the cluster's posts from the last 48 hours; ordering by Prisma's relation
+    // count instead aggregates the entire Like table on every request. Prisma stores DateTime
+    // as UTC without a time zone, so the cutoff is computed in UTC too.
     const pageSize = 25;
-    const skip = (page - 1) * pageSize;
-    const trending = await this.prisma.post.findMany({
-      where: {
-        author: { communityId: user.communityId },
-        authorId: { not: userId },
-        status: "PUBLISHED",
-        createdAt: { gte: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) }, // Last 48h
-      },
-      orderBy: [
-        { likes: { _count: "desc" } }, // High engagement first
-        { createdAt: "desc" },
-      ],
-      skip,
-      take: pageSize,
-      include: this.getPostIncludeStructure(),
-    });
+    const offset = (page - 1) * pageSize;
+    const ranked = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT p.id
+      FROM "Post" p
+      JOIN "User" author ON author.id = p."authorId"
+      LEFT JOIN LATERAL (
+        SELECT COUNT(*) AS "likeCount" FROM "Like" l WHERE l."postId" = p.id
+      ) engagement ON true
+      WHERE author."communityId" = ${user.communityId}
+        AND p."authorId" <> ${userId}
+        AND p.status = 'PUBLISHED'
+        AND p."createdAt" >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '48 hours'
+      ORDER BY engagement."likeCount" DESC, p."createdAt" DESC
+      OFFSET ${offset}
+      LIMIT ${pageSize};
+    `;
+    if (ranked.length === 0) return [];
+
+    const posts = await this.hydratePosts(
+      ranked.map((row) => row.id),
+      userId,
+    );
+    const postById = new Map(posts.map((post) => [post.id, post] as const));
+    const trending = ranked
+      .map((row) => postById.get(row.id))
+      .filter((post): post is (typeof posts)[number] => post !== undefined);
 
     return trending.map((post) => ({
       ...post,
@@ -528,7 +544,10 @@ export class FeedService {
         source?: string;
         confidence?: number;
       }>;
-      const hydratedPosts = await this.hydratePosts(entries.map((entry) => entry.id));
+      const hydratedPosts = await this.hydratePosts(
+        entries.map((entry) => entry.id),
+        userId,
+      );
       if (hydratedPosts.length !== entries.length) return { pageKey, posts: null };
 
       const postById = new Map(hydratedPosts.map((post) => [post.id, post] as const));

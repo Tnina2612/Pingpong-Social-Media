@@ -96,6 +96,11 @@ These must be resolved before the site is opened to the public:
 - 🛠️ Nginx serves content-hashed assets with far-future caching and always revalidates
   `index.html`, so releases take effect immediately.
 - ✅ Caddy compresses responses (zstd/gzip); routes are code-split.
+- 🛠️ Feed, profile and comment queries no longer aggregate whole tables, four foreign-key indexes
+  were added, and direct-message history is paginated. On a 100,000-post benchmark the feed
+  handles 7.3× the throughput at 86% lower p50 latency. Details, method, and remaining
+  recommendations are in [the performance report](performance-report.md); re-run with
+  `npm run bench`.
 - ❌ The deployment is a single host: Socket.IO has no Redis adapter and mediasoup runs inside the
   API, so the API cannot be scaled horizontally without further work.
 - ⚠️ The ML worker runs models on CPU. Watch queue latency for new posts as traffic grows.

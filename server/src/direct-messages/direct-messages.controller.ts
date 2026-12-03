@@ -2,9 +2,11 @@ import { GetUser } from "@libs/common/decorators";
 import {
   Body,
   Controller,
+  DefaultValuePipe,
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -15,6 +17,7 @@ import {
   ApiBody,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
@@ -53,13 +56,29 @@ export class DirectMessagesController {
     description: "Conversation ID",
     type: String,
   })
+  @ApiQuery({
+    name: "cursor",
+    required: false,
+    description: "ID of the oldest message already loaded; returns the page before it",
+  })
+  @ApiQuery({
+    name: "limit",
+    required: false,
+    type: Number,
+    description: "Page size (1-100, default 50)",
+  })
   @ApiResponse({
     status: 200,
-    description: "Messages retrieved successfully",
+    description: "One page of messages, oldest first",
   })
   @Get("conversations/:id/messages")
-  getMessages(@GetUser("id") userId: string, @Param("id") conversationId: string) {
-    return this.dmService.getMessages(userId, conversationId);
+  getMessages(
+    @GetUser("id") userId: string,
+    @Param("id") conversationId: string,
+    @Query("cursor") cursor?: string,
+    @Query("limit", new DefaultValuePipe(50), ParseIntPipe) limit = 50,
+  ) {
+    return this.dmService.getMessages(userId, conversationId, cursor, limit);
   }
 
   // POST /api/direct-messages

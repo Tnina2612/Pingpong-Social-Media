@@ -31,6 +31,38 @@ export class CommentsService {
     }));
   }
 
+  /**
+   * Like and reply counts for these comments only. A relation `_count` on a multi-row query
+   * groups the entire Like and Comment tables (see posts/post-engagement.ts).
+   */
+  private async withCounts<T extends { id: string }>(comments: T[]) {
+    if (comments.length === 0) return [];
+
+    const commentIds = comments.map((comment) => comment.id);
+    const [likeGroups, replyGroups] = await Promise.all([
+      this.prisma.like.groupBy({
+        by: ["commentId"],
+        where: { commentId: { in: commentIds } },
+        _count: { _all: true },
+      }),
+      this.prisma.comment.groupBy({
+        by: ["parentId"],
+        where: { parentId: { in: commentIds } },
+        _count: { _all: true },
+      }),
+    ]);
+    const likeCounts = new Map(likeGroups.map((group) => [group.commentId, group._count._all]));
+    const replyCounts = new Map(replyGroups.map((group) => [group.parentId, group._count._all]));
+
+    return comments.map((comment) => ({
+      ...comment,
+      _count: {
+        likes: likeCounts.get(comment.id) ?? 0,
+        replies: replyCounts.get(comment.id) ?? 0,
+      },
+    }));
+  }
+
   async findByPost(postId: string, userId: string, page = 1): Promise<CommentResponseDto[]> {
     const take = 10;
     const skip = (page - 1) * take;
@@ -41,18 +73,15 @@ export class CommentsService {
       skip,
       orderBy: { createdAt: "desc" }, // Newest first
       include: {
-        author: true,
+        author: { select: { id: true, username: true, avatar: true } },
         likes: {
           where: { userId }, // Check if CURRENT user liked it
           select: { userId: true },
         },
-        _count: {
-          select: { likes: true, replies: true },
-        },
       },
     });
 
-    return this.mapToDto(comments);
+    return this.mapToDto(await this.withCounts(comments));
   }
 
   async findReplies(commentId: string, userId: string): Promise<CommentResponseDto[]> {
@@ -60,18 +89,15 @@ export class CommentsService {
       where: { parentId: commentId },
       orderBy: { createdAt: "asc" }, // Oldest first (chronological conversation)
       include: {
-        author: true,
+        author: { select: { id: true, username: true, avatar: true } },
         likes: {
           where: { userId },
           select: { userId: true },
         },
-        _count: {
-          select: { likes: true, replies: true },
-        },
       },
     });
 
-    return this.mapToDto(replies);
+    return this.mapToDto(await this.withCounts(replies));
   }
 
   async create(userId: string, dto: CreateCommentDto) {

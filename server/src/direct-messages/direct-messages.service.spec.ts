@@ -82,18 +82,33 @@ describe("DirectMessagesService", () => {
     );
   });
 
-  it("returns messages to either conversation participant", async () => {
+  it("returns the newest page, oldest first, to either conversation participant", async () => {
     prisma.conversation.findUnique.mockResolvedValue({ userOneId: "user-2", userTwoId: "user-1" });
-    prisma.directMessage.findMany.mockResolvedValue([{ id: "dm-1" }]);
+    prisma.directMessage.findMany.mockResolvedValue([{ id: "dm-2" }, { id: "dm-1" }]);
 
     await expect(service.getMessages("user-1", "conversation-1")).resolves.toEqual([
       { id: "dm-1" },
+      { id: "dm-2" },
     ]);
-    expect(prisma.directMessage.findMany).toHaveBeenCalledWith(
+    const query = prisma.directMessage.findMany.mock.calls[0][0];
+    expect(query).toEqual(
       expect.objectContaining({
         where: { conversationId: "conversation-1" },
-        orderBy: { createdAt: "asc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: 50,
       }),
+    );
+    expect(query.cursor).toBeUndefined();
+  });
+
+  it("loads the page before a cursor and caps the page size", async () => {
+    prisma.conversation.findUnique.mockResolvedValue({ userOneId: "user-1", userTwoId: "user-2" });
+    prisma.directMessage.findMany.mockResolvedValue([]);
+
+    await service.getMessages("user-1", "conversation-1", "dm-40", 500);
+
+    expect(prisma.directMessage.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ cursor: { id: "dm-40" }, skip: 1, take: 100 }),
     );
   });
 

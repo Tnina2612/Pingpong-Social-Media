@@ -99,6 +99,8 @@ model Friendship {
   receiverId String
 
   @@unique([requesterId, receiverId]) // Prevent duplicate requests
+  // The unique key above covers lookups by requester; friend lists also filter by receiver.
+  @@index([receiverId])
 }
 
 model Post {
@@ -124,6 +126,9 @@ model Post {
 
   status           PostStatus @default(PENDING)
   moderationReason String? // Tells the user why their post was rejected
+
+  // Friends' recent posts (feed), profile post lists, and per-author counts.
+  @@index([authorId, createdAt])
 }
 
 model Category {
@@ -149,6 +154,10 @@ model Comment {
   content   String
   mediaUrls String[] @default([])
   likes     Like[]
+
+  // Comment lists and comment counts per post; reply lists and reply counts per comment.
+  @@index([postId, createdAt])
+  @@index([parentId])
 }
 
 model Like {

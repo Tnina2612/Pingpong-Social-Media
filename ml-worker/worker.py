@@ -23,6 +23,15 @@ STREAM_NAME = "ml-stream"
 GROUP_NAME = "ml-workers"
 CONSUMER_NAME = f"worker-{uuid.uuid4()}"
 
+# Retries: a message stays pending until it is acknowledged, so one whose processing failed, or
+# whose consumer died mid-job, is reclaimed once it has been idle this long and processed again.
+# After MAX_DELIVERIES attempts it is moved to the dead-letter stream for inspection.
+RETRY_IDLE_MS = int(os.getenv("ML_RETRY_IDLE_MS", "60000"))
+RECLAIM_INTERVAL_SECONDS = float(os.getenv("ML_RECLAIM_INTERVAL_SECONDS", "30"))
+MAX_DELIVERIES = int(os.getenv("ML_MAX_DELIVERIES", "5"))
+DEAD_LETTER_STREAM = f"{STREAM_NAME}:dead"
+DEAD_LETTER_MAXLEN = 1000
+
 # Define possible feed categories
 CATEGORIES = ["Technology", "Sports", "Music", "Movies", "Gaming", "News", "Programming",
               "Food", "Fashion and beauty", "Business and finance", "Arts and culture",
@@ -391,11 +400,61 @@ def process_stream_message(msg_id, fields):
                 print(f"[Error] Failed processing message {msg_id}: {error}")
                 return False
 
+def reclaim_stale_messages():
+    """
+    Takes over messages left unacknowledged for RETRY_IDLE_MS (failed attempts, or a consumer
+    that died) and retries them. Messages that keep failing go to the dead-letter stream.
+    Returns how many messages were reclaimed.
+    """
+    _next_id, claimed, *_deleted = redis_conn.xautoclaim(
+        STREAM_NAME,
+        GROUP_NAME,
+        CONSUMER_NAME,
+        min_idle_time=RETRY_IDLE_MS,
+        start_id="0-0",
+        count=10,
+    )
+    if not claimed:
+        return 0
+
+    pending = redis_conn.xpending_range(
+        STREAM_NAME,
+        GROUP_NAME,
+        min=claimed[0][0],
+        max=claimed[-1][0],
+        count=100,
+        consumername=CONSUMER_NAME,
+    )
+    deliveries = {entry["message_id"]: entry["times_delivered"] for entry in pending}
+
+    for msg_id, fields in claimed:
+        attempts = deliveries.get(msg_id, 1)
+        if attempts > MAX_DELIVERIES:
+            redis_conn.xadd(
+                DEAD_LETTER_STREAM,
+                {**fields, "original_id": msg_id, "deliveries": attempts},
+                maxlen=DEAD_LETTER_MAXLEN,
+                approximate=True,
+            )
+            redis_conn.xack(STREAM_NAME, GROUP_NAME, msg_id)
+            print(f"[Worker] Message {msg_id} failed {attempts - 1} times; moved to {DEAD_LETTER_STREAM}")
+            continue
+
+        print(f"[Worker] Retrying message {msg_id} (delivery {attempts})")
+        process_stream_message(msg_id, fields)
+
+    return len(claimed)
+
 def start_stream_worker():
     print(f"[Worker] Starting Redis Stream consumer: {CONSUMER_NAME}")
+    last_reclaim = 0.0
 
     while True:
         try:
+            if time.monotonic() - last_reclaim >= RECLAIM_INTERVAL_SECONDS:
+                last_reclaim = time.monotonic()
+                reclaim_stale_messages()
+
             messages = redis_conn.xreadgroup(
                 groupname=GROUP_NAME,
                 consumername=CONSUMER_NAME,

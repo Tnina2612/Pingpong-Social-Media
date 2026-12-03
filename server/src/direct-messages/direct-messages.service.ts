@@ -3,6 +3,8 @@ import { MessageGateway } from "src/message/message.gateway";
 import { PrismaService } from "src/prisma/prisma.service";
 import { CreateDmDto, UpdateDmDto } from "./dto";
 
+const MAX_MESSAGE_PAGE_SIZE = 100;
+
 @Injectable()
 export class DirectMessagesService {
   constructor(
@@ -52,7 +54,11 @@ export class DirectMessagesService {
     });
   }
 
-  async getMessages(userId: string, conversationId: string) {
+  /**
+   * One page of a conversation, oldest message first. Without a cursor this is the newest page;
+   * pass the oldest loaded message ID as `cursor` to load the page before it.
+   */
+  async getMessages(userId: string, conversationId: string, cursor?: string, limit = 50) {
     const conversation = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
     });
@@ -61,13 +67,18 @@ export class DirectMessagesService {
       throw new ForbiddenException("Cannot access this conversation");
     }
 
-    return this.prisma.directMessage.findMany({
+    const take = Math.min(Math.max(limit, 1), MAX_MESSAGE_PAGE_SIZE);
+    const newestFirst = await this.prisma.directMessage.findMany({
       where: { conversationId },
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take,
+      ...(cursor && { skip: 1, cursor: { id: cursor } }),
       include: {
         sender: { select: { id: true, username: true, avatar: true } },
       },
     });
+
+    return newestFirst.reverse();
   }
 
   async create(userId: string, dto: CreateDmDto) {

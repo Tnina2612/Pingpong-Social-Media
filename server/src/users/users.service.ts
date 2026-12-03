@@ -2,6 +2,7 @@ import { BadRequestException, Inject, Injectable, Logger, NotFoundException } fr
 import { AttachmentType, Prisma } from "@prisma/client";
 import Redis from "ioredis";
 import { CloudinaryService } from "../cloudinary/cloudinary.service";
+import { withPostEngagement } from "../posts/post-engagement";
 import { PrismaService } from "../prisma/prisma.service";
 import { getSentryTraceFields } from "../redis/sentry-trace";
 
@@ -251,19 +252,15 @@ export class UsersService {
   }
 
   async getMyPosts(userId: string) {
-    const posts = await this.prisma.post.findMany({
+    const authoredPosts = await this.prisma.post.findMany({
       where: { authorId: userId },
       orderBy: { createdAt: "desc" },
       include: {
         author: { select: { id: true, username: true, avatar: true } },
         attachments: true,
-        likes: {
-          where: { userId },
-          select: { userId: true },
-        },
-        _count: { select: { likes: true, comments: true } },
       },
     });
+    const posts = await withPostEngagement(this.prisma, authoredPosts, userId);
 
     return posts.map((post) => ({
       id: post.id,
@@ -271,7 +268,7 @@ export class UsersService {
       attachments: post.attachments,
       createdAt: post.createdAt,
       author: post.author,
-      isLiked: post.likes.length > 0,
+      isLiked: post.isLiked ?? false,
       stats: {
         likeCount: post._count.likes,
         commentCount: post._count.comments,
@@ -442,19 +439,15 @@ export class UsersService {
   }
 
   async getUserPosts(userId: string, viewerId: string) {
-    const posts = await this.prisma.post.findMany({
+    const authoredPosts = await this.prisma.post.findMany({
       where: { authorId: userId, status: "PUBLISHED" },
       orderBy: { createdAt: "desc" },
       include: {
         author: { select: { id: true, username: true, avatar: true } },
         attachments: true,
-        likes: {
-          where: { userId: viewerId },
-          select: { userId: true },
-        },
-        _count: { select: { likes: true, comments: true } },
       },
     });
+    const posts = await withPostEngagement(this.prisma, authoredPosts, viewerId);
 
     return posts.map((post) => ({
       id: post.id,
@@ -462,7 +455,7 @@ export class UsersService {
       attachments: post.attachments,
       createdAt: post.createdAt,
       author: post.author,
-      isLiked: post.likes.length > 0,
+      isLiked: post.isLiked ?? false,
       stats: {
         likeCount: post._count.likes,
         commentCount: post._count.comments,

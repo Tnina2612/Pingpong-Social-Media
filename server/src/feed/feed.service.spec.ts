@@ -165,6 +165,26 @@ describe("FeedService pagination and mixing", () => {
     expect(refreshed).not.toEqual(first);
   });
 
+  it("keeps the database ranking for community posts and hydrates them for the viewer", async () => {
+    const rankingPrisma = {
+      user: { findUnique: jest.fn().mockResolvedValue({ communityId: "community-1" }) },
+      $queryRaw: jest.fn().mockResolvedValue([{ id: "most-liked" }, { id: "less-liked" }]),
+    };
+    const rankingService = new FeedService(rankingPrisma as never, redis as never);
+    const hydrate = jest
+      .spyOn(rankingService as never, "hydratePosts" as never)
+      .mockResolvedValue([
+        makePost("less-liked", "IGNORED"),
+        makePost("most-liked", "IGNORED"),
+      ] as never);
+
+    const result = await (rankingService as any).getCommunityTrending("user-1", 1);
+
+    expect(result.map((post: any) => post.id)).toEqual(["most-liked", "less-liked"]);
+    expect(result.every((post: any) => post._source === "COMMUNITY")).toBe(true);
+    expect(hydrate).toHaveBeenCalledWith(["most-liked", "less-liked"], "user-1");
+  });
+
   it("boosts a meaningfully updated post so changes can resurface", () => {
     const oldCreatedAt = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
     const candidates = [

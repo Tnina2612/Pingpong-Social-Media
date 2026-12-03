@@ -1,5 +1,5 @@
 import { ArrowLeft, CheckCheck, Info, Send } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,6 +10,10 @@ interface Props {
   currentUserId: string;
   messages: DirectMessage[];
   isLoading: boolean;
+  /** Older messages exist beyond the loaded pages. */
+  hasEarlierMessages: boolean;
+  isLoadingEarlier: boolean;
+  onLoadEarlier: () => void;
   isSending: boolean;
   isTyping: boolean;
   onSend: (content: string) => void;
@@ -105,6 +109,9 @@ export const ConversationStage = ({
   currentUserId,
   messages,
   isLoading,
+  hasEarlierMessages,
+  isLoadingEarlier,
+  onLoadEarlier,
   isSending,
   isTyping,
   onSend,
@@ -117,7 +124,12 @@ export const ConversationStage = ({
   const [content, setContent] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const historyRef = useRef<HTMLElement>(null);
-  const messageCount = messages.length;
+  // Whether the reader is at the bottom; media loading only keeps them pinned there.
+  const pinnedToBottomRef = useRef(true);
+  // Scroll geometry captured before earlier messages are prepended.
+  const prependAnchorRef = useRef<{ height: number; top: number } | null>(null);
+  const newestMessageId = messages.at(-1)?.id;
+  const oldestMessageId = messages[0]?.id;
 
   const scrollToBottom = useCallback(() => {
     requestAnimationFrame(() => {
@@ -126,9 +138,40 @@ export const ConversationStage = ({
     });
   }, []);
 
+  const keepPinnedToBottom = useCallback(() => {
+    if (pinnedToBottomRef.current) scrollToBottom();
+  }, [scrollToBottom]);
+
+  const trackPinnedState = () => {
+    const history = historyRef.current;
+    if (!history) return;
+    pinnedToBottomRef.current =
+      history.scrollHeight - history.scrollTop - history.clientHeight < 80;
+  };
+
+  // Follow new messages (and the first load of a conversation), not prepended history.
   useEffect(() => {
-    if (messageCount >= 0) scrollToBottom();
-  }, [messageCount, scrollToBottom]);
+    if (newestMessageId !== undefined) {
+      pinnedToBottomRef.current = true;
+      scrollToBottom();
+    }
+  }, [newestMessageId, scrollToBottom]);
+
+  // After earlier messages are prepended, keep the previously visible message in place.
+  useLayoutEffect(() => {
+    const anchor = prependAnchorRef.current;
+    const history = historyRef.current;
+    if (!anchor || !history || oldestMessageId === undefined) return;
+    history.scrollTop = history.scrollHeight - anchor.height + anchor.top;
+    prependAnchorRef.current = null;
+  }, [oldestMessageId]);
+
+  const loadEarlier = () => {
+    const history = historyRef.current;
+    if (history)
+      prependAnchorRef.current = { height: history.scrollHeight, top: history.scrollTop };
+    onLoadEarlier();
+  };
 
   const send = () => {
     const value = content.trim();
@@ -233,9 +276,22 @@ export const ConversationStage = ({
 
       <section
         ref={historyRef}
+        onScroll={trackPinnedState}
         className="flex-1 space-y-4 overflow-y-auto p-4 [scrollbar-color:#c7c4d8_transparent] [scrollbar-width:thin]"
       >
         {isLoading && <MessageHistorySkeleton />}
+        {!isLoading && hasEarlierMessages && (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={loadEarlier}
+              disabled={isLoadingEarlier}
+              className="rounded-full border border-[#c7c4d8] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#3525cd] transition-colors hover:bg-[#eff4ff] focus-visible:ring-2 focus-visible:ring-[#3525cd] focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
+            >
+              {isLoadingEarlier ? "Loading earlier messages…" : "Load earlier messages"}
+            </button>
+          </div>
+        )}
         {!isLoading && messages.length === 0 && (
           <p className="py-8 text-center text-[13px] text-[#777587]">
             This is the beginning of your conversation with {participant.username}.
@@ -247,7 +303,7 @@ export const ConversationStage = ({
             message={message}
             participant={participant}
             currentUserId={currentUserId}
-            onMediaLoad={scrollToBottom}
+            onMediaLoad={keepPinnedToBottom}
           />
         ))}
 

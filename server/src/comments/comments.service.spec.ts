@@ -7,6 +7,10 @@ describe("CommentsService", () => {
       create: jest.fn(),
       findMany: jest.fn(),
       findUnique: jest.fn(),
+      groupBy: jest.fn(),
+    },
+    like: {
+      groupBy: jest.fn(),
     },
     post: {
       findUnique: jest.fn(),
@@ -31,11 +35,16 @@ describe("CommentsService", () => {
     parentId: null,
     author: { id: "author-1", username: "alice", avatar: null },
     likes: [{ userId: "user-1" }],
-    _count: { likes: 2, replies: 1 },
+  };
+
+  const mockCounts = () => {
+    prisma.like.groupBy.mockResolvedValue([{ commentId: "comment-1", _count: { _all: 2 } }]);
+    prisma.comment.groupBy.mockResolvedValue([{ parentId: "comment-1", _count: { _all: 1 } }]);
   };
 
   it("returns paginated root comments mapped for the current user", async () => {
     prisma.comment.findMany.mockResolvedValue([commentRecord]);
+    mockCounts();
 
     await expect(service.findByPost("post-1", "user-1", 2)).resolves.toEqual([
       {
@@ -57,12 +66,20 @@ describe("CommentsService", () => {
         orderBy: { createdAt: "desc" },
       }),
     );
+    // Counts are loaded for the returned comments only, not grouped over whole tables.
+    expect(prisma.like.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({ by: ["commentId"], where: { commentId: { in: ["comment-1"] } } }),
+    );
+    expect(prisma.comment.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({ by: ["parentId"], where: { parentId: { in: ["comment-1"] } } }),
+    );
   });
 
   it("returns replies in chronological order", async () => {
     prisma.comment.findMany.mockResolvedValue([
       { ...commentRecord, likes: [], parentId: "parent-1" },
     ]);
+    mockCounts();
 
     const result = await service.findReplies("parent-1", "user-1");
 

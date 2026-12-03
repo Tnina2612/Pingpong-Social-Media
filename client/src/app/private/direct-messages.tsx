@@ -11,9 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthUser, useDocumentTitle } from "@/hooks";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import {
+  DIRECT_MESSAGE_PAGE_SIZE,
   directMessageKeys,
   useDirectConversations,
   useDirectMessages,
+  useLoadEarlierDirectMessages,
   useSendDirectMessage,
 } from "@/services/direct-messages";
 import { usePublicUserProfile } from "@/services/profile";
@@ -131,6 +133,27 @@ export const DirectMessagesPage = () => {
   const { data: messages = [], isLoading: messagesLoading } =
     useDirectMessages(activeConversationId);
   const { mutate: sendMessage, isPending: isSending } = useSendDirectMessage();
+  const { mutate: loadEarlier, isPending: isLoadingEarlier } =
+    useLoadEarlierDirectMessages(activeConversationId);
+  // Conversations whose full history is loaded (an earlier-page request came back short).
+  const [fullyLoaded, setFullyLoaded] = useState<Set<string>>(() => new Set());
+  const hasEarlierMessages =
+    Boolean(activeConversationId) &&
+    messages.length >= DIRECT_MESSAGE_PAGE_SIZE &&
+    !fullyLoaded.has(activeConversationId as string);
+
+  const handleLoadEarlier = () => {
+    const conversationId = activeConversationId;
+    const oldest = messages[0];
+    if (!conversationId || !oldest) return;
+    loadEarlier(oldest.id, {
+      onSuccess: (earlierPage) => {
+        if (earlierPage.length < DIRECT_MESSAGE_PAGE_SIZE) {
+          setFullyLoaded((current) => new Set(current).add(conversationId));
+        }
+      },
+    });
+  };
 
   useEffect(() => {
     if (!socket || !activeConversationId) return;
@@ -253,6 +276,9 @@ export const DirectMessagesPage = () => {
         currentUserId={user?.id || ""}
         messages={messages}
         isLoading={conversationsLoading || messagesLoading}
+        hasEarlierMessages={hasEarlierMessages}
+        isLoadingEarlier={isLoadingEarlier}
+        onLoadEarlier={handleLoadEarlier}
         isSending={isSending}
         isTyping={isTyping}
         onSend={handleSend}
