@@ -75,8 +75,8 @@ These must be resolved before the site is opened to the public:
   CSP reduces XSS risk; keeping the access token in memory only would remove it.
 - ⚠️ Uploads accept any file type. They are served from Cloudinary's domain, not Pingpong's, but
   an allow-list per feature would reduce abuse.
-- ❌ `swaggerCustomScript` in `server/src/main.ts` embeds the server's own `bootstrap` function
-  source into the docs page. Docs are off in production by default; fix this before enabling them.
+- 🛠️ The docs page no longer embeds the server's compiled `bootstrap` source (a script copied
+  from another project). Tag order is now declared in the OpenAPI document instead.
 - ⚠️ No two-factor authentication or account lockout beyond throttling.
 
 ## API configuration, validation, error handling, and rate limiting
@@ -162,7 +162,8 @@ These must be resolved before the site is opened to the public:
   ("4K screen sharing", "360° spatial audio", "zero algorithmic clutter" for an ML-ranked feed).
 - 🛠️ The Privacy Policy and cookie notice no longer list i.pravatar.cc, which is no longer used.
 - ❌ Placeholders listed under Launch blockers.
-- ⚠️ The README declares the MIT License, but there is no `LICENSE` file in the repository.
+- 🛠️ `LICENSE` (MIT) added to match the README; copyright holder is "Pingpong Social Media
+  contributors".
 - ⚠️ Fonts load from Google Fonts, which shares visitor IP addresses with Google. Self-hosting
   the fonts removes that transfer (some EU regulators consider it to need consent).
 

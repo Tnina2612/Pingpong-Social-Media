@@ -20,6 +20,8 @@ export function setupSwagger(
   if (options?.include) {
     const tags = new Set<string>();
     const legacyTags = new Set<string>();
+    // Tags left on operations after legacy renaming; only these get a section in the UI.
+    const usedTags = new Set<string>();
 
     // Iterate over the generated paths to collect tags and apply logic
     for (const path of Object.keys(document.paths)) {
@@ -43,6 +45,10 @@ export function setupSwagger(
           });
           operation.tags = operation.tags.map((tag: string) => `${tag} (Legacy)`);
         }
+
+        operation.tags?.forEach((tag: string) => {
+          usedTags.add(tag);
+        });
       }
     }
 
@@ -55,10 +61,20 @@ export function setupSwagger(
       })
       .map((name) => `${name} (Legacy)`);
 
+    // Unique tags + legacy tags
+    const orderedTags = Array.from(tags).concat(sortedLegacyTags);
+
+    // Swagger UI lists tag sections in the order of the document's top-level `tags`, so
+    // declaring them here keeps legacy sections after their current ones without any
+    // custom script on the docs page.
+    const declaredTags = new Map((document.tags ?? []).map((tag) => [tag.name, tag]));
+    document.tags = orderedTags
+      .filter((name) => usedTags.has(name))
+      .map((name) => declaredTags.get(name) ?? { name });
+
     return {
       document,
-      // Return unique tags + legacy tags
-      tags: Array.from(tags).concat(sortedLegacyTags),
+      tags: orderedTags,
     };
   }
 

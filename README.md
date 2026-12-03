@@ -1,5 +1,7 @@
 # Pingpong - Social Media Platform (Beta)
 
+**English** | [Tiếng Việt](README.vi.md)
+
 Pingpong is a next-generation, hybrid social media platform that fuses the algorithmic timeline mechanics of Facebook/X with the real-time server and voice-channel community mechanics of Discord. 
 
 Built with scalability in mind, it features real-time messaging, WebRTC-based SFU voice and video calling, and an AI-powered "For You" feed driven by a Python ML worker and Postgres vector embeddings.

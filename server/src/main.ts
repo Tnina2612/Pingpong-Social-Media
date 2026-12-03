@@ -20,10 +20,6 @@ import { SampleModule } from "./sample/sample.module";
 import { ServerModule } from "./server/server.module";
 import { UploadModule } from "./upload/upload.module";
 
-export function swaggerCustomScript(endpoint: string, tagOrder?: string[]) {
-  return [bootstrap.toString(), `bootstrap("${endpoint}", ${JSON.stringify(tagOrder)})`];
-}
-
 /**
  * Express "trust proxy" setting. In production the API sits behind Caddy and Nginx, so the
  * client address is two hops back in X-Forwarded-For. Without this, rate limiting would see
@@ -78,7 +74,7 @@ function setupApiDocs(app: NestExpressApplication, apiEndpoint: string) {
     .setVersion("1.0")
     .build();
 
-  const { document, tags } = setupSwagger(app, config, {
+  const { document } = setupSwagger(app, config, {
     include: [
       SampleModule,
       AdminModule,
@@ -98,7 +94,6 @@ function setupApiDocs(app: NestExpressApplication, apiEndpoint: string) {
     customSiteTitle: "Pingpong v1 API Docs",
     jsonDocumentUrl: "docs-json",
     yamlDocumentUrl: "docs-yaml",
-    customJsStr: swaggerCustomScript(apiEndpoint, tags),
     useGlobalPrefix: true,
   });
 }
