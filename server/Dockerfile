@@ -31,6 +31,14 @@ RUN npx prisma generate
 
 FROM dependencies AS development
 
+# The Nest CLI watcher runs `ps` to stop the previous process on each rebuild. Without it,
+# every code change crashes the watcher and Docker restarts the whole container.
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends procps \
+    && rm -rf /var/lib/apt/lists/*
+USER node
+
 EXPOSE 3000
 EXPOSE 40000-40100/udp
 EXPOSE 40000-40100/tcp
