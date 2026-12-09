@@ -1,11 +1,4 @@
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  CircleAlert,
-  Cookie,
-  MessageCircle,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Cookie, MessageCircle, ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AuthFooter, AuthHeader } from "@/components/authentication/signup-form";
@@ -118,9 +111,9 @@ export const PrivacyPolicy = () => {
               </div>
               <div className="rounded-2xl bg-white px-5 py-4 text-[13px] leading-5 text-[#464555] shadow-sm">
                 <p className="font-semibold text-[#0b1c30]">Effective date</p>
-                <p>[EFFECTIVE DATE]</p>
+                <p>December 9, 2026</p>
                 <p className="mt-2 font-semibold text-[#0b1c30]">Version</p>
-                <p>Pre-publication draft</p>
+                <p>1.0</p>
               </div>
             </div>
           </div>
@@ -151,29 +144,17 @@ export const PrivacyPolicy = () => {
           </aside>
 
           <article className="min-w-0 overflow-hidden rounded-3xl bg-white px-5 py-8 shadow-sm sm:px-10 sm:py-11 lg:px-14">
-            <div className="mb-10 rounded-2xl border border-[#f4c9bf] bg-[#fff4f1] p-5 text-[14px] leading-6 text-[#71301f]">
-              <div className="flex gap-3">
-                <CircleAlert className="mt-0.5 size-5 shrink-0 text-[#ae3115]" />
-                <p>
-                  <strong>Publication status:</strong> This draft contains bracketed items the
-                  operator must confirm before publication. Those placeholders are not operative
-                  privacy commitments.
-                </p>
-              </div>
-            </div>
-
             <PolicySection id="scope" number="1" title="Scope and who is responsible">
               <p>
-                This Privacy Policy explains how [LEGAL ENTITY NAME], [ENTITY FORM AND JURISDICTION]
-                (<strong>“Pingpong,” “we,” “us,”</strong> or <strong>“our”</strong>) collects, uses,
-                discloses, and retains personal information when you use the Pingpong website,
-                applications, APIs, and related social and communication services (the{" "}
-                <strong>“Service”</strong>).
+                This Privacy Policy explains how Tran Thien Phuc, an individual operating from Ho
+                Chi Minh City, Vietnam (<strong>“Pingpong,” “we,” “us,”</strong> or{" "}
+                <strong>“our”</strong>) collects, uses, discloses, and retains personal information
+                when you use the Pingpong website, applications, APIs, and related social and
+                communication services (the <strong>“Service”</strong>).
               </p>
               <p>
-                [LEGAL ENTITY NAME] is the [CONTROLLER / BUSINESS / ORGANIZATION] responsible for
-                the practices described here. This Policy does not govern third-party services that
-                have their own privacy notices.
+                Tran Thien Phuc is the individual responsible for the practices described here. This
+                Policy does not govern third-party services that have their own privacy notices.
               </p>
             </PolicySection>
 
@@ -242,18 +223,19 @@ export const PrivacyPolicy = () => {
                     We process IP addresses to apply request-rate limits and process the technical
                     request, socket, WebRTC, and browser data needed to operate the Service. Server
                     logs may contain user IDs, usernames, socket IDs, post IDs, action identifiers,
-                    counts, timing data, and error details. [CONFIRM PRODUCTION LOG FIELDS AND
-                    RETENTION].
+                    counts, timing data, and error details. In production, container logs rotate at
+                    10 MB across five files, and host-level logs are retained until the host&apos;s
+                    log rotation removes them.
                   </p>
                   <p>
-                    When Sentry is configured, the browser app, API server, and Redis Streams worker
-                    send application errors, stack traces, operation and request-performance timing,
-                    release and environment labels, and ordinary network metadata to Sentry for
-                    error diagnosis and performance monitoring. Redis operation names and timing may
-                    be included, but queue payload collection is disabled. Pingpong&apos;s SDK
-                    configuration also disables automatic collection of inferred user identity,
-                    cookies, HTTP headers and bodies, URL query values, generative-AI content,
-                    database query data, and stack-frame local variables.
+                    The browser app, API server, and Redis Streams worker send application errors,
+                    stack traces, operation and request-performance timing, release and environment
+                    labels, and ordinary network metadata to Sentry for error diagnosis and
+                    performance monitoring. Redis operation names and timing may be included, but
+                    queue payload collection is disabled. Pingpong&apos;s SDK configuration also
+                    disables automatic collection of inferred user identity, cookies, HTTP headers
+                    and bodies, URL query values, generative-AI content, database query data, and
+                    stack-frame local variables.
                   </p>
                   <p>
                     If you choose to submit the feedback form, Sentry receives the description you
@@ -292,12 +274,16 @@ export const PrivacyPolicy = () => {
                 "Send transactional verification and password-reset emails.",
                 "Apply permissions, membership checks, rate limits, fraud-abuse controls, error diagnosis, performance monitoring, troubleshooting, and service maintenance.",
                 "Receive and investigate feedback and incident reports that you choose to submit.",
-                "Comply with [CONFIRM APPLICABLE LEGAL OBLIGATIONS AND DOCUMENTED LEGAL-REQUEST PROCESS].",
+                "Comply with applicable legal obligations and valid legal requests, including responding to lawful requests from competent authorities where required by law.",
               ])}
               <p>
-                [IF GDPR, UK GDPR, OR A SIMILAR LAW APPLIES, INSERT THE CONFIRMED LEGAL BASE FOR
-                EACH PURPOSE, INCLUDING CONTRACT, LEGITIMATE INTERESTS, CONSENT, OR LEGAL
-                OBLIGATION.]
+                Where applicable law requires a legal basis for processing, we rely on the
+                performance of our agreement with you (providing the Service), our legitimate
+                interests in operating, securing, moderating, and improving the Service where those
+                interests are not overridden by your rights, your consent where we ask for it, and
+                compliance with legal obligations. If you are in a jurisdiction whose law recognizes
+                additional or different legal bases, the corresponding basis applies to the relevant
+                processing.
               </p>
             </PolicySection>
 
@@ -320,8 +306,9 @@ export const PrivacyPolicy = () => {
                 These systems can be inaccurate or biased and may misunderstand context. They affect
                 whether a post is published and the order in which content is shown. The current
                 Service does not provide a personalization opt-out, interest-vector reset,
-                explanation request, or automated-moderation appeal. [CONFIRM AND IMPLEMENT ANY
-                HUMAN-REVIEW OR APPEAL PROCESS REQUIRED BEFORE LAUNCH.]
+                explanation request, or automated-moderation appeal. If you believe an automated
+                decision was wrong, you can email us at tranthienphuc123456789@gmail.com and we will
+                review the matter on a case-by-case basis.
               </p>
               <p>
                 The models run in Pingpong&apos;s Python worker after their model files are
@@ -348,12 +335,13 @@ export const PrivacyPolicy = () => {
                 <DataGroup title="To service providers">
                   <p>
                     Google supports optional sign-in, account email delivery, and remotely hosted
-                    fonts. Cloudinary receives and hosts uploaded media. When configured, Sentry
-                    receives limited application-error and performance telemetry and processes
-                    feedback or incident reports that users choose to submit. The unidentified
-                    production hosting, PostgreSQL, Redis, network, logging, and backup providers
-                    may also process information on our behalf. [LIST ALL PRODUCTION PROCESSORS AND
-                    THEIR PURPOSES].
+                    fonts. Cloudinary receives and hosts uploaded media. Sentry receives limited
+                    application-error and performance telemetry and processes feedback or incident
+                    reports that users choose to submit. Amazon Web Services (AWS), in the Asia
+                    Pacific (Singapore) region, provides the production compute, networking, and
+                    storage on which the Service runs, and PostgreSQL and Redis run on that host.
+                    Docker Hub hosts the container images used to deploy the Service. These
+                    providers process information only as needed to provide their services to us.
                   </p>
                 </DataGroup>
 
@@ -366,13 +354,17 @@ export const PrivacyPolicy = () => {
                 </DataGroup>
               </div>
               <p>
-                The audited code contains no advertising exchange, data-broker, or cross-context
-                behavioral-advertising integration. [CONFIRM WHETHER THE OPERATOR SELLS OR SHARES
-                PERSONAL INFORMATION AS THOSE TERMS ARE DEFINED BY APPLICABLE LAW.]
+                We do not sell or share personal information as those terms are defined by
+                applicable law, and the audited code contains no advertising exchange, data-broker,
+                or cross-context behavioral-advertising integration.
               </p>
               <p>
-                [CONFIRM AND INSERT THE OPERATOR&apos;S RULES FOR LEGAL DEMANDS, SAFETY DISCLOSURES,
-                PROFESSIONAL ADVISERS, AND CORPORATE TRANSACTIONS.]
+                We may disclose information when we believe in good faith that disclosure is
+                required by law or a valid legal process; to protect the safety, rights, or property
+                of users, the public, or Pingpong; to professional advisers such as lawyers and
+                accountants acting under confidentiality obligations; and as part of a merger,
+                acquisition, financing, or sale of assets, subject to appropriate confidentiality
+                protections.
               </p>
             </PolicySection>
 
@@ -558,7 +550,7 @@ export const PrivacyPolicy = () => {
               <p>
                 Apart from the self-service account-deletion control, the Service does not currently
                 provide a general privacy-request workflow. To exercise another right that applies
-                to you, contact [PRIVACY EMAIL / REQUEST URL]. We will [CONFIRM
+                to you, contact tranthienphuc123456789@gmail.com. We will [CONFIRM
                 IDENTITY-VERIFICATION METHOD, AUTHORIZED-AGENT PROCESS, RESPONSE TIMES, APPEAL
                 PROCESS, AND NON-DISCRIMINATION COMMITMENT] before this Policy is published.
               </p>
@@ -570,19 +562,26 @@ export const PrivacyPolicy = () => {
 
             <PolicySection id="children" number="12" title="Children and age limits">
               <p>
-                The audited Service has no age gate, date-of-birth field, or parental-consent flow.
-                [CONFIRM TARGET AUDIENCE, MINIMUM AGE, WHETHER THE SERVICE IS DIRECTED TO CHILDREN,
-                PARENTAL-CONSENT PROCESS, AND CHILD-DATA DELETION CONTACT BEFORE PUBLICATION.]
+                You must be at least 13 years old (or meet any higher minimum age required by the
+                laws of your jurisdiction) to use the Service. The Service is intended for a general
+                audience of all eligible ages (13 and older) and is not specifically directed to
+                children under 13. The audited Service has no age gate, date-of-birth field, or
+                parental-consent flow. If you are a parent or guardian and believe a child under 13
+                (or under the applicable age of digital consent) has provided personal information,
+                please contact us at tranthienphuc123456789@gmail.com so we can review the matter
+                and delete the account and associated data.
               </p>
             </PolicySection>
 
             <PolicySection id="transfers" number="13" title="International data transfers">
               <p>
-                Google, Cloudinary, and Sentry may process information in more than one country
-                under their own service arrangements. Pingpong&apos;s production hosting regions and
-                transfer safeguards are not specified in the repository. [IDENTIFY DATA-HOSTING
-                COUNTRIES, INTERNATIONAL RECIPIENTS, AND ANY STANDARD CONTRACTUAL CLAUSES, ADEQUACY
-                DECISIONS, CERTIFICATIONS, OR OTHER TRANSFER MECHANISMS.]
+                Pingpong&apos;s production compute, PostgreSQL database, and Redis instance are
+                hosted on Amazon Web Services (AWS) in the Asia Pacific (Singapore) region, and the
+                Service is operated from Ho Chi Minh City, Vietnam. Google, Cloudinary, and Sentry
+                may also process information in more than one country under their own service
+                arrangements. [IDENTIFY ANY STANDARD CONTRACTUAL CLAUSES, ADEQUACY DECISIONS,
+                CERTIFICATIONS, OR OTHER TRANSFER MECHANISMS RELIED UPON FOR INTERNATIONAL
+                TRANSFERS.]
               </p>
             </PolicySection>
 
@@ -597,13 +596,18 @@ export const PrivacyPolicy = () => {
             <PolicySection id="contact" number="15" title="Contact us">
               <p>Questions or requests about this Policy can be sent to:</p>
               <address className="not-italic">
-                [LEGAL ENTITY NAME]
+                Tran Thien Phuc
                 <br />
-                [PRIVACY OR DATA PROTECTION CONTACT]
+                Privacy Contact: Tran Thien Phuc
                 <br />
-                [POSTAL ADDRESS]
+                Ho Chi Minh City, Vietnam
                 <br />
-                [PRIVACY EMAIL]
+                <a
+                  className="font-semibold text-[#3525cd] hover:text-[#4f46e5]"
+                  href="mailto:tranthienphuc123456789@gmail.com"
+                >
+                  tranthienphuc123456789@gmail.com
+                </a>
               </address>
             </PolicySection>
 

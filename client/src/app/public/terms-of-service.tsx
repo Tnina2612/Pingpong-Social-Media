@@ -83,9 +83,9 @@ export const TermsOfService = () => {
               </div>
               <div className="rounded-2xl bg-white px-5 py-4 text-[13px] leading-5 text-[#464555] shadow-sm">
                 <p className="font-semibold text-[#0b1c30]">Effective date</p>
-                <p>[EFFECTIVE DATE]</p>
+                <p>December 9, 2026</p>
                 <p className="mt-2 font-semibold text-[#0b1c30]">Version</p>
-                <p>Pre-publication draft</p>
+                <p>1.0</p>
               </div>
             </div>
           </div>
@@ -130,7 +130,7 @@ export const TermsOfService = () => {
             <TermsSection id="acceptance" number="1" title="Acceptance of these Terms">
               <p>
                 These Terms of Service (the <strong>“Terms”</strong>) are an agreement between you
-                and [LEGAL ENTITY NAME], [ENTITY FORM AND JURISDICTION] (
+                and Tran Thien Phuc, an individual operating from Ho Chi Minh City, Vietnam (
                 <strong>“Pingpong,” “we,” “us,”</strong>
                 or <strong>“our”</strong>). They govern your access to and use of the Pingpong
                 website, applications, APIs, and related services (collectively, the{" "}
@@ -165,10 +165,10 @@ export const TermsOfService = () => {
 
             <TermsSection id="eligibility" number="3" title="Eligibility">
               <p>
-                You must be at least [MINIMUM AGE] years old and legally able to enter into these
-                Terms where you live. If local law requires a higher minimum age or consent from a
-                parent or guardian, that requirement applies. If you use the Service for an
-                organization, you represent that you have authority to bind it to these Terms.
+                You must be at least 13 years old and legally able to enter into these Terms where
+                you live. If local law requires a higher minimum age or consent from a parent or
+                guardian, that requirement applies. If you use the Service for an organization, you
+                represent that you have authority to bind it to these Terms.
               </p>
             </TermsSection>
 
@@ -177,7 +177,8 @@ export const TermsOfService = () => {
                 You may register using an email address and password or an eligible Google account.
                 Email registrations require one-time-code verification. You must provide accurate
                 account information, keep it current, protect your credentials, and promptly notify
-                us at [SUPPORT EMAIL] if you believe your account has been compromised.
+                us at tranthienphuc123456789@gmail.com if you believe your account has been
+                compromised.
               </p>
               <p>
                 You are responsible for activity performed through your account unless applicable
@@ -258,7 +259,10 @@ export const TermsOfService = () => {
                 Pingpong may separately reject or remove posts and deactivate accounts. Community
                 access does not create ownership of the Service or authority to act for Pingpong. We
                 do not guarantee that community moderation decisions will be consistent, error-free,
-                or available for appeal unless [APPEALS POLICY OR PROCESS] says otherwise.
+                or available for appeal. Community-level moderation decisions are handled by the
+                relevant community operators; if you believe a platform-level moderation action by
+                Pingpong was made in error, you may contact tranthienphuc123456789@gmail.com for a
+                case-by-case review.
               </p>
             </TermsSection>
 
@@ -409,8 +413,8 @@ export const TermsOfService = () => {
               </p>
               <p className="font-semibold text-[#0b1c30] uppercase">
                 To the maximum extent permitted by law, their total aggregate liability for all
-                claims arising from or related to the Service or these Terms will not exceed
-                [LIABILITY CAP — FOR EXAMPLE, US$100 OR AMOUNTS PAID IN THE PRECEDING 12 MONTHS].
+                claims arising from or related to the Service or these Terms will not exceed THE
+                GREATER OF US$100 OR THE AMOUNTS YOU PAID TO PINGPONG IN THE PRECEDING 12 MONTHS.
               </p>
               <p>
                 These limitations apply regardless of the form of action and do not limit liability
@@ -442,26 +446,40 @@ export const TermsOfService = () => {
 
             <TermsSection id="law" number="17" title="Governing law and disputes">
               <p>
-                These Terms are governed by the laws of [GOVERNING JURISDICTION], without regard to
-                its conflict-of-laws rules. Subject to any mandatory rights or forum available under
-                applicable law, the courts located in [EXCLUSIVE VENUE] will have exclusive
+                These Terms are governed by the laws of Vietnam, without regard to its
+                conflict-of-laws rules. Subject to any mandatory rights or forum available under
+                applicable law, the courts located in Ho Chi Minh City, Vietnam will have exclusive
                 jurisdiction over disputes arising from or relating to these Terms or the Service.
               </p>
               <p>
-                [INSERT ANY CHOSEN INFORMAL DISPUTE PROCESS, ARBITRATION AGREEMENT, CLASS-ACTION
-                WAIVER, OR DELETE THIS PLACEHOLDER. DO NOT PUBLISH AN ARBITRATION CLAUSE WITHOUT
-                JURISDICTION-SPECIFIC COUNSEL REVIEW.]
+                Before initiating formal legal proceedings, you and Pingpong agree to try to resolve
+                any dispute informally by sending written notice describing the issue (you may
+                contact us at tranthienphuc123456789@gmail.com) and allowing at least 30 days for
+                good-faith discussion.
               </p>
             </TermsSection>
 
             <TermsSection id="contact" number="18" title="Contact">
               <p>
-                Questions or legal notices about these Terms may be sent to [LEGAL ENTITY NAME] at
-                [LEGAL NOTICE EMAIL] or [MAILING ADDRESS]. For product help, visit the{" "}
+                Questions or legal notices about these Terms may be sent to Tran Thien Phuc at{" "}
+                <a
+                  className="font-semibold text-[#3525cd] hover:text-[#4f46e5]"
+                  href="mailto:tranthienphuc123456789@gmail.com"
+                >
+                  tranthienphuc123456789@gmail.com
+                </a>{" "}
+                or Ho Chi Minh City, Vietnam. For product help, visit the{" "}
                 <Link className="font-semibold text-[#3525cd] hover:text-[#4f46e5]" to="/support">
                   Support page
                 </Link>
-                . Direct support requests may be sent to [SUPPORT EMAIL].
+                . Direct support requests may be sent to{" "}
+                <a
+                  className="font-semibold text-[#3525cd] hover:text-[#4f46e5]"
+                  href="mailto:tranthienphuc123456789@gmail.com"
+                >
+                  tranthienphuc123456789@gmail.com
+                </a>
+                .
               </p>
             </TermsSection>
 

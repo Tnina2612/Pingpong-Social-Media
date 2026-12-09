@@ -282,11 +282,16 @@ export const Support = () => {
                 <LifeBuoy className="size-7 text-[#ffb4a3]" />
                 <h2 className="mt-4 text-[20px] font-bold text-white">Need more help?</h2>
                 <p className="mt-2 text-[14px] leading-6">
-                  The repository does not contain a ticketing integration or confirmed support
-                  address. Before launch, the operator must configure:
+                  Can&apos;t find what you need in the guides? Reach out directly by email and
+                  include the page or feature you were using:
                 </p>
                 <p className="mt-4 rounded-xl bg-white/10 px-4 py-3 text-[14px] font-semibold text-white">
-                  [SUPPORT EMAIL OR REQUEST URL]
+                  <a
+                    className="break-all underline decoration-white/40 underline-offset-4 hover:text-[#ffb4a3]"
+                    href="mailto:tranthienphuc123456789@gmail.com"
+                  >
+                    tranthienphuc123456789@gmail.com
+                  </a>
                 </p>
                 <p className="mt-4 text-[12px] leading-5 text-[#aebcdf]">
                   Never send your password, one-time code, access token, or refresh token to

@@ -8,12 +8,12 @@ import {
   Mail,
   Shield,
   ShieldCheck,
-  Zap,
 } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useLocation } from "react-router-dom";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { LogoMark } from "@/components/ui/logo-mark";
 import { useStorageNotice } from "@/hooks/useStorageNotice";
 import { cn } from "@/lib/utils";
 import { useRegister } from "@/services/auth/register";
@@ -106,14 +106,7 @@ function SignupCard({
 
       <div className="mb-8 space-y-2 text-center">
         <div className="mb-2 inline-flex items-center justify-center sm:mb-4">
-          <div className="flex items-center -space-x-2">
-            <div className="flex size-9 items-center justify-center rounded-full bg-[#4f46e5] shadow-md">
-              <span className="size-3 rounded-full bg-white" />
-            </div>
-            <div className="flex size-7 items-center justify-center rounded-full bg-[#fd6a49] opacity-90 shadow">
-              <Zap className="size-3.5 fill-white text-white" />
-            </div>
-          </div>
+          <LogoMark className="size-11 shadow-md shadow-[#3525cd]/20 rounded-[12px]" />
         </div>
         <h1 className="text-[32px] leading-10 font-bold tracking-[-0.025em] text-[#0b1c30]">
           Create your account

@@ -1,6 +1,6 @@
-import { MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { LogoMark } from "./logo-mark";
 
 interface BrandMarkProps {
   to?: string;
@@ -9,7 +9,7 @@ interface BrandMarkProps {
   compactOnMobile?: boolean;
 }
 
-/** The Pingpong logo: the message-bubble mark plus the wordmark, linking home. */
+/** The Pingpong logo: the chat-bubble app icon (same artwork as the favicon) plus the wordmark, linking home. */
 export const BrandMark = ({ to = "/", className, compactOnMobile = false }: BrandMarkProps) => (
   <Link
     aria-label="Pingpong home"
@@ -19,10 +19,7 @@ export const BrandMark = ({ to = "/", className, compactOnMobile = false }: Bran
     )}
     to={to}
   >
-    <span className="relative flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-[#4f46e5] text-white shadow-sm">
-      <MessageCircle aria-hidden="true" className="size-[19px]" strokeWidth={2.5} />
-      <span className="absolute right-[7px] bottom-[7px] size-1.5 rounded-full bg-[#ffb4a3]" />
-    </span>
+    <LogoMark className="rounded-[10px] shadow-sm" />
     <span
       className={cn(
         "text-[20px] leading-7 font-bold tracking-tight transition-colors group-hover:text-[#3525cd]",

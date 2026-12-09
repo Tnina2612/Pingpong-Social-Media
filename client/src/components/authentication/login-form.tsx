@@ -1,8 +1,9 @@
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Zap } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useLogin } from "@/services/auth/login";
+import { LogoMark } from "../ui/logo-mark";
 import { Spinner } from "../ui/spinner";
 import { AuthFooter, AuthHeader, GoogleIcon, ProductProof } from "./signup-form";
 
@@ -35,14 +36,7 @@ function LoginCard({
 
       <div className="mb-8 space-y-2 text-center">
         <div className="mb-2 inline-flex items-center justify-center sm:mb-4">
-          <div className="flex items-center -space-x-2">
-            <div className="flex size-9 items-center justify-center rounded-full bg-[#4f46e5] shadow-md">
-              <span className="size-3 rounded-full bg-white" />
-            </div>
-            <div className="flex size-7 items-center justify-center rounded-full bg-[#fd6a49] opacity-90 shadow">
-              <Zap className="size-3.5 fill-white text-white" />
-            </div>
-          </div>
+          <LogoMark className="size-11 shadow-md shadow-[#3525cd]/20 rounded-[12px]" />
         </div>
         <h1 className="text-[32px] leading-10 font-bold tracking-[-0.025em] text-[#0b1c30]">
           Welcome back
