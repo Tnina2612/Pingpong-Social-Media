@@ -90,6 +90,75 @@ def get_content_classifier():
             content_classifier = None
     return content_classifier
 
+# Multilingual fallback for posts the English classifier cannot read (e.g. Vietnamese) or
+# is unsure about. It is about seven times slower on CPU, so it reads only a post's
+# opening and keeps a label only above MULTILINGUAL_MIN_CONFIDENCE: its weakest guesses
+# are often wrong, and an uncategorized post still reaches feeds through vector matching.
+# Set ML_MULTILINGUAL_CATEGORIES=false to turn it off (it needs about 1 GB more memory).
+MULTILINGUAL_MODEL = "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
+MULTILINGUAL_MAX_CHARS = 300
+MULTILINGUAL_MIN_CONFIDENCE = 0.25
+MULTILINGUAL_ENABLED = os.getenv("ML_MULTILINGUAL_CATEGORIES", "true").lower() != "false"
+multilingual_pipeline = None
+
+
+def get_multilingual_classifier():
+    """A zero-shot classifier for any language, or None when it is disabled or fails to load."""
+    global multilingual_pipeline
+    if not MULTILINGUAL_ENABLED:
+        return None
+    if multilingual_pipeline is None:
+        print("[Model] Loading multilingual content classifier...")
+        try:
+            import torch
+            from transformers import pipeline
+
+            torch.set_num_threads(os.cpu_count() or 1)
+            multilingual_pipeline = pipeline(
+                "zero-shot-classification", model=MULTILINGUAL_MODEL, device=-1
+            )
+        except Exception as e:
+            print(f"[Warning] Could not load the multilingual classifier: {e}")
+            return None
+
+    def classify(content, labels):
+        # One batch for all labels; the topic is almost always stated in the opening.
+        return multilingual_pipeline(
+            content[:MULTILINGUAL_MAX_CHARS], labels, batch_size=len(labels)
+        )
+
+    return classify
+
+
+def looks_non_english(content: str) -> bool:
+    """True when many letters fall outside basic Latin, as in Vietnamese or Thai text."""
+    letters = [char for char in content if char.isalpha()]
+    if not letters:
+        return False
+    non_ascii = sum(1 for char in letters if not char.isascii())
+    return non_ascii / len(letters) > 0.05
+
+
+def categorize_any_language(content: str) -> list:
+    """
+    The English classifier for English posts, with the multilingual one for other
+    languages and for English posts the English classifier could not place.
+    """
+    non_english = looks_non_english(content)
+    if not non_english:
+        assigned = categorize_content(content)
+        if assigned:
+            return assigned
+
+    multilingual = get_multilingual_classifier()
+    if not multilingual:
+        return [] if not non_english else categorize_content(content)
+    return [
+        (name, score)
+        for name, score in categorize_content(content, multilingual)
+        if score >= MULTILINGUAL_MIN_CONFIDENCE
+    ]
+
 # 2. Database & Redis Connections (initialized in main)
 engine = None
 redis_conn = None
@@ -230,7 +299,7 @@ def process_new_post(post_id: str, content: str, image_urls: list):
         vector = emb_model.encode(content).tolist()
         
         # Zero-Shot Classification
-        assigned_categories = categorize_content(content)
+        assigned_categories = categorize_any_language(content)
 
         # 1. Update the Post's vector
         conn.execute(

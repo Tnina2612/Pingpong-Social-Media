@@ -5,12 +5,13 @@ from sqlalchemy import create_engine, text
 
 # Importing the worker loads its environment and shares its categorization rules, so
 # backfilled posts are tagged exactly like newly published ones.
-from worker import categorize_content, link_post_categories
-
-# Reads Vietnamese and many other languages; the worker's default classifier only reads
-# English, so non-English posts stay uncategorized. Larger and slower, so opt-in.
-MULTILINGUAL_MODEL = "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
-MULTILINGUAL_MAX_CHARS = 300
+from worker import (
+    MULTILINGUAL_MIN_CONFIDENCE,
+    MULTILINGUAL_MODEL,
+    categorize_content,
+    get_multilingual_classifier,
+    link_post_categories,
+)
 
 database_url = os.getenv("SQLALCHEMY_DB_URL")
 if not database_url:
@@ -32,28 +33,21 @@ parser.add_argument(
 parser.add_argument(
     "--min-confidence",
     type=float,
-    help="drop categories scored below this (default: 0.25 with --multilingual, else none). "
+    help=f"drop categories scored below this (default: {MULTILINGUAL_MIN_CONFIDENCE} with "
+    "--multilingual, else none). "
     "Its weakest guesses are often wrong, and a wrong category shows a post to the wrong "
     "people; an uncategorized post still reaches feeds through vector matching",
 )
 args = parser.parse_args()
 min_confidence = args.min_confidence
 if min_confidence is None:
-    min_confidence = 0.25 if args.multilingual else 0.0
+    min_confidence = MULTILINGUAL_MIN_CONFIDENCE if args.multilingual else 0.0
 
 classifier = None
 if args.multilingual:
-    import torch
-    from transformers import pipeline
-
-    print(f"Loading {MULTILINGUAL_MODEL}...")
-    # The model is slow on CPU (it runs once per category), so use every core, score all
-    # categories in one batch, and read only the opening, where a post states its topic.
-    torch.set_num_threads(os.cpu_count() or 1)
-    multilingual = pipeline("zero-shot-classification", model=MULTILINGUAL_MODEL, device=-1)
-
-    def classifier(content, labels):
-        return multilingual(content[:MULTILINGUAL_MAX_CHARS], labels, batch_size=len(labels))
+    classifier = get_multilingual_classifier()
+    if classifier is None:
+        raise RuntimeError(f"{MULTILINGUAL_MODEL} is disabled or failed to load")
 
 engine = create_engine(database_url)
 processed = 0
