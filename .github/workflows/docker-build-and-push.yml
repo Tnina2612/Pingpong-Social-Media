@@ -25,11 +25,6 @@ jobs:
             context: ./server
             target: production
             build_args: ""
-          - service: migration
-            image: pingpong-migration
-            context: ./server
-            target: migration
-            build_args: ""
           - service: client
             image: pingpong-client
             context: ./client
@@ -91,6 +86,58 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=production-${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=production-${{ matrix.service }}
+
+      # The migration target is the server's build stage plus one command. Building it here,
+      # right after the server, reuses those freshly built layers; in a job of its own it
+      # rebuilt the server from scratch (arm64 under emulation) and hit the 90-minute limit.
+      - name: Extract migration Docker metadata
+        id: migration_meta
+        if: matrix.service == 'server'
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ secrets.DOCKER_USERNAME }}/pingpong-migration
+          tags: |
+            type=ref,event=branch
+            type=raw,value={{branch}},enable=${{ github.event_name == 'workflow_dispatch' }}
+            type=sha,format=short
+            type=raw,value=latest
+            type=raw,value=prod-{{date 'YYYYMMDD-HHmmss' tz='Asia/Ho_Chi_Minh'}}
+          labels: |
+            org.opencontainers.image.title=Pingpong migration
+            org.opencontainers.image.description=Pingpong Social Media migration production image
+
+      - name: Build and push migration image
+        id: migration_build
+        if: matrix.service == 'server'
+        uses: docker/build-push-action@v7
+        with:
+          context: ./server
+          target: migration
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.migration_meta.outputs.tags }}
+          labels: ${{ steps.migration_meta.outputs.labels }}
+          cache-from: type=gha,scope=production-server
+
+      - name: Add published migration image summary
+        if: matrix.service == 'server'
+        env:
+          IMAGE_NAME: ${{ secrets.DOCKER_USERNAME }}/pingpong-migration
+          IMAGE_TAGS: ${{ steps.migration_meta.outputs.tags }}
+          IMAGE_DIGEST: ${{ steps.migration_build.outputs.digest }}
+        run: |
+          {
+            echo "## Published migration image"
+            echo
+            printf '**Image:** `%s`\n\n' "${IMAGE_NAME}"
+            echo "**Platforms:** \`linux/amd64, linux/arm64\`"
+            echo
+            printf '**Digest:** `%s`\n\n' "${IMAGE_DIGEST}"
+            echo "### Tags"
+            while IFS= read -r tag; do
+              [[ -n "${tag}" ]] && printf -- '- `%s`\n' "${tag}"
+            done <<< "${IMAGE_TAGS}"
+          } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Add published image summary
         env:
