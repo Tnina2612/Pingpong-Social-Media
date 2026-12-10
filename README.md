@@ -156,6 +156,14 @@ To test the platform with a bustling, realistic dataset, Pingpong comes with a t
    npx tsx prisma/seed-synthetic.ts
    ```
 
+3. **Seed Topic Posts (Feed Recommendations):**
+   Adds 40 persona accounts and about 50 original posts per feed category, with categories, embeddings, likes, comments, and friendships, so topic recommendations work right after onboarding. Safe to re-run; `--reset` removes only what it added.
+   ```bash
+   docker exec pingpong_ml_worker python seed_topic_posts.py
+   # or from ml-worker with the virtualenv active, e.g. with more posts:
+   python seed_topic_posts.py --per-category 80
+   ```
+
 ---
 
 ## 📁 Repository Structure

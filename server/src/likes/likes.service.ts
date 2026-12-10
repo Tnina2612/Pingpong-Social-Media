@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma, TargetLikeType } from "@prisma/client";
+import { InteractionType } from "src/feed/dto/track-interaction.dto";
+import { FeedService } from "src/feed/feed.service";
 import { NotificationsService } from "src/notifications/notifications.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { ToggleLikeDto } from "./dto";
@@ -9,6 +11,7 @@ export class LikesService {
   constructor(
     private prisma: PrismaService,
     private notifications: NotificationsService,
+    private feed: FeedService,
   ) {}
 
   async toggleLike(userId: string, dto: ToggleLikeDto) {
@@ -48,6 +51,8 @@ export class LikesService {
             type: "POST_LIKE",
             postId: targetId,
           });
+          // Liking someone else's post teaches the feed about the user's interests.
+          await this.feed.recordInteraction(userId, targetId, InteractionType.LIKE);
         }
       }
 

@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { InteractionType } from "src/feed/dto/track-interaction.dto";
+import { FeedService } from "src/feed/feed.service";
 import { NotificationsService } from "src/notifications/notifications.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { CreateCommentDto } from "./dto";
@@ -9,6 +11,7 @@ export class CommentsService {
   constructor(
     private prisma: PrismaService,
     private notifications: NotificationsService,
+    private feed: FeedService,
   ) {}
 
   private mapToDto(comments: any[]): CommentResponseDto[] {
@@ -103,6 +106,7 @@ export class CommentsService {
   async create(userId: string, dto: CreateCommentDto) {
     let targetUserId: string | null = null;
     let targetPostId: string | null = null;
+    let postAuthorId: string | null = null;
 
     // Ensure original post exists
     if (dto.postId) {
@@ -112,6 +116,7 @@ export class CommentsService {
       if (!post) throw new NotFoundException("Original post not found");
       targetUserId = post.authorId;
       targetPostId = post.id;
+      postAuthorId = post.authorId;
     }
 
     // If it's a reply, ensure parent exists
@@ -138,6 +143,11 @@ export class CommentsService {
         postId: targetPostId || undefined,
         content: dto.content?.substring(0, 100), // snippet of comment
       });
+    }
+
+    // Commenting on someone else's post teaches the feed about the user's interests.
+    if (targetPostId && postAuthorId !== userId) {
+      await this.feed.recordInteraction(userId, targetPostId, InteractionType.COMMENT);
     }
 
     return comment;

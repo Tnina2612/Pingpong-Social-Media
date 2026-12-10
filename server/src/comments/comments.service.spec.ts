@@ -19,12 +19,13 @@ describe("CommentsService", () => {
   const notifications = {
     createNotification: jest.fn(),
   };
+  const feed = { recordInteraction: jest.fn() };
 
   let service: CommentsService;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new CommentsService(prisma as never, notifications as never);
+    service = new CommentsService(prisma as never, notifications as never, feed as never);
   });
 
   const commentRecord = {
@@ -134,6 +135,7 @@ describe("CommentsService", () => {
       postId: "post-1",
       content: "x".repeat(100),
     });
+    expect(feed.recordInteraction).toHaveBeenCalledWith("user-1", "post-1", "COMMENT");
   });
 
   it("notifies the parent author when creating a reply", async () => {
@@ -154,6 +156,8 @@ describe("CommentsService", () => {
         postId: "post-1",
       }),
     );
+    // A reply is still engagement with the post, not with the parent comment's author.
+    expect(feed.recordInteraction).toHaveBeenCalledWith("user-1", "post-1", "COMMENT");
   });
 
   it("does not notify a user about their own comment", async () => {
@@ -163,5 +167,6 @@ describe("CommentsService", () => {
     await service.create("user-1", { postId: "post-1", content: "My own post" });
 
     expect(notifications.createNotification).not.toHaveBeenCalled();
+    expect(feed.recordInteraction).not.toHaveBeenCalled();
   });
 });

@@ -9,6 +9,7 @@ describe("LikesService", () => {
     post: { findUnique: jest.fn() },
   };
   const notifications = { createNotification: jest.fn() };
+  const feed = { recordInteraction: jest.fn() };
 
   let service: LikesService;
 
@@ -20,7 +21,7 @@ describe("LikesService", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new LikesService(prisma as never, notifications as never);
+    service = new LikesService(prisma as never, notifications as never, feed as never);
   });
 
   it("rejects a like for a missing post", async () => {
@@ -63,6 +64,7 @@ describe("LikesService", () => {
       type: "POST_LIKE",
       postId: "post-1",
     });
+    expect(feed.recordInteraction).toHaveBeenCalledWith("user-1", "post-1", "LIKE");
   });
 
   it("does not notify the author when they like their own post", async () => {
@@ -74,6 +76,7 @@ describe("LikesService", () => {
     await service.toggleLike("user-1", { targetId: "post-1", type: TargetLikeType.POST });
 
     expect(notifications.createNotification).not.toHaveBeenCalled();
+    expect(feed.recordInteraction).not.toHaveBeenCalled();
   });
 
   it("likes a comment without creating a post notification", async () => {
@@ -95,6 +98,7 @@ describe("LikesService", () => {
       },
     });
     expect(notifications.createNotification).not.toHaveBeenCalled();
+    expect(feed.recordInteraction).not.toHaveBeenCalled();
   });
 
   it("removes an existing post like after a unique constraint error", async () => {
@@ -108,6 +112,7 @@ describe("LikesService", () => {
     expect(prisma.like.delete).toHaveBeenCalledWith({
       where: { postId_userId: { postId: "post-1", userId: "user-1" } },
     });
+    expect(feed.recordInteraction).not.toHaveBeenCalled();
   });
 
   it("removes an existing comment like after a unique constraint error", async () => {

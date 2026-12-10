@@ -94,6 +94,82 @@ def get_content_classifier():
 engine = None
 redis_conn = None
 
+def categorize_content(content: str) -> list:
+    """
+    Returns the (category, confidence) pairs the zero-shot classifier assigns to the
+    text, best first, or an empty list when it is unavailable or unsure.
+    """
+    classifier = get_content_classifier()
+    if not classifier:
+        print("[Warning] Content classifier unavailable, skipping categorization")
+        return []
+
+    # The model guesses which categories fit best and ranks them
+    classification = classifier(content, CATEGORIES)
+
+    # Get ALL categories with confidence above threshold (not just top 1)
+    # This allows posts to be tagged with multiple relevant categories
+    CATEGORY_CONFIDENCE_THRESHOLD = 0.5
+    assigned_categories = []
+
+    for category, score in zip(classification['labels'], classification['scores']):
+        if score >= CATEGORY_CONFIDENCE_THRESHOLD:
+            assigned_categories.append((category, score))
+
+    # Scores are a softmax across all categories, so short or mixed posts rarely
+    # clear the threshold and were left uncategorized, which hid them from the
+    # topic-based feed of users whose interest vector is not ready yet. Keep the
+    # best label when it is still clearly above chance (2x a uniform guess).
+    top_category, top_score = classification['labels'][0], classification['scores'][0]
+    if not assigned_categories and top_score >= 2 / len(CATEGORIES):
+        assigned_categories.append((top_category, top_score))
+
+    # Sort by confidence descending for logging
+    assigned_categories.sort(key=lambda x: x[1], reverse=True)
+    return assigned_categories
+
+def link_post_categories(conn, post_id: str, assigned_categories: list):
+    """Links a post to its categories, creating any category that does not exist yet."""
+    if not assigned_categories:
+        return
+
+    category_links = []
+    category_log = []
+
+    for category_name, confidence in assigned_categories:
+        # Get or create category by name
+        category_result = conn.execute(
+            text('SELECT id FROM "Category" WHERE name = :name'),
+            {"name": category_name},
+        ).fetchone()
+
+        if category_result:
+            category_id = str(category_result[0])
+        else:
+            # Create new category if it doesn't exist
+            category_id = str(uuid.uuid4())
+            conn.execute(
+                text('INSERT INTO "Category" (id, name) VALUES (:id, :name)'),
+                {"id": category_id, "name": category_name},
+            )
+            print(f"[Category] Created new category: {category_name} ({category_id[:8]}...)")
+
+        # Track link to insert
+        category_links.append({"A": category_id, "B": post_id})
+        category_log.append(f"{category_name} ({confidence:.2f})")
+
+    # Bulk insert all category links for this post
+    conn.execute(
+        text("""
+            INSERT INTO "_CategoryToPost" ("A", "B")
+            VALUES (:A, :B)
+            ON CONFLICT DO NOTHING
+        """),
+        category_links,
+    )
+
+    print(f"[Category] Post {post_id} tagged as: {', '.join(category_log)}")
+
 def process_new_post(post_id: str, content: str, image_urls: list):
     """
     This function is executed by the Redis Streams worker for each new post event.
@@ -153,33 +229,7 @@ def process_new_post(post_id: str, content: str, image_urls: list):
         vector = emb_model.encode(content).tolist()
         
         # Zero-Shot Classification
-        # The model guesses which categories fit best and ranks them
-        classifier = get_content_classifier()
-        if classifier:
-            classification = classifier(content, CATEGORIES)
-            
-            # Get ALL categories with confidence above threshold (not just top 1)
-            # This allows posts to be tagged with multiple relevant categories
-            CATEGORY_CONFIDENCE_THRESHOLD = 0.5
-            assigned_categories = []
-            
-            for category, score in zip(classification['labels'], classification['scores']):
-                if score >= CATEGORY_CONFIDENCE_THRESHOLD:
-                    assigned_categories.append((category, score))
-
-            # Scores are a softmax across all categories, so short or mixed posts rarely
-            # clear the threshold and were left uncategorized, which hid them from the
-            # topic-based feed of users whose interest vector is not ready yet. Keep the
-            # best label when it is still clearly above chance (2x a uniform guess).
-            top_category, top_score = classification['labels'][0], classification['scores'][0]
-            if not assigned_categories and top_score >= 2 / len(CATEGORIES):
-                assigned_categories.append((top_category, top_score))
-
-            # Sort by confidence descending for logging
-            assigned_categories.sort(key=lambda x: x[1], reverse=True)
-        else:
-            print("[Warning] Content classifier unavailable, skipping categorization")
-            assigned_categories = []
+        assigned_categories = categorize_content(content)
 
         # 1. Update the Post's vector
         conn.execute(
@@ -192,72 +242,97 @@ def process_new_post(post_id: str, content: str, image_urls: list):
         )
         
         # 2. If categorized, link post to all matching categories
-        if assigned_categories:
-            category_links = []
-            category_log = []
-            
-            for category_name, confidence in assigned_categories:
-                # Get or create category by name
-                category_result = conn.execute(
-                    text('SELECT id FROM "Category" WHERE name = :name'),
-                    {"name": category_name},
-                ).fetchone()
-                
-                if category_result:
-                    category_id = str(category_result[0])
-                else:
-                    # Create new category if it doesn't exist
-                    category_id = str(uuid.uuid4())
-                    conn.execute(
-                        text('INSERT INTO "Category" (id, name) VALUES (:id, :name)'),
-                        {"id": category_id, "name": category_name},
-                    )
-                    print(f"[Category] Created new category: {category_name} ({category_id[:8]}...)")
-                
-                # Track link to insert
-                category_links.append({"A": category_id, "B": post_id})
-                category_log.append(f"{category_name} ({confidence:.2f})")
-            
-            # Bulk insert all category links for this post
-            if category_links:
-                conn.execute(
-                    text("""
-                        INSERT INTO "_CategoryToPost" ("A", "B")
-                        VALUES (:A, :B)
-                        ON CONFLICT DO NOTHING
-                    """),
-                    category_links,
-                )
-            
-            print(f"[Category] Post {post_id} tagged as: {', '.join(category_log)}")
+        link_post_categories(conn, post_id, assigned_categories)
 
     print(f"Successfully processed and vectorized post {post_id}")
+
+# Short descriptions used to embed a topic that has too few posts for a reliable centroid.
+# Bare names like "Food" embed far from real posts about food, so a profile built from them
+# matched nothing; descriptions with typical vocabulary land much closer to the posts.
+TOPIC_DESCRIPTIONS = {
+    "Technology": "gadgets, smartphones, laptops, apps, AI features and new devices",
+    "Sports": "football matches, training, athletes, tournaments, goals and teams",
+    "Music": "songs, albums, concerts, playlists, musicians and instruments",
+    "Movies": "films, cinema, directors, actors, trailers and watchlists",
+    "Gaming": "video games, consoles, streaming, esports, boss fights and co-op",
+    "News": "local news, updates, reports, officials, announcements and events",
+    "Programming": "code, software development, debugging, tests and developer tools",
+    "Food": "cooking, recipes, restaurants, street food, baking and dinner",
+    "Fashion and beauty": "outfits, style, clothing, skincare, makeup and accessories",
+    "Business and finance": "money, investing, budgets, startups, markets and small business",
+    "Arts and culture": "art, museums, exhibitions, theater, books, painting and design",
+    "Animal": "pets, dogs, cats, shelters, wildlife and animal care",
+    "Funny": "jokes, memes, embarrassing moments and everyday humor",
+    "Science": "research, experiments, physics, biology, space and scientific papers",
+    "Nature": "hiking, forests, mountains, outdoors, landscapes and wildlife",
+    "Politics": "elections, policy, government, voting, laws and public debate",
+    "Anime and manga": "anime series, manga volumes, episodes, characters and cosplay",
+}
+
+# A topic needs at least this many embedded posts before its centroid is trusted.
+MIN_POSTS_FOR_TOPIC_CENTROID = 5
+
+
+def build_topic_profile(conn, selected_topics: list):
+    """
+    The centroid of recent published posts in each topic, or an embedded description when
+    a topic has too few posts, averaged into one unit vector.
+    """
+    rows = conn.execute(
+        text("""
+            SELECT lower(c.name), AVG(p."contentVector")::text
+            FROM "Category" c
+            JOIN "_CategoryToPost" cp ON cp."A" = c.id
+            JOIN "Post" p ON p.id = cp."B"
+            WHERE lower(c.name) = ANY(:topics)
+              AND p.status = 'PUBLISHED'
+              AND p."contentVector" IS NOT NULL
+              AND p."createdAt" > NOW() - INTERVAL '180 days'
+            GROUP BY lower(c.name)
+            HAVING COUNT(*) >= :min_posts
+        """),
+        {"topics": [topic.lower() for topic in selected_topics], "min_posts": MIN_POSTS_FOR_TOPIC_CENTROID},
+    ).fetchall()
+    centroids = {name: np.array(json.loads(vector)) for name, vector in rows}
+
+    descriptions = {name.lower(): text_ for name, text_ in TOPIC_DESCRIPTIONS.items()}
+    missing = [topic for topic in selected_topics if topic.lower() not in centroids]
+    if missing:
+        emb_model = get_embedding_model()
+        texts = [f"{topic}: {descriptions.get(topic.lower(), topic)}" for topic in missing]
+        for topic, vector in zip(missing, emb_model.encode(texts)):
+            centroids[topic.lower()] = np.array(vector)
+
+    prototypes = [vector / np.linalg.norm(vector) for vector in centroids.values()]
+    profile = np.mean(prototypes, axis=0)
+    return profile / np.linalg.norm(profile), len(rows), len(missing)
+
 
 def initialize_user_vector(user_id: str, selected_topics: list):
     """
     Called when a user finishes onboarding and selects categories.
     """
     print(f"Initializing vector for user {user_id} with topics: {selected_topics}")
-    
-    # Combine topics into a descriptive sentence. 
-    # Example: "User is interested in: Technology, Gaming, Music."
-    interest_text = f"User is interested in: {', '.join(selected_topics)}."
-    
-    # Convert this text into a 384-dimensional mathematical vector
-    emb_model = get_embedding_model()
-    vector = emb_model.encode(interest_text).tolist()
-    
-    # Save it to the User's record
+    if not selected_topics:
+        print(f"[Vector] User {user_id} has no topics, leaving the interest vector unset")
+        return
+
     with engine.begin() as conn:
+        vector, from_posts, from_descriptions = build_topic_profile(conn, selected_topics)
+
+        # Save it to the User's record
         conn.execute(
             text("""
                 UPDATE "User" 
                 SET "interestVector" = CAST(:vector AS vector)
                 WHERE id = :user_id
             """),
-            {"vector": json.dumps(vector), "user_id": user_id}
+            {"vector": json.dumps(vector.tolist()), "user_id": user_id}
         )
-    print(f"User {user_id} interest vector initialized successfully.")
+    print(
+        f"User {user_id} interest vector initialized successfully "
+        f"({from_posts} topics from posts, {from_descriptions} from descriptions)."
+    )
 
 def update_user_vector(user_id: str, post_id: str, interaction_weight: float):
     """

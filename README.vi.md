@@ -156,6 +156,14 @@ python worker.py
    npx tsx prisma/seed-synthetic.ts
    ```
 
+3. **Nạp bài viết theo chủ đề (cho gợi ý bảng tin):**
+   Thêm 40 tài khoản mẫu và khoảng 50 bài viết gốc cho mỗi danh mục, kèm danh mục, vector nhúng, lượt thích, bình luận và quan hệ bạn bè, để gợi ý theo chủ đề hoạt động ngay sau khi người dùng chọn sở thích. Có thể chạy lại an toàn; `--reset` chỉ xóa những gì script đã thêm.
+   ```bash
+   docker exec pingpong_ml_worker python seed_topic_posts.py
+   # hoặc trong thư mục ml-worker với virtualenv đã kích hoạt, ví dụ để có nhiều bài hơn:
+   python seed_topic_posts.py --per-category 80
+   ```
+
 ---
 
 ## 📁 Cấu trúc repository
