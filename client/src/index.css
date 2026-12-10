@@ -134,6 +134,12 @@
     @apply bg-background text-foreground;
     @apply m-0 p-0;
   }
+  /* Tailwind v4 dropped the pointer cursor from buttons; restore it for every enabled
+     button. Utility classes (e.g. disabled:cursor-not-allowed, cursor-wait) still win. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 
 @keyframes landing-pulse-slow {
