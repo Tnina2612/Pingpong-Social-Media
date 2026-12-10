@@ -2,6 +2,17 @@
 
 **English** | [Tiếng Việt](README.vi.md)
 
+[![Tests](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/tests.yml/badge.svg)](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/tests.yml)
+[![Lint and Format](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/lint-and-format.yml/badge.svg)](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/lint-and-format.yml)
+[![Docker Build and Push](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/docker-build-and-push.yml/badge.svg)](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/docker-build-and-push.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
+![Python](https://img.shields.io/badge/Python-ML_worker-3776AB?logo=python&logoColor=white)
+
 Pingpong is a next-generation, hybrid social media platform that fuses the algorithmic timeline mechanics of Facebook/X with the real-time server and voice-channel community mechanics of Discord. 
 
 Built with scalability in mind, it features real-time messaging, WebRTC-based SFU voice and video calling, and an AI-powered "For You" feed driven by a Python ML worker and Postgres vector embeddings.

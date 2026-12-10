@@ -2,6 +2,17 @@
 
 [English](README.md) | **Tiếng Việt**
 
+[![Tests](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/tests.yml/badge.svg)](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/tests.yml)
+[![Lint and Format](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/lint-and-format.yml/badge.svg)](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/lint-and-format.yml)
+[![Docker Build and Push](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/docker-build-and-push.yml/badge.svg)](https://github.com/Tnina2612/Pingpong-Social-Media/actions/workflows/docker-build-and-push.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
+![Python](https://img.shields.io/badge/Python-ML_worker-3776AB?logo=python&logoColor=white)
+
 Pingpong là nền tảng mạng xã hội lai thế hệ mới, kết hợp cơ chế dòng thời gian theo thuật toán của Facebook/X với cơ chế cộng đồng gồm server và kênh thoại thời gian thực của Discord.
 
 Được thiết kế để dễ mở rộng, Pingpong có nhắn tin thời gian thực, gọi thoại và video qua WebRTC theo kiến trúc SFU, cùng bảng tin "Dành cho bạn" (For You) do AI đề xuất, vận hành bởi một ML worker viết bằng Python và vector embedding trong Postgres.
