@@ -135,6 +135,14 @@ export const appRouter = createSentryBrowserRouter([
         ErrorBoundary: ErrorPage,
       },
       {
+        path: "friends",
+        lazy: async () => {
+          const { FriendsPage } = await import("../app/private/friends");
+          return { Component: FriendsPage };
+        },
+        ErrorBoundary: ErrorPage,
+      },
+      {
         path: "settings",
         lazy: async () => {
           const { SettingsPage } = await import("../app/private/settings");

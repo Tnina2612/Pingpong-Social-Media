@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  friendsPagePath,
   useFriends,
   useIncomingFriendRequests,
   useRespondToFriendRequest,
@@ -25,9 +26,13 @@ const FriendRequests = () => {
         <h2 className="text-[16px] leading-6 font-bold" id="friend-requests">
           Friend Requests
         </h2>
-        <span className="rounded-full bg-[#ffdad2] px-2 py-0.5 text-[11px] leading-[14px] font-bold text-[#ae3115]">
+        <Link
+          aria-label={`See all ${requests.length} friend requests`}
+          className="rounded-full bg-[#ffdad2] px-2 py-0.5 text-[11px] leading-[14px] font-bold text-[#ae3115] hover:bg-[#ffb4a3]"
+          to={friendsPagePath("requests")}
+        >
           {requests.length}
-        </span>
+        </Link>
       </div>
       <ul className="flex flex-col gap-3">
         {requests.map((request) => {
@@ -90,9 +95,12 @@ const Friends = () => {
           Friends
         </h2>
         {friends.length > 0 && (
-          <span className="rounded-full bg-[#e5eeff] px-2 py-0.5 text-[11px] leading-[14px] font-semibold text-[#464555]">
-            {friends.length}
-          </span>
+          <Link
+            className="text-[11px] leading-[14px] font-semibold text-[#3525cd] hover:underline"
+            to={friendsPagePath("friends")}
+          >
+            {friends.length > MAX_FRIENDS ? `See all (${friends.length})` : "Manage"}
+          </Link>
         )}
       </div>
 

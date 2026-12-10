@@ -130,3 +130,109 @@ describe("UsersService.getMe", () => {
     expect(profile.stats).toEqual({ postCount: 3, friendCount: 2, communityCount: 2 });
   });
 });
+
+describe("UsersService.updateMe avatar uploads", () => {
+  const OLD_AVATAR = "https://res.cloudinary.com/demo/image/upload/v1/Pingpong-uploads/old.png";
+  const NEW_AVATAR = "https://res.cloudinary.com/demo/image/upload/v1/Pingpong-uploads/new.png";
+  const transaction = {
+    user: { findUnique: jest.fn(), update: jest.fn() },
+    attachment: { findUnique: jest.fn(), update: jest.fn() },
+  };
+  const prisma = {
+    user: { findUnique: jest.fn(), count: jest.fn() },
+    server: { count: jest.fn() },
+    attachment: { findFirst: jest.fn(), delete: jest.fn() },
+    $transaction: jest.fn((callback: (client: typeof transaction) => unknown) =>
+      callback(transaction),
+    ),
+  };
+  const cloudinary = { deleteFile: jest.fn() };
+  let service: UsersService;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    prisma.user.findUnique.mockResolvedValue(null);
+    prisma.user.count.mockResolvedValue(0);
+    prisma.server.count.mockResolvedValue(0);
+    transaction.user.findUnique.mockResolvedValue({ avatar: OLD_AVATAR });
+    transaction.user.update.mockImplementation(({ data }) =>
+      Promise.resolve({ id: "user-1", avatar: data.avatar ?? OLD_AVATAR }),
+    );
+    cloudinary.deleteFile.mockResolvedValue({ result: "ok" });
+    service = new UsersService({} as never, prisma as never, cloudinary as never);
+  });
+
+  it("claims an uploaded image as the avatar and removes the replaced upload", async () => {
+    transaction.attachment.findUnique.mockResolvedValue({
+      id: "att-new",
+      url: NEW_AVATAR,
+      status: "TEMP",
+      type: AttachmentType.IMAGE,
+    });
+    prisma.attachment.findFirst.mockResolvedValue({
+      id: "att-old",
+      publicId: "Pingpong-uploads/old",
+      type: AttachmentType.IMAGE,
+    });
+
+    const result = await service.updateMe("user-1", { avatarAttachmentId: "att-new" });
+
+    expect(transaction.attachment.update).toHaveBeenCalledWith({
+      where: { id: "att-new" },
+      data: { status: "USED" },
+    });
+    expect(transaction.user.update.mock.calls[0][0].data).toEqual({ avatar: NEW_AVATAR });
+    expect(result.avatar).toBe(NEW_AVATAR);
+    expect(cloudinary.deleteFile).toHaveBeenCalledWith("Pingpong-uploads/old", "image");
+    expect(prisma.attachment.delete).toHaveBeenCalledWith({ where: { id: "att-old" } });
+  });
+
+  it.each([
+    ["an already used upload", { status: "USED", type: AttachmentType.IMAGE }],
+    ["a non-image upload", { status: "TEMP", type: AttachmentType.VIDEO }],
+  ])("rejects %s", async (_label, attachment) => {
+    transaction.attachment.findUnique.mockResolvedValue({
+      id: "att",
+      url: NEW_AVATAR,
+      ...attachment,
+    });
+
+    await expect(service.updateMe("user-1", { avatarAttachmentId: "att" })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(transaction.user.update).not.toHaveBeenCalled();
+  });
+
+  it("keeps a replaced avatar file that another profile still uses", async () => {
+    transaction.attachment.findUnique.mockResolvedValue({
+      id: "att-new",
+      url: NEW_AVATAR,
+      status: "TEMP",
+      type: AttachmentType.IMAGE,
+    });
+    prisma.attachment.findFirst.mockResolvedValue({
+      id: "att-old",
+      publicId: "Pingpong-uploads/old",
+      type: AttachmentType.IMAGE,
+    });
+    prisma.user.count.mockResolvedValue(1);
+
+    await service.updateMe("user-1", { avatarAttachmentId: "att-new" });
+
+    expect(cloudinary.deleteFile).not.toHaveBeenCalled();
+  });
+
+  it("removes the avatar when null is sent and leaves external photos untouched", async () => {
+    transaction.user.findUnique.mockResolvedValue({
+      avatar: "https://lh3.googleusercontent.com/a",
+    });
+    transaction.user.update.mockResolvedValue({ id: "user-1", avatar: null });
+    prisma.attachment.findFirst.mockResolvedValue(null);
+
+    const result = await service.updateMe("user-1", { avatar: null });
+
+    expect(transaction.user.update.mock.calls[0][0].data).toEqual({ avatar: null });
+    expect(result.avatar).toBeNull();
+    expect(cloudinary.deleteFile).not.toHaveBeenCalled();
+  });
+});

@@ -225,4 +225,49 @@ describe("FriendshipsService", () => {
     await expect(service.listIncomingRequests("user-1")).resolves.toEqual([{ id: "user-2" }]);
     await expect(service.listOutgoingRequests("user-1")).resolves.toEqual([{ id: "user-3" }]);
   });
+
+  it("lets the requester cancel only their own pending request", async () => {
+    prisma.friendship.findUnique.mockResolvedValueOnce({ id: "f-1", status: "PENDING" });
+
+    await service.cancelRequest("user-1", "user-2");
+
+    expect(prisma.friendship.findUnique).toHaveBeenCalledWith({
+      where: { requesterId_receiverId: { requesterId: "user-1", receiverId: "user-2" } },
+    });
+    expect(prisma.friendship.delete).toHaveBeenCalledWith({ where: { id: "f-1" } });
+  });
+
+  it.each([
+    ["no request", null],
+    ["an accepted friendship", { id: "f-1", status: "ACCEPTED" }],
+    ["a block", { id: "f-1", status: "BLOCKED" }],
+  ])("refuses to cancel %s", async (_label, existing) => {
+    prisma.friendship.findUnique.mockResolvedValueOnce(existing);
+
+    await expect(service.cancelRequest("user-1", "user-2")).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(prisma.friendship.delete).not.toHaveBeenCalled();
+  });
+
+  it("includes when each request was sent", async () => {
+    const requestedAt = new Date("2026-12-01T10:00:00.000Z");
+    prisma.friendship.findMany.mockResolvedValueOnce([
+      { createdAt: requestedAt, requester: { id: "user-2", username: "two" } },
+    ]);
+
+    await expect(service.listIncomingRequests("user-1")).resolves.toEqual([
+      { id: "user-2", username: "two", requestedAt },
+    ]);
+  });
+
+  it("lists only the users this user blocked", async () => {
+    prisma.friendship.findMany.mockResolvedValueOnce([{ receiver: { id: "user-9" } }]);
+
+    await expect(service.listBlockedUsers("user-1")).resolves.toEqual([{ id: "user-9" }]);
+    expect(prisma.friendship.findMany.mock.calls[0][0].where).toEqual({
+      requesterId: "user-1",
+      status: "BLOCKED",
+    });
+  });
 });

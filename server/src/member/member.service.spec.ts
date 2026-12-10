@@ -1,11 +1,17 @@
-import { ForbiddenException, NotFoundException } from "@nestjs/common";
+import { ConflictException, ForbiddenException, NotFoundException } from "@nestjs/common";
+import { Prisma } from "@prisma/client";
 import { MemberService } from "./member.service";
 
 describe("MemberService", () => {
   const transaction = {
-    member: { findUnique: jest.fn(), delete: jest.fn() },
-    serverBan: { upsert: jest.fn() },
+    member: { findUnique: jest.fn(), delete: jest.fn(), create: jest.fn() },
+    serverBan: { upsert: jest.fn(), findUnique: jest.fn() },
+    server: { findUnique: jest.fn() },
+    user: { findUnique: jest.fn() },
+    friendship: { findFirst: jest.fn() },
+    role: { findFirst: jest.fn() },
   };
+  const notifications = { createNotification: jest.fn() };
   const prisma = {
     member: { findUnique: jest.fn(), update: jest.fn() },
     role: { findUnique: jest.fn() },
@@ -25,7 +31,7 @@ describe("MemberService", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new MemberService(prisma as never);
+    service = new MemberService(prisma as never, notifications as never);
   });
 
   it("rejects kicking a missing member", async () => {
@@ -208,5 +214,95 @@ describe("MemberService", () => {
     });
     expect(transaction.member.delete).not.toHaveBeenCalled();
     expect(transaction.serverBan.upsert).toHaveBeenCalled();
+  });
+
+  describe("addMember", () => {
+    const addedMember = {
+      id: "member-new",
+      joinedAt: new Date(),
+      user: { id: "user-2", username: "two", avatar: null },
+    };
+
+    beforeEach(() => {
+      transaction.server.findUnique.mockResolvedValue({ name: "Book Club" });
+      transaction.user.findUnique.mockResolvedValue({ id: "user-2", isActivated: true });
+      transaction.member.findUnique.mockResolvedValue(null);
+      transaction.serverBan.findUnique.mockResolvedValue(null);
+      transaction.friendship.findFirst.mockResolvedValue(null);
+      transaction.role.findFirst.mockResolvedValue({ id: "role-everyone" });
+      transaction.member.create.mockResolvedValue(addedMember);
+    });
+
+    it("adds the user with the default role and notifies them", async () => {
+      await expect(service.addMember("server-1", "user-2", currentMember)).resolves.toBe(
+        addedMember,
+      );
+
+      expect(transaction.member.create.mock.calls[0][0].data).toEqual({
+        userId: "user-2",
+        serverId: "server-1",
+        roles: { connect: [{ id: "role-everyone" }] },
+      });
+      expect(notifications.createNotification).toHaveBeenCalledWith({
+        recipientId: "user-2",
+        issuerId: "admin-1",
+        type: "GUILD_INVITE",
+        content: "Book Club",
+      });
+    });
+
+    it.each([
+      [
+        "a missing server",
+        () => transaction.server.findUnique.mockResolvedValue(null),
+        NotFoundException,
+      ],
+      [
+        "a missing user",
+        () => transaction.user.findUnique.mockResolvedValue(null),
+        NotFoundException,
+      ],
+      [
+        "an unactivated account",
+        () => transaction.user.findUnique.mockResolvedValue({ id: "user-2", isActivated: false }),
+        NotFoundException,
+      ],
+      [
+        "an existing member",
+        () => transaction.member.findUnique.mockResolvedValue({ id: "member-2" }),
+        ConflictException,
+      ],
+      [
+        "a banned user",
+        () => transaction.serverBan.findUnique.mockResolvedValue({ id: "ban-1" }),
+        ForbiddenException,
+      ],
+      [
+        "a user with a block between them and the moderator",
+        () => transaction.friendship.findFirst.mockResolvedValue({ id: "block-1" }),
+        ForbiddenException,
+      ],
+    ])("refuses %s", async (_label, arrange, error) => {
+      arrange();
+
+      await expect(service.addMember("server-1", "user-2", currentMember)).rejects.toBeInstanceOf(
+        error,
+      );
+      expect(transaction.member.create).not.toHaveBeenCalled();
+      expect(notifications.createNotification).not.toHaveBeenCalled();
+    });
+
+    it("reports a concurrent add as a conflict", async () => {
+      transaction.member.create.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+          code: "P2002",
+          clientVersion: "test",
+        }),
+      );
+
+      await expect(service.addMember("server-1", "user-2", currentMember)).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+    });
   });
 });

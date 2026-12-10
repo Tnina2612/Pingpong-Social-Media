@@ -159,7 +159,8 @@ export class ServerService {
         user: { select: { id: true, username: true, avatar: true } },
         roles: {
           orderBy: { position: "desc" },
-          select: { id: true, name: true, color: true },
+          // Permissions let the client decide which member-management actions to offer.
+          select: { id: true, name: true, color: true, permissions: true },
         },
         server: { select: { ownerId: true } },
       },

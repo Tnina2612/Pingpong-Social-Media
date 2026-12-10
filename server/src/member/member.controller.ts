@@ -13,6 +13,41 @@ export class MemberController {
   constructor(private readonly memberService: MemberService) {}
 
   @ApiOperation({
+    summary: "Add a user to a server",
+    description:
+      "Adds a user as a member with the default role and notifies them. Requires KICK_MEMBERS permission (administrators always qualify).",
+  })
+  @ApiParam({
+    name: "serverId",
+    description: "ID of the server",
+    example: "550e8400-e29b-41d4-a716-446655440000",
+  })
+  @ApiParam({
+    name: "userId",
+    description: "ID of the user to add",
+    example: "550e8400-e29b-41d4-a716-446655440001",
+  })
+  @ApiResponse({ status: 201, description: "Member added successfully" })
+  @ApiResponse({
+    status: 403,
+    description: "Insufficient permissions, the user is banned, or a block exists between you",
+  })
+  @ApiResponse({ status: 404, description: "Server or user not found" })
+  @ApiResponse({ status: 409, description: "The user is already a member" })
+  @ApiResponse({ status: 401, description: "Unauthorized - invalid or missing token" })
+  // Moderators who can remove members can also add them; administrators always can.
+  @RequirePermission(ServerPermission.KICK_MEMBERS)
+  @UseGuards(ServerPermissionGuard)
+  @Post(":serverId/members/:userId")
+  addMember(
+    @Param("serverId") serverId: string,
+    @Param("userId") targetUserId: string,
+    @GetMember() currentMember: any,
+  ) {
+    return this.memberService.addMember(serverId, targetUserId, currentMember);
+  }
+
+  @ApiOperation({
     summary: "Kick a member from server",
     description: "Removes a member from the server. Requires KICK_MEMBER permission.",
   })

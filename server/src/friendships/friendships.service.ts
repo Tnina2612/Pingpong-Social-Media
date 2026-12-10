@@ -2,6 +2,9 @@ import { BadRequestException, Injectable, NotFoundException } from "@nestjs/comm
 import { NotificationsService } from "src/notifications/notifications.service";
 import { PrismaService } from "src/prisma/prisma.service";
 
+/** Public fields shown for a person in friend and request lists. */
+const FRIEND_SUMMARY_SELECT = { id: true, username: true, avatar: true, bio: true } as const;
+
 @Injectable()
 export class FriendshipsService {
   constructor(
@@ -171,6 +174,26 @@ export class FriendshipsService {
     });
   }
 
+  /** Withdraws a friend request the user sent that has not been answered yet. */
+  async cancelRequest(userId: string, receiverId: string) {
+    const existing = await this.prisma.friendship.findUnique({
+      where: {
+        requesterId_receiverId: {
+          requesterId: userId,
+          receiverId,
+        },
+      },
+    });
+
+    if (!existing || existing.status !== "PENDING") {
+      throw new NotFoundException("Friend request not found.");
+    }
+
+    return this.prisma.friendship.delete({
+      where: { id: existing.id },
+    });
+  }
+
   async unblockUser(userId: string, targetUserId: string) {
     const existing = await this.prisma.friendship.findUnique({
       where: {
@@ -197,9 +220,10 @@ export class FriendshipsService {
         status: "ACCEPTED",
       },
       include: {
-        requester: { select: { id: true, username: true, avatar: true } },
-        receiver: { select: { id: true, username: true, avatar: true } },
+        requester: { select: FRIEND_SUMMARY_SELECT },
+        receiver: { select: FRIEND_SUMMARY_SELECT },
       },
+      orderBy: { createdAt: "desc" },
     });
 
     return friendships.map((f) => (f.requesterId === userId ? f.receiver : f.requester));
@@ -212,11 +236,12 @@ export class FriendshipsService {
         status: "PENDING",
       },
       include: {
-        requester: { select: { id: true, username: true, avatar: true } },
+        requester: { select: FRIEND_SUMMARY_SELECT },
       },
+      orderBy: { createdAt: "desc" },
     });
 
-    return requests.map((req) => req.requester);
+    return requests.map((req) => ({ ...req.requester, requestedAt: req.createdAt }));
   }
 
   async listOutgoingRequests(userId: string) {
@@ -226,10 +251,27 @@ export class FriendshipsService {
         status: "PENDING",
       },
       include: {
-        receiver: { select: { id: true, username: true, avatar: true } },
+        receiver: { select: FRIEND_SUMMARY_SELECT },
       },
+      orderBy: { createdAt: "desc" },
     });
 
-    return requests.map((req) => req.receiver);
+    return requests.map((req) => ({ ...req.receiver, requestedAt: req.createdAt }));
+  }
+
+  /** Users this user has blocked (blocks are stored with the blocker as requester). */
+  async listBlockedUsers(userId: string) {
+    const blocks = await this.prisma.friendship.findMany({
+      where: {
+        requesterId: userId,
+        status: "BLOCKED",
+      },
+      include: {
+        receiver: { select: FRIEND_SUMMARY_SELECT },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return blocks.map((block) => block.receiver);
   }
 }

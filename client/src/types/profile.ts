@@ -56,7 +56,10 @@ export interface PublicUserProfile {
 export interface UpdateCurrentUserInput {
   username?: string;
   bio?: string;
-  avatar?: string;
+  /** An image URL, or null to remove the current avatar. */
+  avatar?: string | null;
+  /** An image uploaded through POST /upload, claimed by the server as the new avatar. */
+  avatarAttachmentId?: string;
 }
 
 export type CurrentUserPost = PostType;

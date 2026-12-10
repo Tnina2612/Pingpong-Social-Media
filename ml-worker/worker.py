@@ -166,7 +166,15 @@ def process_new_post(post_id: str, content: str, image_urls: list):
             for category, score in zip(classification['labels'], classification['scores']):
                 if score >= CATEGORY_CONFIDENCE_THRESHOLD:
                     assigned_categories.append((category, score))
-            
+
+            # Scores are a softmax across all categories, so short or mixed posts rarely
+            # clear the threshold and were left uncategorized, which hid them from the
+            # topic-based feed of users whose interest vector is not ready yet. Keep the
+            # best label when it is still clearly above chance (2x a uniform guess).
+            top_category, top_score = classification['labels'][0], classification['scores'][0]
+            if not assigned_categories and top_score >= 2 / len(CATEGORIES):
+                assigned_categories.append((top_category, top_score))
+
             # Sort by confidence descending for logging
             assigned_categories.sort(key=lambda x: x[1], reverse=True)
         else:

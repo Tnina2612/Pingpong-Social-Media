@@ -28,6 +28,12 @@ export class FriendshipsController {
     return this.friendshipsService.rejectRequest(userId, targetUserId);
   }
 
+  @ApiOperation({ summary: "Cancel a friend request you sent" })
+  @Delete("request/:id")
+  cancelRequest(@GetUser("id") userId: string, @Param("id") targetUserId: string) {
+    return this.friendshipsService.cancelRequest(userId, targetUserId);
+  }
+
   @ApiOperation({ summary: "Remove a friend" })
   @Delete("remove/:id")
   removeFriend(@GetUser("id") userId: string, @Param("id") targetUserId: string) {
@@ -62,5 +68,11 @@ export class FriendshipsController {
   @Get("requests/outgoing")
   listOutgoingRequests(@GetUser("id") userId: string) {
     return this.friendshipsService.listOutgoingRequests(userId);
+  }
+
+  @ApiOperation({ summary: "List users you have blocked" })
+  @Get("blocked")
+  listBlockedUsers(@GetUser("id") userId: string) {
+    return this.friendshipsService.listBlockedUsers(userId);
   }
 }

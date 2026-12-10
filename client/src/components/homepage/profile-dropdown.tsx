@@ -7,6 +7,7 @@ import {
   MessageSquareWarning,
   Settings,
   UserRound,
+  UsersRound,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -17,6 +18,7 @@ import { openSentryFeedback } from "@/lib/sentry-feedback";
 import { useLogout } from "@/services/auth";
 
 const menuActions = [
+  { label: "Friends", icon: UsersRound, href: "/homepage/friends" },
   { label: "Settings and privacy", icon: Settings, href: "/homepage/settings" },
   { label: "Help and support", icon: CircleHelp, href: "/support" },
   { label: "Incident report", icon: MessageSquareWarning, action: "feedback" },

@@ -1,10 +1,11 @@
 import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { AttachmentType, Prisma } from "@prisma/client";
+import { AttachmentStatus, AttachmentType, Prisma } from "@prisma/client";
 import Redis from "ioredis";
 import { CloudinaryService } from "../cloudinary/cloudinary.service";
 import { withPostEngagement } from "../posts/post-engagement";
 import { PrismaService } from "../prisma/prisma.service";
 import { getSentryTraceFields } from "../redis/sentry-trace";
+import type { UpdateUserDto } from "./dto";
 
 @Injectable()
 export class UsersService {
@@ -22,6 +23,33 @@ export class UsersService {
     return "image";
   }
 
+  /**
+   * Returns the attachment behind an avatar the user uploaded through Pingpong, or null for
+   * external URLs (e.g. a Google profile photo) and files still referenced elsewhere. The
+   * avatar field also accepts any URL, so another user or community may point at the same
+   * file; it is only safe to delete when nothing else uses it.
+   */
+  private async findOwnedAvatarAttachment(avatarUrl: string | null | undefined, userId: string) {
+    if (!avatarUrl) return null;
+
+    const [attachment, otherUsers, servers] = await Promise.all([
+      this.prisma.attachment.findFirst({
+        where: {
+          url: avatarUrl,
+          status: AttachmentStatus.USED,
+          postId: null,
+          messageId: null,
+          channelId: null,
+        },
+        select: { id: true, publicId: true, type: true },
+      }),
+      this.prisma.user.count({ where: { avatar: avatarUrl, id: { not: userId } } }),
+      this.prisma.server.count({ where: { iconUrl: avatarUrl } }),
+    ]);
+
+    return attachment && otherUsers === 0 && servers === 0 ? attachment : null;
+  }
+
   async deleteMe(userId: string, confirmation: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -29,6 +57,7 @@ export class UsersService {
         id: true,
         email: true,
         username: true,
+        avatar: true,
         ownedServers: {
           select: {
             id: true,
@@ -75,6 +104,11 @@ export class UsersService {
     }
     if (iconUrls.length > 0) {
       attachmentFilters.push({ url: { in: iconUrls } });
+    }
+
+    const avatarAttachment = await this.findOwnedAvatarAttachment(user.avatar, userId);
+    if (avatarAttachment) {
+      attachmentFilters.push({ id: avatarAttachment.id });
     }
 
     const attachments = await this.prisma.attachment.findMany({
@@ -156,7 +190,9 @@ export class UsersService {
     return { message: "Account deleted successfully" };
   }
 
-  async triggerVectorInitialization(userId: string, topics: string[]) {
+  async triggerVectorInitialization(userId: string, requestedTopics: string[]) {
+    // Duplicates or blank entries must not count toward the minimum or reach the feed.
+    const topics = [...new Set(requestedTopics.map((topic) => topic.trim()).filter(Boolean))];
     if (topics.length < 3) {
       throw new BadRequestException("At least 3 topics must be chosen");
     }
@@ -276,7 +312,8 @@ export class UsersService {
     }));
   }
 
-  async updateMe(userId: string, data: any) {
+  async updateMe(userId: string, dto: UpdateUserDto) {
+    const { avatarAttachmentId, ...data } = dto;
     if (data.username) {
       const existing = await this.prisma.user.findUnique({
         where: { username: data.username },
@@ -286,19 +323,64 @@ export class UsersService {
       }
     }
 
-    const updatedUser = await this.prisma.user.update({
-      where: { id: userId },
-      data,
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        avatar: true,
-        bio: true,
-      },
+    const { updatedUser, previousAvatar } = await this.prisma.$transaction(async (tx) => {
+      const current = await tx.user.findUnique({
+        where: { id: userId },
+        select: { avatar: true },
+      });
+      if (!current) throw new NotFoundException("User not found");
+
+      const changes: Prisma.UserUpdateInput = { ...data };
+      if (avatarAttachmentId) {
+        // Same claim flow as community icons: the upload must still be an unused image.
+        const attachment = await tx.attachment.findUnique({ where: { id: avatarAttachmentId } });
+        if (!attachment || attachment.status !== AttachmentStatus.TEMP) {
+          throw new BadRequestException(
+            "Avatar upload expired or is invalid. Choose the image again.",
+          );
+        }
+        if (attachment.type !== AttachmentType.IMAGE) {
+          throw new BadRequestException("Avatar must be an image");
+        }
+        await tx.attachment.update({
+          where: { id: attachment.id },
+          data: { status: AttachmentStatus.USED },
+        });
+        changes.avatar = attachment.url;
+      }
+
+      const updatedUser = await tx.user.update({
+        where: { id: userId },
+        data: changes,
+        select: {
+          id: true,
+          username: true,
+          email: true,
+          avatar: true,
+          bio: true,
+        },
+      });
+
+      return { updatedUser, previousAvatar: current.avatar };
     });
 
+    if (previousAvatar && previousAvatar !== updatedUser.avatar) {
+      await this.removeReplacedAvatar(previousAvatar, userId);
+    }
+
     return updatedUser;
+  }
+
+  /** Best effort: a stale file must not fail a profile update that already succeeded. */
+  private async removeReplacedAvatar(avatarUrl: string, userId: string) {
+    try {
+      const attachment = await this.findOwnedAvatarAttachment(avatarUrl, userId);
+      if (!attachment) return;
+      await this.cloudinary.deleteFile(attachment.publicId, this.getResourceType(attachment.type));
+      await this.prisma.attachment.delete({ where: { id: attachment.id } });
+    } catch (error) {
+      this.logger.warn(`Could not remove replaced avatar for user ${userId}: ${error}`);
+    }
   }
 
   async getUserById(id: string, viewerId: string) {

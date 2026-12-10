@@ -1,9 +1,12 @@
-import { Crown } from "lucide-react";
+import { Crown, UserPlus } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthUser } from "@/hooks";
 import { useGetServerMembers } from "@/services/chat";
+import { memberHasPermission, ServerPermission } from "@/types";
+import { AddMemberDialog } from "./add-member-dialog";
 
 interface Props {
   serverId: string;
@@ -12,15 +15,34 @@ interface Props {
 export const DetailsSidebar = ({ serverId }: Props) => {
   const currentUserId = useAuthUser((state) => state.user?.id);
   const { data: members = [], isLoading } = useGetServerMembers(serverId);
+  const [addOpen, setAddOpen] = useState(false);
+  // Same rule the API enforces: moderators who can remove members can also add them.
+  const canAddMembers = memberHasPermission(
+    members.find((member) => member.user.id === currentUserId),
+    ServerPermission.KICK_MEMBERS,
+  );
 
   return (
     <aside
       aria-label="Community members"
       className="hidden w-60 shrink-0 select-none flex-col overflow-y-auto bg-[#e5eeff] px-2 py-4 [scrollbar-width:none] xl:flex"
     >
-      <h2 className="px-2 py-1 text-[11px] leading-[14px] font-bold tracking-wider text-[#777587] uppercase">
-        Members{members.length > 0 ? ` • ${members.length}` : ""}
-      </h2>
+      <div className="flex items-center justify-between gap-2 pr-1">
+        <h2 className="px-2 py-1 text-[11px] leading-[14px] font-bold tracking-wider text-[#777587] uppercase">
+          Members{members.length > 0 ? ` • ${members.length}` : ""}
+        </h2>
+        {canAddMembers && (
+          <button
+            aria-label="Add members"
+            className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[#3525cd] shadow-sm transition-colors hover:bg-[#4f46e5] hover:text-white"
+            onClick={() => setAddOpen(true)}
+            title="Add members"
+            type="button"
+          >
+            <UserPlus aria-hidden="true" className="size-3.5" /> Add
+          </button>
+        )}
+      </div>
 
       {isLoading ? (
         <div className="mt-2 space-y-2 px-1" role="status">
@@ -78,6 +100,10 @@ export const DetailsSidebar = ({ serverId }: Props) => {
             );
           })}
         </ul>
+      )}
+
+      {addOpen && (
+        <AddMemberDialog members={members} onClose={() => setAddOpen(false)} serverId={serverId} />
       )}
     </aside>
   );

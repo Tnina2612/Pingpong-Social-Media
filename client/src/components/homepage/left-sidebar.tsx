@@ -1,4 +1,12 @@
-import { ChevronRight, Compass, Home, MessageCircle, Plus, UserRound } from "lucide-react";
+import {
+  ChevronRight,
+  Compass,
+  Home,
+  MessageCircle,
+  Plus,
+  UserRound,
+  UsersRound,
+} from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import fallbackAvatar from "@/assets/avatar.png";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,6 +18,7 @@ const navigation = [
   { label: "Feed", to: "/homepage", icon: Home, end: true },
   { label: "Communities", to: "/homepage/message", icon: Compass },
   { label: "Messages", to: "/homepage/messages", icon: MessageCircle },
+  { label: "Friends", to: "/homepage/friends", icon: UsersRound },
   { label: "Profile", to: "/homepage/profile", icon: UserRound },
 ];
 

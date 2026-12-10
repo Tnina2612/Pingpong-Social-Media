@@ -85,6 +85,10 @@ export class ServerPermissionGuard implements CanActivate {
       totalPermissions |= role.permissions;
     }
 
+    // Handlers read the acting member (@GetMember) for role-hierarchy checks, so expose it
+    // before the administrator bypass below; otherwise admins hit an undefined member.
+    request.member = member;
+
     // 4. Check if they are an Administrator (Admins bypass all other checks)
     const isAdmin =
       (totalPermissions & ServerPermission.ADMINISTRATOR) === ServerPermission.ADMINISTRATOR;
@@ -99,7 +103,6 @@ export class ServerPermissionGuard implements CanActivate {
       throw new ForbiddenException("Insufficient required permissions");
     }
 
-    request.member = member;
     return true;
   }
 }

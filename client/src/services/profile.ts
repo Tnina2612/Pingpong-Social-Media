@@ -85,6 +85,9 @@ export const useUpdateCurrentUser = () => {
       queryClient.setQueryData<CurrentUserProfile>(profileKeys.current, (current) =>
         current ? { ...current, ...updated } : current,
       );
+      // Posts embed their author's name and avatar, so refresh them to show the new identity.
+      void queryClient.invalidateQueries({ queryKey: profileKeys.posts });
+      void queryClient.invalidateQueries({ queryKey: ["getallposts"] });
       toast.success("Profile updated");
     },
     onError: (error: AxiosError) => {

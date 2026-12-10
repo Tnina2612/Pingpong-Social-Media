@@ -1,26 +1,96 @@
-import { Camera, X } from "lucide-react";
-import { useState } from "react";
+import { Camera, Loader2, Trash2, X } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import toast from "react-hot-toast";
 import fallbackAvatar from "@/assets/avatar.png";
+import { useUploadMedia } from "@/services/homepage/upload";
 import { useUpdateCurrentUser } from "@/services/profile";
-import type { CurrentUserProfile } from "@/types";
+import type { CurrentUserProfile, UpdateCurrentUserInput } from "@/types";
+import type { UploadType } from "@/types/upload";
+
+// Matches the server's upload limit (MAX_UPLOAD_BYTES in upload.controller.ts).
+const MAX_AVATAR_BYTES = 10 * 1024 * 1024;
 
 interface Props {
   profile: CurrentUserProfile;
   onClose: () => void;
 }
 
+interface AvatarUpload {
+  preview: string;
+  attachment?: UploadType;
+}
+
 export const EditProfileDialog = ({ profile, onClose }: Props) => {
+  const fileInputId = useId();
   const [username, setUsername] = useState(profile.username);
   const [bio, setBio] = useState(profile.bio || "");
-  const [avatar, setAvatar] = useState(profile.avatar || "");
-  const { mutate: updateProfile, isPending } = useUpdateCurrentUser();
+  const [avatarUrl, setAvatarUrl] = useState(profile.avatar || "");
+  const [avatarUpload, setAvatarUpload] = useState<AvatarUpload>();
+  const { mutate: updateProfile, isPending: isSaving } = useUpdateCurrentUser();
+  const { mutate: uploadMedia, isPending: isUploading } = useUploadMedia();
+
+  const avatarPreview = avatarUpload?.preview || avatarUrl.trim() || fallbackAvatar;
+  const hasAvatar = Boolean(avatarUpload || avatarUrl.trim());
+
+  useEffect(
+    () => () => {
+      if (avatarUpload) URL.revokeObjectURL(avatarUpload.preview);
+    },
+    [avatarUpload],
+  );
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Reset so choosing the same file again still triggers a change.
+    event.target.value = "";
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Choose an image file (PNG, JPEG, WebP or GIF).");
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      toast.error("Images must be 10 MB or smaller.");
+      return;
+    }
+
+    const previousUrl = avatarUrl;
+    const preview = URL.createObjectURL(file);
+    setAvatarUpload({ preview });
+    setAvatarUrl("");
+
+    const formData = new FormData();
+    formData.append("file", file);
+    uploadMedia(formData, {
+      onSuccess: (attachment) =>
+        setAvatarUpload((current) =>
+          current?.preview === preview ? { preview, attachment } : current,
+        ),
+      onError: () => {
+        setAvatarUpload((current) => (current?.preview === preview ? undefined : current));
+        setAvatarUrl(previousUrl);
+      },
+    });
+  };
+
+  const removeAvatar = () => {
+    setAvatarUpload(undefined);
+    setAvatarUrl("");
+  };
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    updateProfile(
-      { username: username.trim(), bio: bio.trim(), avatar: avatar.trim() || undefined },
-      { onSuccess: onClose },
-    );
+    if (isUploading) return;
+
+    const input: UpdateCurrentUserInput = { username: username.trim(), bio: bio.trim() };
+    if (avatarUpload?.attachment) {
+      input.avatarAttachmentId = avatarUpload.attachment.id;
+    } else {
+      const nextUrl = avatarUrl.trim();
+      if (nextUrl !== (profile.avatar || "")) input.avatar = nextUrl || null;
+    }
+
+    updateProfile(input, { onSuccess: onClose });
   };
 
   return (
@@ -56,13 +126,53 @@ export const EditProfileDialog = ({ profile, onClose }: Props) => {
 
         <div className="space-y-4 p-6">
           <div className="flex items-center gap-4 rounded-2xl bg-[#eff4ff] p-4">
-            <img
-              src={avatar || fallbackAvatar}
-              alt="Profile preview"
-              className="size-16 rounded-full object-cover"
-            />
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-[#3525cd]">
-              <Camera className="size-4" /> Paste an image URL below to update your avatar
+            <label
+              htmlFor={fileInputId}
+              className="group relative size-16 shrink-0 cursor-pointer overflow-hidden rounded-full focus-within:ring-2 focus-within:ring-[#3525cd]/40 focus-within:ring-offset-2"
+            >
+              <img src={avatarPreview} alt="Profile preview" className="size-full object-cover" />
+              <span className="absolute inset-0 flex items-center justify-center bg-[#0b1c30]/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                <Camera className="size-5" />
+              </span>
+              {isUploading && (
+                <span className="absolute inset-0 flex items-center justify-center bg-[#0b1c30]/45 text-white">
+                  <Loader2 aria-label="Uploading photo" className="size-5 animate-spin" />
+                </span>
+              )}
+              <input
+                id={fileInputId}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={handleFileChange}
+              />
+            </label>
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <label
+                  htmlFor={fileInputId}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#4f46e5] px-3.5 py-1.5 text-[13px] font-semibold text-white shadow-sm hover:bg-[#3525cd]"
+                >
+                  <Camera className="size-4" />
+                  {hasAvatar ? "Change photo" : "Upload photo"}
+                </label>
+                {hasAvatar && (
+                  <button
+                    type="button"
+                    onClick={removeAvatar}
+                    disabled={isUploading}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-[#ba1a1a] hover:bg-[#ffdad6] disabled:opacity-60"
+                  >
+                    <Trash2 className="size-4" />
+                    Remove
+                  </button>
+                )}
+              </div>
+              <p className="text-[12px] text-[#777587]">
+                {isUploading
+                  ? "Uploading your photo…"
+                  : "PNG, JPEG, WebP or GIF up to 10 MB. A square image works best."}
+              </p>
             </div>
           </div>
 
@@ -92,11 +202,16 @@ export const EditProfileDialog = ({ profile, onClose }: Props) => {
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-[13px] font-semibold">Avatar URL</span>
+            <span className="mb-1.5 block text-[13px] font-semibold">
+              Or use an image URL <span className="font-normal text-[#777587]">(optional)</span>
+            </span>
             <input
               type="url"
-              value={avatar}
-              onChange={(event) => setAvatar(event.target.value)}
+              value={avatarUrl}
+              onChange={(event) => {
+                setAvatarUpload(undefined);
+                setAvatarUrl(event.target.value);
+              }}
               placeholder="https://example.com/avatar.jpg"
               className="w-full rounded-xl bg-[#eff4ff] px-4 py-3 text-[14px] outline-none placeholder:text-[#777587] focus:ring-2 focus:ring-[#3525cd]/20"
             />
@@ -113,10 +228,10 @@ export const EditProfileDialog = ({ profile, onClose }: Props) => {
           </button>
           <button
             type="submit"
-            disabled={isPending || !username.trim()}
+            disabled={isSaving || isUploading || !username.trim()}
             className="rounded-full bg-[#4f46e5] px-5 py-2.5 text-[14px] font-semibold text-white shadow-md hover:bg-[#3525cd] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? "Saving..." : "Save changes"}
+            {isSaving ? "Saving..." : isUploading ? "Uploading..." : "Save changes"}
           </button>
         </footer>
       </form>

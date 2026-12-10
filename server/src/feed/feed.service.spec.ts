@@ -23,6 +23,7 @@ describe("FeedService pagination and mixing", () => {
   const redis = {
     get: jest.fn(),
     del: jest.fn(),
+    srem: jest.fn(),
     smembers: jest.fn(),
     zrangebyscore: jest.fn(),
     pipeline: jest.fn(() => pipeline),
@@ -36,6 +37,7 @@ describe("FeedService pagination and mixing", () => {
     redis.zrangebyscore.mockResolvedValue([]);
     pipeline.exec.mockResolvedValue([]);
     service = new FeedService(prisma as never, redis as never);
+    jest.spyOn(service as never, "getDiscoveryPosts" as never).mockResolvedValue([] as never);
   });
 
   it("keeps recommendations visible when friend candidates would otherwise fill the page", async () => {
@@ -106,11 +108,13 @@ describe("FeedService pagination and mixing", () => {
     );
   });
 
-  it("reuses a session page ordering while hydrating current post data", async () => {
+  it("reuses a full session page ordering while hydrating current post data", async () => {
+    const fillerIds = Array.from({ length: 18 }, (_, index) => `filler-${index}`);
     redis.get.mockResolvedValue(
       JSON.stringify([
         { id: "post-2", source: "AI_VECTOR", confidence: 0.8 },
         { id: "post-1", source: "FRIEND", confidence: 1 },
+        ...fillerIds.map((id) => ({ id, source: "FRIEND", confidence: 1 })),
       ]),
     );
     jest
@@ -118,15 +122,106 @@ describe("FeedService pagination and mixing", () => {
       .mockResolvedValue([
         { ...makePost("post-1", "IGNORED"), content: "updated content" },
         { ...makePost("post-2", "IGNORED") },
+        ...fillerIds.map((id) => makePost(id, "IGNORED")),
       ] as never);
     const friendFeed = jest.spyOn(service as never, "getRedisFeed" as never);
 
     const result = await service.generateMixedFeed("user-1", 1, "session-12345678");
 
-    expect(result.map((post) => post.id)).toEqual(["post-2", "post-1"]);
+    expect(result.map((post) => post.id).slice(0, 2)).toEqual(["post-2", "post-1"]);
     expect(result[1].content).toBe("updated content");
     expect(result[0]._source).toBe("AI_VECTOR");
     expect(friendFeed).not.toHaveBeenCalled();
+  });
+
+  it("rebuilds an underfilled session page so recommendations that arrive later appear", async () => {
+    // Page 1 was cached with a single post before the user's interest vector existed.
+    redis.get.mockResolvedValue(
+      JSON.stringify([{ id: "early-post", source: "CATEGORY_MATCH", confidence: 0.3 }]),
+    );
+    redis.smembers.mockResolvedValue(["early-post"]);
+    jest
+      .spyOn(service as never, "hydratePosts" as never)
+      .mockResolvedValue([makePost("early-post", "IGNORED")] as never);
+    jest.spyOn(service as never, "getRedisFeed" as never).mockResolvedValue([] as never);
+    jest
+      .spyOn(service as never, "getVectorRecommendations" as never)
+      .mockResolvedValue([
+        makePost("early-post", "AI_VECTOR"),
+        makePost("vector-1", "AI_VECTOR"),
+        makePost("vector-2", "AI_VECTOR"),
+      ] as never);
+    jest.spyOn(service as never, "getCommunityTrending" as never).mockResolvedValue([] as never);
+
+    const result = await service.generateMixedFeed("user-1", 1, "session-12345678");
+
+    // The previously shown post is released, not excluded as "already seen".
+    expect(redis.srem).toHaveBeenCalledWith("feed:session:user-1:session-12345678", "early-post");
+    expect(result.map((post) => post.id).sort()).toEqual(["early-post", "vector-1", "vector-2"]);
+  });
+
+  it("backfills a sparse feed with discovery posts placed after personalized ones", async () => {
+    jest.spyOn(service as never, "getRedisFeed" as never).mockResolvedValue([] as never);
+    jest
+      .spyOn(service as never, "getVectorRecommendations" as never)
+      .mockResolvedValue([
+        { ...makePost("topic-match", "CATEGORY_MATCH"), createdAt: new Date(0) },
+      ] as never);
+    jest.spyOn(service as never, "getCommunityTrending" as never).mockResolvedValue([] as never);
+    const discovery = jest.spyOn(service as never, "getDiscoveryPosts" as never).mockResolvedValue([
+      { ...makePost("fresh-1", "DISCOVER"), createdAt: new Date() },
+      { ...makePost("fresh-2", "DISCOVER"), createdAt: new Date() },
+      { ...makePost("topic-match", "DISCOVER"), createdAt: new Date(0) },
+    ] as never);
+
+    const result = await service.generateMixedFeed("user-1", 1, "session-12345678");
+
+    expect(discovery).toHaveBeenCalledWith("user-1", 1);
+    expect(result).toHaveLength(3);
+    expect(result[0].id).toBe("topic-match");
+    expect(result[0]._source).toBe("CATEGORY_MATCH");
+    expect(result.slice(1).every((post) => post._source === "DISCOVER")).toBe(true);
+  });
+
+  it("does not query discovery posts when personalized sources fill the page", async () => {
+    jest
+      .spyOn(service as never, "getRedisFeed" as never)
+      .mockResolvedValue(
+        Array.from({ length: 25 }, (_, index) => makePost(`friend-${index}`, "FRIEND")) as never,
+      );
+    jest
+      .spyOn(service as never, "getVectorRecommendations" as never)
+      .mockResolvedValue([] as never);
+    jest.spyOn(service as never, "getCommunityTrending" as never).mockResolvedValue([] as never);
+    const discovery = jest.spyOn(service as never, "getDiscoveryPosts" as never);
+
+    await service.generateMixedFeed("user-1", 1, "session-12345678");
+
+    expect(discovery).not.toHaveBeenCalled();
+  });
+
+  it("matches onboarding topics to post categories regardless of case", async () => {
+    const categoryPrisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ selectedCategories: ["gaming", "Music"] }),
+      },
+      post: {
+        findMany: jest
+          .fn()
+          .mockResolvedValue([
+            { ...makePost("p1", "IGNORED"), categories: [{ id: "c1", name: "Gaming" }] },
+          ]),
+      },
+      like: { findMany: jest.fn().mockResolvedValue([]), groupBy: jest.fn().mockResolvedValue([]) },
+      comment: { groupBy: jest.fn().mockResolvedValue([]) },
+    };
+    const categoryService = new FeedService(categoryPrisma as never, redis as never);
+
+    const result = await (categoryService as any).getCategoryBasedRecommendations("user-1", 1);
+
+    const where = categoryPrisma.post.findMany.mock.calls[0][0].where;
+    expect(where.categories.some.name).toEqual({ in: ["gaming", "Music"], mode: "insensitive" });
+    expect(result[0]._confidence).toBe(0.5);
   });
 
   it("falls back to relevant recently exposed posts when fresh content is insufficient", async () => {

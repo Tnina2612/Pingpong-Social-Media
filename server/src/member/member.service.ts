@@ -1,10 +1,101 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { Prisma } from "@prisma/client";
+import { NotificationsService } from "src/notifications/notifications.service";
 import { PrismaService } from "src/prisma/prisma.service";
 import { getHighestRolePosition } from "utils";
 
 @Injectable()
 export class MemberService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+  ) {}
+
+  /**
+   * Adds a user to a community on behalf of a moderator. The new member gets the default
+   * "everyone" role, exactly as when joining, and is notified that they were added.
+   */
+  async addMember(serverId: string, targetUserId: string, currentMember: any) {
+    const actorId: string = currentMember.userId;
+
+    const { member, serverName } = await this.prisma.$transaction(async (tx) => {
+      const [server, target] = await Promise.all([
+        tx.server.findUnique({ where: { id: serverId }, select: { name: true } }),
+        tx.user.findUnique({
+          where: { id: targetUserId },
+          select: { id: true, isActivated: true },
+        }),
+      ]);
+      if (!server) throw new NotFoundException("Server not found");
+      if (!target?.isActivated) throw new NotFoundException("User not found");
+
+      const [existingMember, ban, block] = await Promise.all([
+        tx.member.findUnique({
+          where: { userId_serverId: { userId: targetUserId, serverId } },
+          select: { id: true },
+        }),
+        tx.serverBan.findUnique({
+          where: { userId_serverId: { userId: targetUserId, serverId } },
+          select: { id: true },
+        }),
+        tx.friendship.findFirst({
+          where: {
+            status: "BLOCKED",
+            OR: [
+              { requesterId: actorId, receiverId: targetUserId },
+              { requesterId: targetUserId, receiverId: actorId },
+            ],
+          },
+          select: { id: true },
+        }),
+      ]);
+      if (existingMember) throw new ConflictException("This user is already a member");
+      if (ban) throw new ForbiddenException("This user is banned from this community");
+      // Same message either way, so it does not reveal who blocked whom.
+      if (block) throw new ForbiddenException("You can't add this user");
+
+      const everyoneRole = await tx.role.findFirst({
+        where: { serverId, name: "everyone" },
+        select: { id: true },
+      });
+
+      try {
+        const member = await tx.member.create({
+          data: {
+            userId: targetUserId,
+            serverId,
+            roles: everyoneRole ? { connect: [{ id: everyoneRole.id }] } : undefined,
+          },
+          select: {
+            id: true,
+            joinedAt: true,
+            user: { select: { id: true, username: true, avatar: true } },
+          },
+        });
+        return { member, serverName: server.name };
+      } catch (error) {
+        // Two moderators adding the same person at once.
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+          throw new ConflictException("This user is already a member");
+        }
+        throw error;
+      }
+    });
+
+    await this.notifications.createNotification({
+      recipientId: targetUserId,
+      issuerId: actorId,
+      type: "GUILD_INVITE",
+      content: serverName,
+    });
+
+    return member;
+  }
 
   async kickMember(serverId: string, targetUserId: string, currentMember: any) {
     return this.prisma.$transaction(async (tx) => {

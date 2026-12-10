@@ -1,23 +1,61 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import fallbackAvatar from "@/assets/avatar.png";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSocketStore } from "@/hooks/useSocketStore";
 import { apiClient } from "@/lib";
+import { friendsPagePath } from "@/services/friendships";
 import { formatDate } from "@/utils";
+
+interface NotificationItem {
+  id: string;
+  type: string;
+  content?: string | null;
+  isRead: boolean;
+  createdAt: string;
+  issuer?: { id: string; username: string; avatar?: string | null } | null;
+}
+
+/** Where a notification leads when opened, or null when it has no destination yet. */
+const getNotificationLink = (notification: NotificationItem): string | null => {
+  const issuerId = notification.issuer?.id;
+  switch (notification.type) {
+    case "FRIEND_REQUEST":
+      return issuerId ? friendsPagePath("requests", issuerId) : friendsPagePath("requests");
+    case "FRIEND_ACCEPT":
+      return issuerId ? friendsPagePath("friends", issuerId) : friendsPagePath("friends");
+    case "GUILD_INVITE":
+      // The community the user was added to now appears in their communities list.
+      return "/homepage/message";
+    default:
+      return null;
+  }
+};
 
 export const NotificationsDropdown = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const navigate = useNavigate();
   const socket = useSocketStore((s) => s.socket);
   const queryClient = useQueryClient();
 
   const { data: notifications = [], isLoading: notificationsLoading } = useQuery({
     queryKey: ["notifications"],
     queryFn: async () => {
-      const res = await apiClient.get("/notifications");
+      const res = await apiClient.get<NotificationItem[]>("/notifications");
       return res.data;
     },
   });
+
+  const openNotification = (notification: NotificationItem) => {
+    if (!notification.isRead) markAsRead.mutate(notification.id);
+    const link = getNotificationLink(notification);
+    if (link) {
+      setIsOpen(false);
+      navigate(link);
+    }
+  };
 
   const { data: unreadCount = 0 } = useQuery({
     queryKey: ["notifications-unread"],
@@ -71,6 +109,8 @@ export const NotificationsDropdown = () => {
         return `${name} liked your post.`;
       case "POST_COMMENT":
         return `${name} commented on your post.`;
+      case "GUILD_INVITE":
+        return `${name} added you to a community.`;
       default:
         return `${name} interacted with you.`;
     }
@@ -123,36 +163,39 @@ export const NotificationsDropdown = () => {
             ) : notifications.length === 0 ? (
               <div className="p-4 text-center text-sm text-[#777587]">No notifications yet.</div>
             ) : (
-              notifications.map((notif: any) => (
-                <div
+              notifications.map((notif) => (
+                <button
                   key={notif.id}
-                  onClick={() => {
-                    if (!notif.isRead) markAsRead.mutate(notif.id);
-                  }}
-                  className={`p-3 flex items-start gap-3 cursor-pointer transition ${
+                  type="button"
+                  onClick={() => openNotification(notif)}
+                  className={`flex w-full cursor-pointer items-start gap-3 p-3 text-left transition focus-visible:bg-[#e5eeff] focus-visible:outline-none ${
                     notif.isRead
                       ? "bg-white hover:bg-[#eff4ff]"
                       : "bg-[#e5eeff]/60 hover:bg-[#e5eeff]"
                   }`}
                 >
                   <img
-                    src={notif.issuer?.avatar || "/default.png"}
+                    src={notif.issuer?.avatar || fallbackAvatar}
                     alt=""
                     className="size-10 rounded-full bg-[#dce9ff] object-cover"
                   />
-                  <div className="flex-1">
-                    <p className="text-sm text-[#0b1c30]">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm text-[#0b1c30]">
                       {getNotificationText(notif.type, notif.issuer?.username)}
-                    </p>
+                    </span>
                     {notif.content && (
-                      <p className="mt-0.5 truncate text-xs text-[#777587]">"{notif.content}"</p>
+                      <span className="mt-0.5 block truncate text-xs text-[#777587]">
+                        "{notif.content}"
+                      </span>
                     )}
                     <span className="mt-1 block text-[10px] text-[#3525cd]">
                       {formatDate(notif.createdAt)}
                     </span>
-                  </div>
-                  {!notif.isRead && <div className="mt-2 size-2 rounded-full bg-[#4f46e5]" />}
-                </div>
+                  </span>
+                  {!notif.isRead && (
+                    <span className="mt-2 size-2 shrink-0 rounded-full bg-[#4f46e5]" />
+                  )}
+                </button>
               ))
             )}
           </div>

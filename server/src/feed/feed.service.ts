@@ -292,7 +292,8 @@ export class FeedService {
         createdAt: { gte: new Date(Date.now() - this.RECENT * 24 * 60 * 60 * 1000) },
         categories: {
           some: {
-            name: { in: user.selectedCategories },
+            // Topics are stored as the user submitted them; match regardless of case.
+            name: { in: user.selectedCategories, mode: "insensitive" },
           },
         },
       },
@@ -319,9 +320,9 @@ export class FeedService {
     // 3. Calculate confidence based on category overlap
     return matchingPosts.map((post) => {
       // Count how many of the user's selected categories overlap with post categories
-      const postCategoryNames = post.categories.map((c) => c.name);
+      const postCategoryNames = new Set(post.categories.map((c) => c.name.toLowerCase()));
       const categoryMatches = user.selectedCategories.filter((cat) =>
-        postCategoryNames.includes(cat),
+        postCategoryNames.has(cat.toLowerCase()),
       ).length;
 
       // Confidence = (matching category count) / (max selected categories)
@@ -334,6 +335,28 @@ export class FeedService {
         _confidence: confidence,
       };
     });
+  }
+
+  /**
+   * Cold-start backfill: recent published posts from anyone. Used only when the
+   * personalized sources cannot fill a page (e.g. a new user with no friends whose
+   * interest vector is still being computed), so the feed is never left empty.
+   */
+  private async getDiscoveryPosts(userId: string, page = 1) {
+    const pageSize = 30;
+    const posts = await this.prisma.post.findMany({
+      where: {
+        status: "PUBLISHED",
+        authorId: { not: userId },
+        createdAt: { gte: new Date(Date.now() - this.RECENT * 24 * 60 * 60 * 1000) },
+      },
+      include: this.getPostIncludeStructure(),
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    });
+    const hydrated = await withPostEngagement(this.prisma, posts, userId);
+    return hydrated.map((post) => ({ ...post, _source: "DISCOVER", _confidence: 0 }));
   }
 
   private async getCommunityTrending(userId: string, page = 1) {
@@ -408,6 +431,7 @@ export class FeedService {
       AI_VECTOR: 2,
       CATEGORY_MATCH: 1.5,
       COMMUNITY: 1,
+      DISCOVER: 0.5,
     };
 
     for (const post of candidates) {
@@ -434,6 +458,7 @@ export class FeedService {
       if (source === "AI_VECTOR") score += 15;
       if (source === "CATEGORY_MATCH") score += 12;
       if (source === "COMMUNITY") score += 10;
+      if (source === "DISCOVER") score += 5;
 
       // Rank newly published and meaningfully updated posts using their most
       // recent activity time. Prisma values may be Date objects or serialized
@@ -503,10 +528,13 @@ export class FeedService {
     take((post) => post._source === "COMMUNITY", quotas.community);
     take(() => true, this.FEED_PAGE_SIZE - selected.size);
 
-    return this.scoreAndSort(Array.from(selected.values()), rankingSeed).slice(
-      0,
-      this.FEED_PAGE_SIZE,
-    );
+    // Backfilled discovery posts always follow personalized content, so a fresh but
+    // unrelated post cannot outrank posts that match the user's friends or topics.
+    const page = this.scoreAndSort(Array.from(selected.values()), rankingSeed);
+    return [
+      ...page.filter((post) => post._source !== "DISCOVER"),
+      ...page.filter((post) => post._source === "DISCOVER"),
+    ].slice(0, this.FEED_PAGE_SIZE);
   }
 
   private normalizeSessionId(sessionId?: string): string | undefined {
@@ -536,7 +564,8 @@ export class FeedService {
   private async getCachedSessionPage(userId: string, sessionId: string, page: number) {
     const pageKey = `feed:session-page:${userId}:${sessionId}:${page}`;
     const cached = await this.redis.get(pageKey);
-    if (!cached) return { pageKey, posts: null };
+    if (!cached) return { pageKey, posts: null, entryIds: [] as string[] };
+    let entryIds: string[] = [];
 
     try {
       const entries = JSON.parse(cached) as Array<{
@@ -544,11 +573,9 @@ export class FeedService {
         source?: string;
         confidence?: number;
       }>;
-      const hydratedPosts = await this.hydratePosts(
-        entries.map((entry) => entry.id),
-        userId,
-      );
-      if (hydratedPosts.length !== entries.length) return { pageKey, posts: null };
+      entryIds = entries.map((entry) => entry.id);
+      const hydratedPosts = await this.hydratePosts(entryIds, userId);
+      if (hydratedPosts.length !== entries.length) return { pageKey, posts: null, entryIds };
 
       const postById = new Map(hydratedPosts.map((post) => [post.id, post] as const));
       const posts = entries.map((entry) => ({
@@ -557,10 +584,10 @@ export class FeedService {
         _confidence: entry.confidence,
       }));
 
-      return { pageKey, posts };
+      return { pageKey, posts, entryIds };
     } catch {
       await this.redis.del(pageKey);
-      return { pageKey, posts: null };
+      return { pageKey, posts: null, entryIds };
     }
   }
 
@@ -660,11 +687,19 @@ export class FeedService {
   async generateMixedFeed(userId: string, page = 1, sessionId?: string) {
     const normalizedSessionId = this.normalizeSessionId(sessionId);
     let sessionPageKey: string | undefined;
+    let releasedPostIds: string[] = [];
 
     if (normalizedSessionId) {
       const cachedPage = await this.getCachedSessionPage(userId, normalizedSessionId, page);
       sessionPageKey = cachedPage.pageKey;
-      if (cachedPage.posts) return cachedPage.posts;
+      // Only a full page is frozen for the session. An underfilled page (typically right
+      // after onboarding, before the interest vector exists) is rebuilt on the next
+      // request so new recommendations can appear instead of staying hidden for hours.
+      if (cachedPage.posts && cachedPage.posts.length >= this.FEED_PAGE_SIZE) {
+        return cachedPage.posts;
+      }
+      // The page is being rebuilt, so its previous posts may be shown on it again.
+      releasedPostIds = cachedPage.entryIds;
     }
 
     // 1. Fetch Candidates (Simultaneous execution for performance)
@@ -679,6 +714,9 @@ export class FeedService {
     const allCandidates = [...friendPosts, ...aiRecommendedPosts, ...communityPosts];
 
     if (!normalizedSessionId) {
+      if (new Set(allCandidates.map((post) => post.id)).size < this.FEED_PAGE_SIZE) {
+        allCandidates.push(...(await this.getDiscoveryPosts(userId, page)));
+      }
       return this.buildDiversifiedPage(allCandidates, {
         recommendations: 8,
         friends: 8,
@@ -687,9 +725,19 @@ export class FeedService {
     }
 
     const history = await this.getFeedHistory(userId, normalizedSessionId);
+    if (releasedPostIds.length > 0) {
+      for (const id of releasedPostIds) history.sessionPostIds.delete(id);
+      await this.redis.srem(history.sessionKey, ...releasedPostIds);
+    }
     const availableCandidates = allCandidates.filter(
       (post) => !history.sessionPostIds.has(post.id),
     );
+    if (new Set(availableCandidates.map((post) => post.id)).size < this.FEED_PAGE_SIZE) {
+      const discoveryPosts = await this.getDiscoveryPosts(userId, page);
+      availableCandidates.push(
+        ...discoveryPosts.filter((post) => !history.sessionPostIds.has(post.id)),
+      );
+    }
     const freshCandidates = availableCandidates.filter(
       (post) => !history.recentlyExposedPostIds.has(post.id),
     );
