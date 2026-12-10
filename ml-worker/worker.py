@@ -94,12 +94,13 @@ def get_content_classifier():
 engine = None
 redis_conn = None
 
-def categorize_content(content: str) -> list:
+def categorize_content(content: str, classifier=None) -> list:
     """
     Returns the (category, confidence) pairs the zero-shot classifier assigns to the
-    text, best first, or an empty list when it is unavailable or unsure.
+    text, best first, or an empty list when it is unavailable or unsure. A different
+    zero-shot pipeline can be passed in (backfill_categories.py --multilingual does).
     """
-    classifier = get_content_classifier()
+    classifier = classifier or get_content_classifier()
     if not classifier:
         print("[Warning] Content classifier unavailable, skipping categorization")
         return []
