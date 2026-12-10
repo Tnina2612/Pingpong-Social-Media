@@ -2,7 +2,8 @@
 Seeds persona accounts and many published posts for every feed category, so topic-based
 recommendations have real content to work with in development.
 
-Every post is written from seed_topic_content.py, gets its category as ground truth, and is
+Every post is written from seed_topic_content.py (short posts) or seed_long_content.py
+(detailed posts), gets its category as ground truth, and is
 embedded with the same model the worker uses, so it is immediately visible to category
 matching and vector recommendations without waiting for the ML queue. Personas also like,
 comment on, and befriend each other around shared topics, which gives the ranking real
@@ -27,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 from env_config import load_worker_environment
 from sqlalchemy import create_engine, text
 
+from seed_long_content import LONG_POSTS
 from seed_topic_content import (
     GENERALISTS,
     GENERIC_COMMENTS,
@@ -137,6 +139,26 @@ def build_posts(rng: random.Random, users, per_category: int, days: int):
                 }
             )
 
+    return posts
+
+
+def build_long_posts(rng: random.Random, users, days: int):
+    """The detailed posts from seed_long_content.py, each written by one of its topic's personas."""
+    by_username = {user["username"]: user for user in users}
+    now = utc_now()
+    posts = []
+    for category, bodies in LONG_POSTS.items():
+        personas = [by_username[p["username"]] for p in TOPICS[category]["personas"]]
+        for index, body in enumerate(bodies):
+            posts.append(
+                {
+                    "id": seed_id("long-post", category, str(index)),
+                    "authorId": rng.choice(personas)["id"],
+                    "content": body,
+                    "categories": [category],
+                    "createdAt": now - timedelta(seconds=rng.uniform(0, days * 24 * 60 * 60)),
+                }
+            )
     return posts
 
 
@@ -356,10 +378,22 @@ def main():
     )
     friendships = build_friendships(rng, users, args.friends_per_user)
 
+    # The detailed posts use their own random stream, so adding them did not change the
+    # short posts, likes and comments that earlier runs already created.
+    long_rng = random.Random(args.random_seed + 1)
+    long_posts = build_long_posts(long_rng, users, args.days)
+    long_likes, long_comments = build_engagement(
+        long_rng, users, long_posts, max(1, args.likes_per_user // 4), max(1, args.comments_per_user // 4)
+    )
+    posts += long_posts
+    likes += long_likes
+    comments += long_comments
+
     seed(engine, users, posts, likes, comments, friendships)
 
     print(
-        f"Seeded {len(users)} accounts, {len(posts)} posts across {len(TOPICS)} categories, "
+        f"Seeded {len(users)} accounts, {len(posts)} posts ({len(long_posts)} detailed) across "
+        f"{len(TOPICS)} categories, "
         f"{len(likes)} likes, {len(comments)} comments and {len(friendships)} friendships"
     )
     with engine.connect() as conn:
