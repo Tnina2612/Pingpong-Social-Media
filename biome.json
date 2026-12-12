@@ -9,7 +9,9 @@
       "!!**/*.webmanifest",
       "!!**/dist",
       "!!**/.venv",
-      "!!**/coverage"
+      "!!**/coverage",
+      "!!**/node_modules",
+      "!!**/image-posts.json"
     ]
   },
   "formatter": {
