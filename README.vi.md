@@ -175,6 +175,13 @@ python worker.py
    python seed_topic_posts.py --per-category 80
    ```
 
+4. **Nạp bài viết có ảnh (Openverse, Bluesky, Mastodon, Reddit, DEV):**
+   Thu thập bài viết có ảnh cho mọi danh mục vào `ml-worker/seed-data/image-posts.json`, kèm tên, handle, trang cá nhân và URL ảnh đại diện của tác giả gốc, rồi nạp chúng thành bài viết của các tài khoản mẫu ở bước 3, có ghi nguồn và liên kết đến bài gốc. Trước khi nạp, script chạy các mô hình kiểm duyệt của worker. Reddit cần `REDDIT_CLIENT_ID` và `REDDIT_CLIENT_SECRET`. Có thể chạy lại an toàn; `seed --reset` chỉ xóa những gì script đã thêm.
+   ```bash
+   docker exec pingpong_ml_worker python seed_image_posts.py crawl --platforms bluesky,mastodon,devto --per-category 30
+   docker exec pingpong_ml_worker python seed_image_posts.py seed
+   ```
+
 ---
 
 ## 📁 Cấu trúc repository

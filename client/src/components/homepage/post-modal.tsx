@@ -86,6 +86,8 @@ export const PostModal = ({ post, onClose }: Props) => {
     post.content
       .replace(/#[A-Za-z0-9_-]+/g, "")
       .replace(/[ \t]+\n/g, "\n")
+      // A line that held only hashtags is now empty: keep at most one blank line in a row.
+      .replace(/\n{3,}/g, "\n\n")
       .trim() || post.content;
   const commentCount = post.stats?.commentCount || comments.length;
 

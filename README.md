@@ -175,6 +175,13 @@ To test the platform with a bustling, realistic dataset, Pingpong comes with a t
    python seed_topic_posts.py --per-category 80
    ```
 
+4. **Seed Image Posts (Openverse, Bluesky, Mastodon, Reddit, DEV):**
+   Crawls image posts for every feed category into `ml-worker/seed-data/image-posts.json`, with each original author's name, handle, profile and avatar URL, then seeds them as posts by the step 3 personas that credit and link the original. Seeding runs the worker's moderation models first. Reddit needs `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET`. Safe to re-run; `seed --reset` removes only what it added.
+   ```bash
+   docker exec pingpong_ml_worker python seed_image_posts.py crawl --platforms bluesky,mastodon,devto --per-category 30
+   docker exec pingpong_ml_worker python seed_image_posts.py seed
+   ```
+
 ---
 
 ## 📁 Repository Structure

@@ -166,6 +166,8 @@ export const Post = ({ post, featured = false }: PostProps) => {
   const contentWithoutTags = post.content
     .replace(/#[A-Za-z0-9_-]+/g, "")
     .replace(/[ \t]+\n/g, "\n")
+    // A line that held only hashtags is now empty: keep at most one blank line in a row.
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
   const displayContent = contentWithoutTags || post.content;
   const attachments = post.attachments?.slice(0, 2) || [];
